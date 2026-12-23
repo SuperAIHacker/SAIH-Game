@@ -34,7 +34,7 @@
             cursor: pointer;
             box-shadow: 0 0 25px #00ffcc;
             margin: 0 auto;
-            transition: transform 0.05s;
+            touch-action: manipulation;
         }
         .hack-btn:active { transform: scale(0.92); }
         .energy { font-size: 16px; margin-top: 15px; color: #ffcc00; }
@@ -56,6 +56,7 @@
             margin: 5px 0;
             width: 95%;
             font-size: 14px;
+            touch-action: manipulation;
         }
     </style>
 </head>
@@ -68,14 +69,14 @@
     </div>
 
     <div>
-        <button type="button" class="hack-btn" onclick="tapHack()">TAP TO<br>HACK</button>
+        <button type="button" class="hack-btn" id="tapBtn">TAP TO<br>HACK</button>
         <div class="energy">⚡ Energi: <span id="energy">100</span>/100</div>
     </div>
 
     <div class="tasks">
         <div style="margin-bottom: 10px; font-size: 14px;">Misi Boost & Syarat Airdrop:</div>
-        <button type="button" class="btn-task" onclick="buySAIH()">💎 Beli & Hold $SAIH (2x Poin)</button>
-        <button type="button" class="btn-task" onclick="shareGame()">📢 Undang Teman (+500 PTS)</button>
+        <button type="button" class="btn-task" id="buyBtn">💎 Beli & Hold $SAIH (2x Poin)</button>
+        <button type="button" class="btn-task" id="shareBtn">📢 Undang Teman (+500 PTS)</button>
     </div>
 
     <script>
@@ -102,13 +103,11 @@
                     tg.HapticFeedback.impactOccurred('light');
                 }
             } else {
-                if (tg) {
-                    tg.showAlert("Energi habis! Tunggu beberapa detik untuk isi ulang.");
-                } else {
-                    alert("Energi habis! Tunggu beberapa detik untuk isi ulang.");
-                }
+                alert("Energi habis! Tunggu beberapa detik untuk isi ulang.");
             }
         }
+
+        document.getElementById('tapBtn').addEventListener('click', tapHack);
 
         setInterval(function() {
             if (energy < 100) {
@@ -124,27 +123,27 @@
             localStorage.setItem('saih_score', score);
         }
 
-        function buySAIH() {
+        document.getElementById('buyBtn').addEventListener('click', function() {
             const url = "https://jup.ag";
-            if (tg) {
+            if (tg && tg.openLink) {
                 tg.openLink(url);
             } else {
                 window.open(url, "_blank");
             }
-        }
+        });
 
-        function shareGame() {
+        document.getElementById('shareBtn').addEventListener('click', function() {
             score += 500;
             updateUI();
             const text = encodeURIComponent("Mainkan game Super AI Hacker ($SAIH) dan kumpulkan poin airdrop sekarang!");
             const gameUrl = encodeURIComponent("https://t.me");
-            const shareLink = `https://t.me{gameUrl}&text=${text}`;
-            if (tg) {
+            const shareLink = "https://t.me" + gameUrl + "&text=" + text;
+            if (tg && tg.openTelegramLink) {
                 tg.openTelegramLink(shareLink);
             } else {
                 window.open(shareLink, "_blank");
             }
-        }
+        });
     </script>
 </body>
 </html>
