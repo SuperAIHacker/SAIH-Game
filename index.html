@@ -111,11 +111,11 @@
     </div>
 
     <script>
-        const proto = 'https:' + '//';
-        const xProfileLink = proto + 'x.com/' + 'SuperAIHacker';
+        const proto = ['https:', '//'].join('');
+        const xProfileLink = [proto, 'x.com', '/SuperAIHacker'].join('');
         const ca = '89CGycpYxvLy5FS1kit8NrhJ5WH1TB3hCk1zFE9apump';
-        const jupSwapLink = proto + 'jup.ag/' + 'swap/SOL-' + ca;
-        const botPlayLink = proto + 't.me/' + 'SAIHGame_bot/play';
+        const jupSwapLink = [proto, 'jup.ag', '/swap/SOL-', ca].join('');
+        const botPlayLink = [proto, 't.me/', 'SAIHGame_bot', '/play'].join('');
 
         document.getElementById('followXBtn').setAttribute('href', xProfileLink);
         document.getElementById('buyBtn').setAttribute('href', jupSwapLink);
@@ -220,7 +220,7 @@
             }
             const text = encodeURIComponent("Play Super AI Hacker ($SAIH) on Telegram and stack airdrop points now!");
             const gameUrl = encodeURIComponent(botPlayLink);
-            const shareLink = proto + 't.me/' + 'share/url?url=' + gameUrl + '&text=' + text;
+            const shareLink = [proto, 't.me/', 'share/url?url=', gameUrl, '&text=', text].join('');
             const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
             if (tg && tg.openTelegramLink) {
                 tg.openTelegramLink(shareLink);
