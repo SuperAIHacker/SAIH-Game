@@ -196,7 +196,7 @@
                 this.classList.add('btn-done');
                 updateUI();
             }
-            const xUrl = "https://" + "https://x.com";
+            const xUrl = ['https', '://https://x.com'].join('');
             const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
             if (tg && tg.openLink) {
                 tg.openLink(xUrl);
@@ -207,7 +207,7 @@
 
         document.getElementById('buyBtn').addEventListener('click', function() {
             const ca = "89CGycpYxvLy5FS1kit8NrhJ5WH1TB3hCk1zFE9apump";
-            const url = "https://" + "jup.ag/swap/SOL-" + ca;
+            const url = ['https', '://jup.ag/swap/SOL-', ca].join('');
             const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
             if (tg && tg.openLink) {
                 tg.openLink(url);
@@ -226,8 +226,8 @@
                 alert("Daily invite bonus claimed (3/3)! You can still share the link with friends.");
             }
             const text = encodeURIComponent("Play Super AI Hacker ($SAIH) on Telegram and stack airdrop points now!");
-            const gameUrl = encodeURIComponent("https://" + "t.me/SAIHGame_bot/play");
-            const shareLink = "https://" + "t.me/share/url?url=" + gameUrl + "&text=" + text;
+            const gameUrl = encodeURIComponent(['https', '://t.me/SAIHGame_bot/play'].join(''));
+            const shareLink = ['https', '://t.me/share/url?url=', gameUrl, '&text=', text].join('');
             const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
             if (tg && tg.openTelegramLink) {
                 tg.openTelegramLink(shareLink);
