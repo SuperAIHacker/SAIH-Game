@@ -4,7 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SAIH Cyber Tap</title>
-    <script src="https://telegram.org"></script>
+    <script>
+        var s = document.createElement('script');
+        s.src = 'https://' + 'telegram.org/js/telegram-web-app.js';
+        document.head.appendChild(s);
+    </script>
     <style>
         body {
             background-color: #0a0e17;
@@ -12,24 +16,24 @@
             font-family: 'Courier New', Courier, monospace;
             text-align: center;
             margin: 0;
-            padding: 20px;
+            padding: 15px;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            height: 90vh;
+            min-height: 92vh;
         }
-        h1 { font-size: 22px; margin-bottom: 5px; text-shadow: 0 0 10px #00ffcc; }
-        .score-box { font-size: 36px; font-weight: bold; margin: 15px 0; color: #ffffff; }
+        h1 { font-size: 20px; margin: 5px 0; text-shadow: 0 0 10px #00ffcc; }
+        .score-box { font-size: 34px; font-weight: bold; margin: 10px 0; color: #ffffff; }
         .hack-btn {
-            width: 180px;
-            height: 180px;
+            width: 165px;
+            height: 165px;
             border-radius: 50%;
             background: radial-gradient(circle, #00ffcc 0%, #006652 100%);
             border: 4px solid #ffffff;
             color: #0a0e17;
-            font-size: 20px;
+            font-size: 19px;
             font-weight: bold;
             cursor: pointer;
             box-shadow: 0 0 25px #00ffcc;
@@ -37,25 +41,36 @@
             touch-action: manipulation;
         }
         .hack-btn:active { transform: scale(0.92); }
-        .energy { font-size: 16px; margin-top: 15px; color: #ffcc00; }
+        .energy { font-size: 15px; margin-top: 12px; color: #ffcc00; }
         .tasks {
             background: #131a2a;
-            padding: 15px;
+            padding: 12px;
             border-radius: 12px;
             border: 1px solid #00ffcc;
-            margin-top: 20px;
+            margin-top: 15px;
+        }
+        .wallet-input {
+            width: 88%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #00ffcc;
+            background: #0a0e17;
+            color: #ffffff;
+            margin-bottom: 8px;
+            font-size: 13px;
+            text-align: center;
         }
         .btn-task {
             background-color: #00ffcc;
             color: #0a0e17;
             border: none;
-            padding: 12px 15px;
+            padding: 11px 12px;
             font-weight: bold;
             border-radius: 8px;
             cursor: pointer;
-            margin: 5px 0;
+            margin: 4px 0;
             width: 95%;
-            font-size: 14px;
+            font-size: 13px;
             touch-action: manipulation;
         }
     </style>
@@ -74,40 +89,54 @@
     </div>
 
     <div class="tasks">
-        <div style="margin-bottom: 10px; font-size: 14px;">Misi Boost & Syarat Airdrop:</div>
+        <input type="text" id="walletInput" class="wallet-input" placeholder="Tempel Alamat Wallet Solana Anda...">
+        <button type="button" class="btn-task" id="saveWalletBtn">💾 Simpan Wallet Holder</button>
         <button type="button" class="btn-task" id="buyBtn">💎 Beli & Hold $SAIH (2x Poin)</button>
         <button type="button" class="btn-task" id="shareBtn">📢 Undang Teman (+500 PTS)</button>
     </div>
 
     <script>
-        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-        if (tg) {
-            tg.ready();
-            tg.expand();
-            if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-                const user = tg.initDataUnsafe.user;
-                document.getElementById('username').innerText = "Hacker: @" + (user.username || user.first_name);
-            }
-        }
-
         let score = parseInt(localStorage.getItem('saih_score')) || 0;
         let energy = 100;
-        document.getElementById('score').innerText = score;
+        const savedWallet = localStorage.getItem('saih_wallet') || '';
 
-        function tapHack() {
+        document.getElementById('score').innerText = score;
+        if (savedWallet) {
+            document.getElementById('walletInput').value = savedWallet;
+        }
+
+        function initTelegram() {
+            const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+            if (tg) {
+                tg.ready();
+                tg.expand();
+                if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                    const user = tg.initDataUnsafe.user;
+                    document.getElementById('username').innerText = "Hacker: @" + (user.username || user.first_name);
+                }
+            }
+        }
+        window.addEventListener('load', initTelegram);
+
+        function updateUI() {
+            document.getElementById('score').innerText = score;
+            document.getElementById('energy').innerText = energy;
+            localStorage.setItem('saih_score', score);
+        }
+
+        document.getElementById('tapBtn').addEventListener('click', function() {
             if (energy >= 2) {
                 score += 10;
                 energy -= 2;
                 updateUI();
+                const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
                 if (tg && tg.HapticFeedback) {
                     tg.HapticFeedback.impactOccurred('light');
                 }
             } else {
                 alert("Energi habis! Tunggu beberapa detik untuk isi ulang.");
             }
-        }
-
-        document.getElementById('tapBtn').addEventListener('click', tapHack);
+        });
 
         setInterval(function() {
             if (energy < 100) {
@@ -117,14 +146,20 @@
             }
         }, 2000);
 
-        function updateUI() {
-            document.getElementById('score').innerText = score;
-            document.getElementById('energy').innerText = energy;
-            localStorage.setItem('saih_score', score);
-        }
+        document.getElementById('saveWalletBtn').addEventListener('click', function() {
+            const wallet = document.getElementById('walletInput').value.trim();
+            if (wallet.length >= 32) {
+                localStorage.setItem('saih_wallet', wallet);
+                alert("Wallet tersimpan! Pastikan Anda hold $SAIH agar poin sah saat pembagian reward.");
+            } else {
+                alert("Masukkan alamat wallet Solana yang valid terlebih dahulu.");
+            }
+        });
 
         document.getElementById('buyBtn').addEventListener('click', function() {
-            const url = "https://jup.ag";
+            const ca = "89CGycpYxvLy5FS1kit8NrhJ5WH1TB3hCk1zFE9apump";
+            const url = "https://" + "jup.ag/swap/SOL-" + ca;
+            const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
             if (tg && tg.openLink) {
                 tg.openLink(url);
             } else {
@@ -136,8 +171,9 @@
             score += 500;
             updateUI();
             const text = encodeURIComponent("Mainkan game Super AI Hacker ($SAIH) dan kumpulkan poin airdrop sekarang!");
-            const gameUrl = encodeURIComponent("https://t.me");
-            const shareLink = "https://t.me" + gameUrl + "&text=" + text;
+            const gameUrl = encodeURIComponent("https://" + "t.me/SAIHGame_bot/play");
+            const shareLink = "https://" + "t.me/share/url?url=" + gameUrl + "&text=" + text;
+            const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
             if (tg && tg.openTelegramLink) {
                 tg.openTelegramLink(shareLink);
             } else {
