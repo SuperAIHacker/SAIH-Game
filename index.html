@@ -83,17 +83,16 @@
       <button class="claim-btn" onclick="claimOff()">CLAIM POINTS</button>
     </div>
   </div>
-
   <script>
     const GROUP_URL = 'https://t.me' + '/' + 'SuperAI_Hacker';
     const X_URL = 'https://x.com' + '/' + 'SuperAIHacker';
     document.getElementById('tg-link').href = GROUP_URL;
 
-    const tg = window.Telegram?.WebApp;
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
 
     function openTG(e) {
-      if (tg?.openTelegramLink) { e.preventDefault(); tg.openTelegramLink(GROUP_URL); }
+      if (tg && tg.openTelegramLink) { e.preventDefault(); tg.openTelegramLink(GROUP_URL); }
     }
 
     let pts = parseFloat(localStorage.getItem('saih_score')) || 0;
@@ -112,24 +111,26 @@
       { id: 'ai', name: 'SAIH Neural Cluster', cost: 10000, pph: 3000, lv: 0 }
     ];
     const saved = JSON.parse(localStorage.getItem('saih_miners') || '{}');
-    miners.forEach(m => { if (saved[m.id]) m.lv = saved[m.id]; });
+    miners.forEach(function(m) { if (saved[m.id]) m.lv = saved[m.id]; });
 
-    const getPPH = () => miners.reduce((s, m) => s + m.lv * m.pph, 0);
+    function getPPH() {
+      return miners.reduce(function(s, m) { return s + (m.lv * m.pph); }, 0);
+    }
 
     function ui() {
       document.getElementById('score').innerText = Math.floor(pts).toLocaleString();
-      document.getElementById('e-txt').innerText = `${nrg} / 500`;
-      document.getElementById('e-bar').style.width = `${(nrg / 500) * 100}%`;
-      document.getElementById('pph').innerText = `+${getPPH().toLocaleString()} PTS`;
+      document.getElementById('e-txt').innerText = nrg + ' / 500';
+      document.getElementById('e-bar').style.width = ((nrg / 500) * 100) + '%';
+      document.getElementById('pph').innerText = '+' + getPPH().toLocaleString() + ' PTS';
 
-      document.getElementById('tasks').innerHTML = taskList.map(t => {
+      document.getElementById('tasks').innerHTML = taskList.map(function(t) {
         const claimed = !!doneTasks[t.id];
-        return `<div class="card"><div><h4>${t.title}</h4><p>+${t.reward.toLocaleString()} PTS</p></div><button class="btn ${claimed ? 'done' : ''}" onclick="doTask('${t.id}')" ${claimed ? 'disabled' : ''}>${claimed ? 'CLAIMED ✓' : 'GO & CLAIM'}</button></div>`;
+        return '<div class="card"><div><h4>' + t.title + '</h4><p>+' + t.reward.toLocaleString() + ' PTS</p></div><button class="btn ' + (claimed ? 'done' : '') + '" onclick="doTask(\'' + t.id + '\')" ' + (claimed ? 'disabled' : '') + '>' + (claimed ? 'CLAIMED ✓' : 'GO & CLAIM') + '</button></div>';
       }).join('');
 
-      document.getElementById('rigs').innerHTML = miners.map(m => {
+      document.getElementById('rigs').innerHTML = miners.map(function(m) {
         const c = Math.floor(m.cost * Math.pow(1.5, m.lv));
-        return `<div class="card"><div><h4>${m.name} <span style="color:#10b981">(Lv.${m.lv})</span></h4><p>+${m.pph.toLocaleString()} PTS/hr</p></div><button class="btn" onclick="buy('${m.id}')" ${pts >= c ? '' : 'disabled'}>${c.toLocaleString()} PTS</button></div>`;
+        return '<div class="card"><div><h4>' + m.name + ' <span style="color:#10b981">(Lv.' + m.lv + ')</span></h4><p>+' + m.pph.toLocaleString() + ' PTS/hr</p></div><button class="btn" onclick="buy(\'' + m.id + '\')" ' + (pts >= c ? '' : 'disabled') + '>' + c.toLocaleString() + ' PTS</button></div>';
       }).join('');
     }
 
@@ -138,38 +139,45 @@
       localStorage.setItem('saih_energy', nrg);
       localStorage.setItem('saih_last_active', Math.floor(Date.now() / 1000));
       localStorage.setItem('saih_tasks', JSON.stringify(doneTasks));
-      localStorage.setItem('saih_miners', JSON.stringify(Object.fromEntries(miners.map(m => [m.id, m.lv]))));
+      const obj = {};
+      miners.forEach(function(m) { obj[m.id] = m.lv; });
+      localStorage.setItem('saih_miners', JSON.stringify(obj));
     }
 
     function doTask(id) {
       if (doneTasks[id]) return;
-      const t = taskList.find(x => x.id === id);
-      if (t.isTg && tg?.openTelegramLink) tg.openTelegramLink(t.url);
-      else if (tg?.openLink) tg.openLink(t.url);
+      const t = taskList.find(function(x) { return x.id === id; });
+      if (t.isTg && tg && tg.openTelegramLink) tg.openTelegramLink(t.url);
+      else if (tg && tg.openLink) tg.openLink(t.url);
       else window.open(t.url, '_blank');
       doneTasks[id] = true;
       pts += t.reward;
-      tg?.HapticFeedback?.notificationOccurred('success');
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       ui(); save();
     }
 
-    document.getElementById('coin').addEventListener('pointerdown', e => {
+    document.getElementById('coin').addEventListener('pointerdown', function(e) {
       if (nrg < 1) return;
       pts += 1; nrg -= 1;
-      tg?.HapticFeedback?.impactOccurred('light');
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
       const p = document.createElement('div');
       p.className = 'pop'; p.innerText = '+1';
       const r = document.getElementById('zone').getBoundingClientRect();
-      p.style.left = `${e.clientX - r.left - 10}px`; p.style.top = `${e.clientY - r.top - 20}px`;
+      p.style.left = (e.clientX - r.left - 10) + 'px';
+      p.style.top = (e.clientY - r.top - 20) + 'px';
       document.getElementById('zone').appendChild(p);
-      setTimeout(() => p.remove(), 700);
+      setTimeout(function() { p.remove(); }, 700);
       ui(); save();
     });
 
     function buy(id) {
-      const m = miners.find(x => x.id === id);
+      const m = miners.find(function(x) { return x.id === id; });
       const c = Math.floor(m.cost * Math.pow(1.5, m.lv));
-      if (pts >= c) { pts -= c; m.lv++; tg?.HapticFeedback?.notificationOccurred('success'); ui(); save(); }
+      if (pts >= c) {
+        pts -= c; m.lv++;
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        ui(); save();
+      }
     }
 
     function claimOff() {
@@ -183,13 +191,14 @@
       const sec = Math.min(Math.floor(Date.now() / 1000) - last, 10800);
       if (sec > 10) {
         offPts = Math.floor((getPPH() / 3600) * sec);
-        if (offPts > 0) {          document.getElementById('off-pts').innerText = `+${offPts.toLocaleString()} PTS`;
+        if (offPts > 0) {
+          document.getElementById('off-pts').innerText = '+' + offPts.toLocaleString() + ' PTS';
           document.getElementById('modal').classList.remove('hidden');
         }
       }
     }
 
-    setInterval(() => {:
+    setInterval(function() {
       if (nrg < 500) nrg++;
       if (getPPH() > 0) pts += getPPH() / 3600;
       ui(); save();
@@ -199,4 +208,3 @@
   </script>
 </body>
 </html>
-
