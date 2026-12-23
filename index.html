@@ -16,67 +16,72 @@
             font-family: 'Courier New', Courier, monospace;
             text-align: center;
             margin: 0;
-            padding: 15px;
+            padding: 12px;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            min-height: 92vh;
+            min-height: 94vh;
         }
-        h1 { font-size: 20px; margin: 5px 0; text-shadow: 0 0 10px #00ffcc; }
-        .score-box { font-size: 34px; font-weight: bold; margin: 10px 0; color: #ffffff; }
+        h1 { font-size: 19px; margin: 4px 0; text-shadow: 0 0 10px #00ffcc; }
+        .score-box { font-size: 32px; font-weight: bold; margin: 6px 0; color: #ffffff; }
         .hack-btn {
-            width: 165px;
-            height: 165px;
+            width: 145px;
+            height: 145px;
             border-radius: 50%;
             background: radial-gradient(circle, #00ffcc 0%, #006652 100%);
             border: 4px solid #ffffff;
             color: #0a0e17;
-            font-size: 19px;
+            font-size: 18px;
             font-weight: bold;
             cursor: pointer;
             box-shadow: 0 0 25px #00ffcc;
-            margin: 0 auto;
+            margin: 5px auto;
             touch-action: manipulation;
         }
         .hack-btn:active { transform: scale(0.92); }
-        .energy { font-size: 15px; margin-top: 12px; color: #ffcc00; }
+        .energy { font-size: 14px; margin-top: 8px; color: #ffcc00; }
         .tasks {
             background: #131a2a;
-            padding: 12px;
+            padding: 10px;
             border-radius: 12px;
             border: 1px solid #00ffcc;
-            margin-top: 15px;
+            margin-top: 10px;
         }
         .wallet-input {
-            width: 88%;
-            padding: 10px;
+            width: 90%;
+            padding: 9px;
             border-radius: 8px;
             border: 1px solid #00ffcc;
             background: #0a0e17;
             color: #ffffff;
-            margin-bottom: 6px;
-            font-size: 13px;
+            margin-bottom: 5px;
+            font-size: 12px;
             text-align: center;
         }
         .safe-note {
-            font-size: 11px;
+            font-size: 10px;
             color: #88aabb;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
         .btn-task {
             background-color: #00ffcc;
             color: #0a0e17;
             border: none;
-            padding: 11px 12px;
+            padding: 10px 10px;
             font-weight: bold;
             border-radius: 8px;
             cursor: pointer;
-            margin: 4px 0;
-            width: 95%;
-            font-size: 13px;
+            margin: 3px 0;
+            width: 96%;
+            font-size: 12px;
             touch-action: manipulation;
+        }
+        .btn-done {
+            background-color: #1e2d3d;
+            color: #00ffcc;
+            border: 1px solid #00ffcc;
         }
     </style>
 </head>
@@ -84,7 +89,7 @@
 
     <div>
         <h1>SUPER AI HACKER ($SAIH)</h1>
-        <div id="username">Hacker: Player</div>
+        <div id="username" style="font-size: 13px;">Hacker: Player</div>
         <div class="score-box"><span id="score">0</span> PTS</div>
     </div>
 
@@ -97,6 +102,7 @@
         <input type="text" id="walletInput" class="wallet-input" placeholder="Paste Your Solana Public Address...">
         <div class="safe-note">🔒 100% Safe: Public address only. No wallet connect required.</div>
         <button type="button" class="btn-task" id="saveWalletBtn">💾 Save Holder Wallet</button>
+        <button type="button" class="btn-task" id="followXBtn">🐦 Follow X @SuperAIHacker (+3,000 PTS)</button>
         <button type="button" class="btn-task" id="buyBtn">💎 Buy & Hold $SAIH (2x Points)</button>
         <button type="button" class="btn-task" id="shareBtn">📢 Invite Friends (+2,500 PTS | <span id="inviteLeft">3</span>/3 left)</button>
     </div>
@@ -105,6 +111,8 @@
         let score = parseInt(localStorage.getItem('saih_score')) || 0;
         let energy = 100;
         const savedWallet = localStorage.getItem('saih_wallet') || '';
+        let xFollowed = localStorage.getItem('saih_x_followed') === 'true';
+
         const today = new Date().toDateString();
         let inviteDate = localStorage.getItem('saih_invite_date') || '';
         let inviteCount = parseInt(localStorage.getItem('saih_invite_count')) || 0;
@@ -120,6 +128,11 @@
         document.getElementById('inviteLeft').innerText = Math.max(0, 3 - inviteCount);
         if (savedWallet) {
             document.getElementById('walletInput').value = savedWallet;
+        }
+        if (xFollowed) {
+            const xBtn = document.getElementById('followXBtn');
+            xBtn.innerText = "✅ X Followed (+3,000 PTS Claimed)";
+            xBtn.classList.add('btn-done');
         }
 
         function initTelegram() {
@@ -171,6 +184,24 @@
                 alert("Wallet saved! Make sure to hold $SAIH to qualify for reward distribution.");
             } else {
                 alert("Please enter a valid Solana public address.");
+            }
+        });
+
+        document.getElementById('followXBtn').addEventListener('click', function() {
+            if (!xFollowed) {
+                score += 3000;
+                xFollowed = true;
+                localStorage.setItem('saih_x_followed', 'true');
+                this.innerText = "✅ X Followed (+3,000 PTS Claimed)";
+                this.classList.add('btn-done');
+                updateUI();
+            }
+            const xUrl = "https://" + "https://x.com";
+            const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+            if (tg && tg.openLink) {
+                tg.openLink(xUrl);
+            } else {
+                window.open(xUrl, "_blank");
             }
         });
 
