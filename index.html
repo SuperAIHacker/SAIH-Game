@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SAIH Cyber Tap</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        body {
+            background-color: #0a0e17;
+            color: #00ffcc;
+            font-family: 'Courier New', Courier, monospace;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 90vh;
+        }
+        h1 { font-size: 22px; margin-bottom: 5px; text-shadow: 0 0 10px #00ffcc; }
+        .score-box { font-size: 36px; font-weight: bold; margin: 15px 0; color: #ffffff; }
+        .hack-btn {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #00ffcc 0%, #006652 100%);
+            border: 4px solid #ffffff;
+            color: #0a0e17;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 25px #00ffcc;
+            margin: 0 auto;
+            transition: transform 0.05s;
+        }
+        .hack-btn:active { transform: scale(0.92); }
+        .energy { font-size: 16px; margin-top: 15px; color: #ffcc00; }
+        .tasks {
+            background: #131a2a;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #00ffcc;
+            margin-top: 20px;
+        }
+        .btn-task {
+            background-color: #00ffcc;
+            color: #0a0e17;
+            border: none;
+            padding: 10px 15px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+            width: 90%;
+        }
+    </style>
+</head>
+<body>
+
+    <div>
+        <h1>SUPER AI HACKER ($SAIH)</h1>
+        <div id="username">Player: Hacker</div>
+        <div class="score-box"><span id="score">0</span> PTS</div>
+    </div>
+
+    <div>
+        <button class="hack-btn" id="tapBtn">TAP TO<br>HACK</button>
+        <div class="energy">⚡ Energi: <span id="energy">100</span>/100</div>
+    </div>
+
+    <div class="tasks">
+        <div style="margin-bottom: 10px; font-size: 14px;">Misi Boost & Syarat Airdrop:</div>
+        <button class="btn-task" onclick="buySAIH()">💎 Beli & Hold $SAIH (2x Poin)</button>
+        <button class="btn-task" onclick="shareGame()">📢 Undang Teman (+500 PTS)</button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Memperbesar layar game di Telegram
+
+        // Ambil nama user Telegram
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            document.getElementById('username').innerText = "Hacker: @" + (tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name);
+        }
+
+        let score = parseInt(localStorage.getItem('saih_score')) || 0;
+        let energy = 100;
+        document.getElementById('score').innerText = score;
+
+        // Fungsi Tap
+        document.getElementById('tapBtn').addEventListener('click', () => {
+            if (energy > 0) {
+                score += 10;
+                energy -= 2;
+                updateUI();
+                // Efek getar di HP
+                if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+            } else {
+                alert("Energi habis! Tunggu beberapa detik untuk isi ulang.");
+            }
+        });
+
+        // Isi ulang energi otomatis setiap 2 detik
+        setInterval(() => {
+            if (energy < 100) {
+                energy += 2;
+                if (energy > 100) energy = 100;
+                document.getElementById('energy').innerText = energy;
+            }
+        }, 2000);
+
+        function updateUI() {
+            document.getElementById('score').innerText = score;
+            document.getElementById('energy').innerText = energy;
+            localStorage.setItem('saih_score', score);
+        }
+
+        // Arahkan user untuk membeli token (Ganti link dengan link Raydium/Pump.fun/Jupiter Anda)
+        function buySAIH() {
+            const ca = "89CGycpYxvLy5FS1kit8NrhJ5WH1TB3hCk1zFE9apump";
+            tg.openLink(`https://jup.ag{ca}`);
+        }
+
+        // Bagikan ke teman Telegram
+        function shareGame() {
+            score += 500;
+            updateUI();
+            const text = encodeURIComponent("Mainkan game Super AI Hacker ($SAIH) dan kumpulkan poin sekarang!");
+            const url = encodeURIComponent("https://t.me"); // Ganti dengan username bot Anda
+            tg.openTelegramLink(`https://t.me{url}&text=${text}`);
+        }
+    </script>
+</body>
+</html>
