@@ -98,15 +98,26 @@
         <div class="safe-note">🔒 100% Safe: Public address only. No wallet connect required.</div>
         <button type="button" class="btn-task" id="saveWalletBtn">💾 Save Holder Wallet</button>
         <button type="button" class="btn-task" id="buyBtn">💎 Buy & Hold $SAIH (2x Points)</button>
-        <button type="button" class="btn-task" id="shareBtn">📢 Invite Friends (+500 PTS)</button>
+        <button type="button" class="btn-task" id="shareBtn">📢 Invite Friends (+2,500 PTS | <span id="inviteLeft">3</span>/3 left)</button>
     </div>
 
     <script>
         let score = parseInt(localStorage.getItem('saih_score')) || 0;
         let energy = 100;
         const savedWallet = localStorage.getItem('saih_wallet') || '';
+        const today = new Date().toDateString();
+        let inviteDate = localStorage.getItem('saih_invite_date') || '';
+        let inviteCount = parseInt(localStorage.getItem('saih_invite_count')) || 0;
+
+        if (inviteDate !== today) {
+            inviteDate = today;
+            inviteCount = 0;
+            localStorage.setItem('saih_invite_date', today);
+            localStorage.setItem('saih_invite_count', 0);
+        }
 
         document.getElementById('score').innerText = score;
+        document.getElementById('inviteLeft').innerText = Math.max(0, 3 - inviteCount);
         if (savedWallet) {
             document.getElementById('walletInput').value = savedWallet;
         }
@@ -127,6 +138,7 @@
         function updateUI() {
             document.getElementById('score').innerText = score;
             document.getElementById('energy').innerText = energy;
+            document.getElementById('inviteLeft').innerText = Math.max(0, 3 - inviteCount);
             localStorage.setItem('saih_score', score);
         }
 
@@ -174,8 +186,14 @@
         });
 
         document.getElementById('shareBtn').addEventListener('click', function() {
-            score += 500;
-            updateUI();
+            if (inviteCount < 3) {
+                score += 2500;
+                inviteCount += 1;
+                localStorage.setItem('saih_invite_count', inviteCount);
+                updateUI();
+            } else {
+                alert("Daily invite bonus claimed (3/3)! You can still share the link with friends.");
+            }
             const text = encodeURIComponent("Play Super AI Hacker ($SAIH) on Telegram and stack airdrop points now!");
             const gameUrl = encodeURIComponent("https://" + "t.me/SAIHGame_bot/play");
             const shareLink = "https://" + "t.me/share/url?url=" + gameUrl + "&text=" + text;
