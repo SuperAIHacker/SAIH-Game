@@ -14,6 +14,7 @@
             margin: 0;
             padding: 20px;
             user-select: none;
+            -webkit-tap-highlight-color: transparent;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -48,12 +49,13 @@
             background-color: #00ffcc;
             color: #0a0e17;
             border: none;
-            padding: 10px 15px;
+            padding: 12px 15px;
             font-weight: bold;
             border-radius: 8px;
             cursor: pointer;
-            margin: 5px;
-            width: 90%;
+            margin: 5px 0;
+            width: 95%;
+            font-size: 14px;
         }
     </style>
 </head>
@@ -66,44 +68,49 @@
     </div>
 
     <div>
-        <button class="hack-btn" id="tapBtn">TAP TO<br>HACK</button>
+        <button type="button" class="hack-btn" onclick="tapHack()">TAP TO<br>HACK</button>
         <div class="energy">⚡ Energi: <span id="energy">100</span>/100</div>
     </div>
 
     <div class="tasks">
         <div style="margin-bottom: 10px; font-size: 14px;">Misi Boost & Syarat Airdrop:</div>
-        <button class="btn-task" onclick="buySAIH()">💎 Beli & Hold $SAIH (2x Poin)</button>
-        <button class="btn-task" onclick="shareGame()">📢 Undang Teman (+500 PTS)</button>
+        <button type="button" class="btn-task" onclick="buySAIH()">💎 Beli & Hold $SAIH (2x Poin)</button>
+        <button type="button" class="btn-task" onclick="shareGame()">📢 Undang Teman (+500 PTS)</button>
     </div>
 
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand(); // Memperbesar layar game di Telegram
-
-        // Ambil nama user Telegram
-        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            document.getElementById('username').innerText = "Hacker: @" + (tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name);
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+            if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                const user = tg.initDataUnsafe.user;
+                document.getElementById('username').innerText = "Hacker: @" + (user.username || user.first_name);
+            }
         }
 
         let score = parseInt(localStorage.getItem('saih_score')) || 0;
         let energy = 100;
         document.getElementById('score').innerText = score;
 
-        // Fungsi Tap
-        document.getElementById('tapBtn').addEventListener('click', () => {
-            if (energy > 0) {
+        function tapHack() {
+            if (energy >= 2) {
                 score += 10;
                 energy -= 2;
                 updateUI();
-                // Efek getar di HP
-                if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+                if (tg && tg.HapticFeedback) {
+                    tg.HapticFeedback.impactOccurred('light');
+                }
             } else {
-                alert("Energi habis! Tunggu beberapa detik untuk isi ulang.");
+                if (tg) {
+                    tg.showAlert("Energi habis! Tunggu beberapa detik untuk isi ulang.");
+                } else {
+                    alert("Energi habis! Tunggu beberapa detik untuk isi ulang.");
+                }
             }
-        });
+        }
 
-        // Isi ulang energi otomatis setiap 2 detik
-        setInterval(() => {
+        setInterval(function() {
             if (energy < 100) {
                 energy += 2;
                 if (energy > 100) energy = 100;
@@ -117,19 +124,26 @@
             localStorage.setItem('saih_score', score);
         }
 
-        // Arahkan user untuk membeli token (Ganti link dengan link Raydium/Pump.fun/Jupiter Anda)
         function buySAIH() {
-            const ca = "89CGycpYxvLy5FS1kit8NrhJ5WH1TB3hCk1zFE9apump";
-            tg.openLink(`https://jup.ag{ca}`);
+            const url = "https://jup.ag";
+            if (tg) {
+                tg.openLink(url);
+            } else {
+                window.open(url, "_blank");
+            }
         }
 
-        // Bagikan ke teman Telegram
         function shareGame() {
             score += 500;
             updateUI();
-            const text = encodeURIComponent("Mainkan game Super AI Hacker ($SAIH) dan kumpulkan poin sekarang!");
-            const url = encodeURIComponent("https://t.me"); // Ganti dengan username bot Anda
-            tg.openTelegramLink(`https://t.me{url}&text=${text}`);
+            const text = encodeURIComponent("Mainkan game Super AI Hacker ($SAIH) dan kumpulkan poin airdrop sekarang!");
+            const gameUrl = encodeURIComponent("https://t.me");
+            const shareLink = `https://t.me{gameUrl}&text=${text}`;
+            if (tg) {
+                tg.openTelegramLink(shareLink);
+            } else {
+                window.open(shareLink, "_blank");
+            }
         }
     </script>
 </body>
