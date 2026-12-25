@@ -3,273 +3,319 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SAIH Cyber Tap | Official Telegram Mini-App</title>
+  <title>SAIH Cyber Tap | Quantum 2032</title>
   <script src="https://telegram.org"></script>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #05070d;
-      --bg-card: rgba(12, 18, 32, 0.88);
-      --border-glow: rgba(0, 243, 255, 0.28);
-      --neon-cyan: #00f3ff;
-      --neon-green: #00ff88;
-      --neon-purple: #b829ff;
-      --text-main: #e2e8f0;
-      --text-muted: #94a3b8;
+      --bg-dark: #061016;
+      --card-bg: #0b1c26;
+      --border-cyan: #0e3848;
+      --neon-cyan: #00f0ff;
+      --neon-green: #00e676;
+      --text-main: #e2f1f8;
+      --text-muted: #7da1b2;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Courier New', Courier, monospace;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
       background-color: var(--bg-dark);
-      color: var(--text-main);
-      font-family: 'JetBrains Mono', monospace;
-      min-height: 100vh;
-      padding: 14px 14px 40px;
       background-image: 
-        radial-gradient(circle at 50% 0%, rgba(0, 243, 255, 0.14), transparent 65%),
-        linear-gradient(to right, rgba(0, 243, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
-      background-size: 100% 100%, 30px 30px, 30px 30px;
+        linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text-main);
+      padding: 16px;
+      padding-bottom: 40px;
+      max-width: 480px;
+      margin: 0 auto;
     }
 
-    .app-container { max-width: 460px; margin: 0 auto; }
-
-    /* Top Bar */
-    .top-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--bg-card); border: 1px solid var(--border-glow);
-      border-radius: 12px; padding: 10px 14px; margin-bottom: 14px;
+    .score-header {
+      text-align: center;
+      margin-bottom: 14px;
     }
 
-    .game-title { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 0.92rem; color: #fff; display: flex; align-items: center; gap: 6px; }
-    .game-title span { color: var(--neon-cyan); }
-
-    .btn-top {
-      background: linear-gradient(135deg, var(--neon-cyan), #0088ff);
-      color: #020b14; text-decoration: none; font-weight: 800; font-size: 0.72rem;
-      padding: 6px 12px; border-radius: 999px; font-family: 'Orbitron', sans-serif;
+    .score-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 2px;
     }
 
-    /* Score Panel */
-    .score-panel {
-      text-align: center; background: var(--bg-card); border: 1px solid var(--border-glow);
-      border-radius: 16px; padding: 16px 14px; margin-bottom: 16px;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
-    }
-
-    .score-label { font-size: 0.72rem; color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase; }
     .score-value {
-      font-family: 'Orbitron', sans-serif; font-size: 2.3rem; font-weight: 900;
-      color: #fff; text-shadow: 0 0 18px rgba(0, 243, 255, 0.5); margin: 4px 0 10px;
+      font-size: 32px;
+      font-weight: bold;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.5);
     }
 
-    .stats-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 10px;
-    }
-
-    .stat-box span { display: block; font-size: 0.68rem; color: var(--text-muted); }
-    .stat-box strong { font-size: 0.85rem; color: var(--neon-green); }
-
-    /* Tap Core Button */
     .tap-zone {
-      position: relative; display: flex; justify-content: center; align-items: center;
-      margin: 18px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 18px 0 24px;
+      position: relative;
     }
 
-    .tap-btn {
-      width: 190px; height: 190px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #0d2238, #040914);
+    .tap-circle {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #0d2b3a 0%, #06131a 75%);
       border: 4px solid var(--neon-cyan);
-      box-shadow: 0 0 30px rgba(0, 243, 255, 0.4), inset 0 0 25px rgba(0, 243, 255, 0.25);
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      cursor: pointer; transition: transform 0.08s ease, box-shadow 0.12s ease;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.45), inset 0 0 20px rgba(0, 240, 255, 0.3);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.08s ease;
     }
 
-    .tap-btn:active {
-      transform: scale(0.93);
-      box-shadow: 0 0 45px rgba(0, 255, 136, 0.75), inset 0 0 30px rgba(0, 255, 136, 0.4);
-      border-color: var(--neon-green);
+    .tap-circle:active {
+      transform: scale(0.94);
     }
 
-    .tap-token { font-family: 'Orbitron', sans-serif; font-size: 2rem; font-weight: 900; color: var(--neon-cyan); }
-    .tap-sub { font-size: 0.72rem; color: #fff; letter-spacing: 1.5px; margin-top: 4px; }
-
-    /* Energy Bar */
-    .energy-card {
-      background: var(--bg-card); border: 1px solid var(--border-glow);
-      border-radius: 12px; padding: 12px 14px; margin-bottom: 16px;
+    .tap-title {
+      font-size: 34px;
+      font-weight: bold;
+      color: var(--neon-cyan);
+      letter-spacing: 1px;
     }
 
-    .energy-header { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 6px; font-weight: 700; }
-    .energy-track { width: 100%; height: 10px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
-    .energy-fill { height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green)); width: 100%; transition: width 0.2s; }
+    .tap-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      letter-spacing: 2px;
+    }
 
-    /* Action Buttons (Submit & Info) */
-    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-cyan);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .energy-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .energy-title {
+      color: var(--neon-cyan);
+    }
+
+    .energy-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #040b0f;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .energy-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #00c853, var(--neon-cyan));
+      transition: width 0.15s ease;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
 
     .btn-action {
-      padding: 12px 10px; border-radius: 10px; font-family: 'Orbitron', sans-serif;
-      font-size: 0.74rem; font-weight: 800; text-align: center; cursor: pointer;
-      border: none; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 12px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      border: none;
+      letter-spacing: 0.5px;
     }
 
-    .btn-submit { background: linear-gradient(135deg, var(--neon-green), #00b862); color: #031109; box-shadow: 0 0 15px rgba(0, 255, 136, 0.3); }
-    .btn-web { background: rgba(0, 243, 255, 0.14); border: 1px solid var(--neon-cyan); color: var(--neon-cyan); }
-
-    /* Section Headers */
-    .section-head { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: var(--neon-cyan); margin: 18px 0 10px; letter-spacing: 0.8px; }
-
-    /* Cards for Missions & Upgrades */
-    .list-card {
-      background: var(--bg-card); border: 1px solid var(--border-glow);
-      border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    .btn-submit {
+      background: var(--neon-green);
+      color: #03140b;
+      box-shadow: 0 0 12px rgba(0, 230, 118, 0.35);
     }
 
-    .item-info h4 { font-size: 0.85rem; color: #fff; margin-bottom: 2px; }
-    .item-info p { font-size: 0.74rem; color: var(--neon-green); }
-
-    .btn-buy {
-      background: linear-gradient(135deg, var(--neon-cyan), #0088ff);
-      color: #020b14; border: none; border-radius: 8px; padding: 8px 12px;
-      font-family: 'Orbitron', sans-serif; font-size: 0.72rem; font-weight: 800;
-      cursor: pointer; white-space: nowrap;
+    .btn-web {
+      background: #0b222e;
+      color: var(--neon-cyan);
+      border: 1px solid var(--neon-cyan);
     }
 
-    .btn-buy:disabled { background: #1e293b; color: #64748b; cursor: not-allowed; }
-    .btn-claimed { background: rgba(0, 255, 136, 0.18); color: var(--neon-green); border: 1px solid var(--neon-green); }
-
-    /* Info Box */
-    .info-box {
-      background: rgba(0, 243, 255, 0.06); border: 1px dashed rgba(0, 243, 255, 0.35);
-      border-radius: 12px; padding: 12px; margin-top: 16px; font-size: 0.75rem; color: var(--text-muted);
+    .section-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--neon-cyan);
+      margin-bottom: 10px;
+      letter-spacing: 1px;
     }
 
-    .info-box strong { color: #fff; }
+    .list-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border-cyan);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
 
-    /* Floating +1 animation */
-    .float-num {
-      position: fixed; font-family: 'Orbitron', sans-serif; font-weight: 900;
-      color: var(--neon-green); font-size: 1.2rem; pointer-events: none;
-      animation: floatUp 0.75s ease-out forwards; z-index: 999;
+    .item-info h4 {
+      font-size: 13px;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .item-info p {
+      font-size: 11px;
+      color: var(--neon-green);
+    }
+
+    .btn-claim {
+      background: transparent;
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-claim.claimed {
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+      background: rgba(0, 230, 118, 0.08);
+    }
+
+    .btn-upgrade {
+      background: var(--neon-cyan);
+      color: #041218;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .floating-plus {
+      position: absolute;
+      color: var(--neon-cyan);
+      font-weight: bold;
+      font-size: 20px;
+      pointer-events: none;
+      animation: floatUp 0.7s ease-out forwards;
     }
 
     @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0) scale(1); }
-      100% { opacity: 0; transform: translateY(-55px) scale(1.25); }
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-55px); }
     }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <div class="top-bar">
-      <div class="game-title">⚡ SAIH <span>CYBER TAP</span></div>
-      <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="btn-top">Join @SuperAI_Hacker</a>
+  <div class="score-header">
+    <div class="score-label">TOTAL HACKED POINTS ($SAIH)</div>
+    <div class="score-value" id="scoreDisplay">0</div>
+  </div>
+
+  <div class="tap-zone" id="tapZone">
+    <div class="tap-circle" id="tapButton">
+      <div class="tap-title">$SAIH</div>
+      <div class="tap-sub">TAP TO HACK</div>
     </div>
+  </div>
 
-    <div class="score-panel">
-      <div class="score-label">TOTAL CYBER POINTS</div>
-      <div class="score-value" id="score-display">0</div>
-      <div class="stats-row">
-        <div class="stat-box">
-          <span>PROFIT / HOUR</span>
-          <strong id="pph-display">+0 PTS</strong>
-        </div>
-        <div class="stat-box">
-          <span>TAP POWER</span>
-          <strong id="tap-power-display">+1 PTS</strong>
-        </div>
-      </div>
+  <div class="card">
+    <div class="energy-top">
+      <span class="energy-title">⚡ CYBER ENERGY</span>
+      <span id="energyText">500 / 500</span>
     </div>
-
-    <div class="tap-zone">
-      <button class="tap-btn" id="tap-button" onclick="handleTap(event)">
-        <span class="tap-token">$SAIH</span>
-        <span class="tap-sub">TAP TO HACK</span>
-      </button>
+    <div class="energy-bar-bg">
+      <div class="energy-bar-fill" id="energyBar"></div>
     </div>
+  </div>
 
-    <div class="energy-card">
-      <div class="energy-header">
-        <span style="color: var(--neon-cyan);">⚡ CYBER ENERGY</span>
-        <span id="energy-text">500 / 500</span>
-      </div>
-      <div class="energy-track">
-        <div class="energy-fill" id="energy-bar"></div>
-      </div>
+  <div class="action-row">
+    <button class="btn-action btn-submit" onclick="submitScore()">📤 SUBMIT SCORE</button>
+    <button class="btn-action btn-web" onclick="openExternalLink('https://superaihacker.netlify.app', false)">🌐 QUANTUM WEB</button>
+  </div>
+
+  <div class="section-title">🎯 CYBER MISSIONS (BONUS POINTS)</div>
+
+  <div class="list-item">
+    <div class="item-info">
+      <h4>Follow @SuperAIHacker on X</h4>
+      <p>+3,000 PTS</p>
     </div>
+    <button class="btn-claim" id="mission_x" onclick="handleMission('mission_x', 3000, 'https://x.com/SuperAIHacker', false)">CLAIM</button>
+  </div>
 
-    <div class="action-grid">
-      <button class="btn-action btn-submit" onclick="submitScoreToTelegram()">
-        📤 SUBMIT SCORE
-      </button>
-      <a href="https://netlify.app" target="_blank" rel="noopener noreferrer" class="btn-action btn-web">
-        🌐 QUANTUM WEB
-      </a>
+  <div class="list-item">
+    <div class="item-info">
+      <h4>Join Global Telegram HQ</h4>
+      <p>+2,000 PTS</p>
     </div>
+    <button class="btn-claim" id="mission_tg" onclick="handleMission('mission_tg', 2000, 'https://t.me/SuperAI_Hacker', true)">CLAIM</button>
+  </div>
 
-    <div class="section-head">🎯 CYBER MISSIONS (BONUS POINTS)</div>
-
-    <div class="list-card">
-      <div class="item-info">
-        <h4>Follow @SuperAIHacker on X</h4>
-        <p>+3,000 PTS</p>
-      </div>
-      <button class="btn-buy" id="mission-x" onclick="claimMission('x', 3000, 'https://x.com')">GO &amp; CLAIM</button>
+  <div class="list-item">
+    <div class="item-info">
+      <h4>Explore Quantum 2032 Website</h4>
+      <p>+2,500 PTS</p>
     </div>
+    <button class="btn-claim" id="mission_web" onclick="handleMission('mission_web', 2500, 'https://superaihacker.netlify.app', false)">CLAIM</button>
+  </div>
 
-    <div class="list-card">
-      <div class="item-info">
-        <h4>Join Global Telegram HQ</h4>
-        <p>+2,000 PTS</p>
-      </div>
-      <button class="btn-buy" id="mission-tg" onclick="claimMission('tg', 2000, 'https://t.me')">GO &amp; CLAIM</button>
+  <div class="section-title" style="margin-top: 18px;">🖥️ CYBER MINING RIGS (PASSIVE)</div>
+
+  <div class="list-item">
+    <div class="item-info">
+      <h4>Proxy Botnet v1 (<span id="rig1Lvl">Lv.0</span>)</h4>
+      <p>+120 PTS/hr</p>
     </div>
+    <button class="btn-upgrade" id="rig1Btn" onclick="buyRig(1, 500, 120)">500 PTS</button>
+  </div>
 
-    <div class="list-card">
-      <div class="item-info">
-        <h4>Explore Quantum 2032 Website</h4>
-        <p>+2,500 PTS</p>
-      </div>
-      <button class="btn-buy" id="mission-web" onclick="claimMission('web', 2500, 'https://netlify.app')">VISIT &amp; CLAIM</button>
+  <div class="list-item">
+    <div class="item-info">
+      <h4>Quantum GPU Node (<span id="rig2Lvl">Lv.0</span>)</h4>
+      <p>+650 PTS/hr</p>
     </div>
+    <button class="btn-upgrade" id="rig2Btn" onclick="buyRig(2, 2500, 650)">2,500 PTS</button>
+  </div>
 
-    <div class="section-head">🖥️ CYBER MINING RIGS (PASSIVE)</div>
-
-    <div class="list-card">
-      <div class="item-info">
-        <h4>Proxy Botnet v1 (<span id="lvl-rig1">Lv.0</span>)</h4>
-        <p>+120 PTS/hr</p>
-      </div>
-      <button class="btn-buy" id="btn-rig1" onclick="buyUpgrade('rig1')">500 PTS</button>
+  <div class="list-item">
+    <div class="item-info">
+      <h4>SAIH Neural Cluster (<span id="rig3Lvl">Lv.0</span>)</h4>
+      <p>+2,500 PTS/hr</p>
     </div>
-
-    <div class="list-card">
-      <div class="item-info">
-        <h4>Quantum GPU Node (<span id="lvl-rig2">Lv.0</span>)</h4>
-        <p>+650 PTS/hr</p>
-      </div>
-      <button class="btn-buy" id="btn-rig2" onclick="buyUpgrade('rig2')">2,500 PTS</button>
-    </div>
-
-    <div class="list-card">
-      <div class="item-info">
-        <h4>SAIH Neural Cluster (<span id="lvl-rig3">Lv.0</span>)</h4>
-        <p>+2,400 PTS/hr</p>
-      </div>
-      <button class="btn-buy" id="btn-rig3" onclick="buyUpgrade('rig3')">10,000 PTS</button>
-    </div>
-
-    <div class="info-box">
-      <strong>ℹ️ ECOSYSTEM &amp; PHASE 2 REWARDS INFO:</strong><br>
-      • Free-to-Play Hacker Simulator on Solana.<br>
-      • Community tournaments &amp; Hold-to-Earn rewards (7.42M $SAIH Vault) unlock at <strong>50+ Holders</strong>.<br>
-      • Click <strong>SUBMIT SCORE</strong> anytime to flex your points in <strong>@SuperAI_Hacker</strong>!
-    </div>
+    <button class="btn-upgrade" id="rig3Btn" onclick="buyRig(3, 10000, 2500)">10,000 PTS</button>
   </div>
 
   <script>
@@ -279,149 +325,118 @@
       tg.expand();
     }
 
-    let state = JSON.parse(localStorage.getItem('saih_cyber_tap_v2')) || {
+    let state = JSON.parse(localStorage.getItem('saih_cyber_tap_v3')) || {
       score: 0,
       energy: 500,
       maxEnergy: 500,
-      tapPower: 1,
-      missions: { x: false, tg: false, web: false },
-      rigs: { rig1: 0, rig2: 0, rig3: 0 },
-      lastTick: Date.now()
-    };
-
-    const rigConfig = {
-      rig1: { baseCost: 500, pph: 120 },
-      rig2: { baseCost: 2500, pph: 650 },
-      rig3: { baseCost: 10000, pph: 2400 }
-    };
-
-    function getTotalPPH() {
-      return (state.rigs.rig1 * rigConfig.rig1.pph) +
-             (state.rigs.rig2 * rigConfig.rig2.pph) +
-             (state.rigs.rig3 * rigConfig.rig3.pph);
-    }
-
-    function getRigCost(rigKey) {
-      return Math.floor(rigConfig[rigKey].baseCost * Math.pow(1.45, state.rigs[rigKey]));
-    }
-
-    // Calculate offline earnings & energy regen on load
-    function processOfflineProgress() {
-      const now = Date.now();
-      const elapsedSec = Math.max(0, (now - state.lastTick) / 1000);
-      const pph = getTotalPPH();
-      if (pph > 0 && elapsedSec > 2) {
-        const earned = Math.floor((pph / 3600) * Math.min(elapsedSec, 10800)); // max 3 hrs offline
-        state.score += earned;
+      missions: { mission_x: false, mission_tg: false, mission_web: false },
+      rigs: {
+        1: { level: 0, cost: 500, rate: 120 },
+        2: { level: 0, cost: 2500, rate: 650 },
+        3: { level: 0, cost: 10000, rate: 2500 }
       }
-      state.energy = Math.min(state.maxEnergy, state.energy + Math.floor(elapsedSec * 2));
-      state.lastTick = now;
-    }
+    };
 
     function saveState() {
-      state.lastTick = Date.now();
-      localStorage.setItem('saih_cyber_tap_v2', JSON.stringify(state));
+      localStorage.setItem('saih_cyber_tap_v3', JSON.stringify(state));
     }
 
     function updateUI() {
-      document.getElementById('score-display').innerText = Math.floor(state.score).toLocaleString();
-      document.getElementById('pph-display').innerText = `+${getTotalPPH().toLocaleString()} PTS`;
-      document.getElementById('tap-power-display').innerText = `+${state.tapPower} PTS`;
-      document.getElementById('energy-text').innerText = `${Math.floor(state.energy)} / ${state.maxEnergy}`;
-      document.getElementById('energy-bar').style.width = `${(state.energy / state.maxEnergy) * 100}%`;
+      document.getElementById('scoreDisplay').innerText = Math.floor(state.score).toLocaleString();
+      document.getElementById('energyText').innerText = `${Math.floor(state.energy)} / ${state.maxEnergy}`;
+      document.getElementById('energyBar').style.width = `${(state.energy / state.maxEnergy) * 100}%`;
 
-      ['x', 'tg', 'web'].forEach(m => {
-        const btn = document.getElementById(`mission-${m}`);
-        if (state.missions[m]) {
-          btn.innerText = "CLAIMED ✓";
-          btn.classList.add('btn-claimed');
-          btn.disabled = true;
+      ['mission_x', 'mission_tg', 'mission_web'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (state.missions[id]) {
+          btn.innerText = 'CLAIMED ✓';
+          btn.classList.add('claimed');
         }
       });
 
-      ['rig1', 'rig2', 'rig3'].forEach(r => {
-        const lvl = state.rigs[r];
-        const cost = getRigCost(r);
-        document.getElementById(`lvl-${r}`).innerText = `Lv.${lvl}`;
-        const btn = document.getElementById(`btn-${r}`);
-        btn.innerText = `${cost.toLocaleString()} PTS`;
-        btn.disabled = state.score < cost;
+      [1, 2, 3].forEach(id => {
+        document.getElementById(`rig${id}Lvl`).innerText = `Lv.${state.rigs[id].level}`;
+        document.getElementById(`rig${id}Btn`).innerText = `${state.rigs[id].cost.toLocaleString()} PTS`;
       });
     }
 
-    function handleTap(e) {
-      if (state.energy < state.tapPower) return;
-      state.score += state.tapPower;
-      state.energy -= state.tapPower;
-
-      if (tg && tg.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred('light');
-      }
-
-      const floatEl = document.createElement('div');
-      floatEl.className = 'float-num';
-      floatEl.innerText = `+${state.tapPower}`;
-      const x = e.clientX || (e.touches && e.touches[0].clientX) || window.innerWidth / 2;
-      const y = e.clientY || (e.touches && e.touches[0].clientY) || window.innerHeight / 2;
-      floatEl.style.left = `${x - 12}px`;
-      floatEl.style.top = `${y - 20}px`;
-      document.body.appendChild(floatEl);
-      setTimeout(() => floatEl.remove(), 750);
-
-      saveState();
-      updateUI();
-    }
-
-    function claimMission(key, reward, url) {
-      if (state.missions[key]) return;
-      window.open(url, '_blank');
-      state.missions[key] = true;
-      state.score += reward;
-      saveState();
-      updateUI();
-    }
-
-    function buyUpgrade(rigKey) {
-      const cost = getRigCost(rigKey);
-      if (state.score < cost) return;
-      state.score -= cost;
-      state.rigs[rigKey] += 1;
-      state.tapPower = 1 + Math.floor((state.rigs.rig1 + state.rigs.rig2 + state.rigs.rig3) / 3);
-      saveState();
-      updateUI();
-    }
-
-    function submitScoreToTelegram() {
-      const pts = Math.floor(state.score).toLocaleString();
-      const pph = getTotalPPH().toLocaleString();
-      const shareText = encodeURIComponent(
-        `⚡ SAIH CYBER TAP SCORE REPORT ⚡\n\n` +
-        `🏆 Total Cyber Points: ${pts} PTS\n` +
-        `⚙️ Mining Speed: +${pph} PTS/hr\n\n` +
-        `Play Free: https://t.me/SAIHGame_bot?start=play`
-      );
-      const tgShareUrl = `https://t.me{encodeURIComponent('https://t.me')}&text=${shareText}`;
+    function openExternalLink(url, isTelegram = false) {
       if (tg) {
-        tg.openTelegramLink(tgShareUrl);
+        if (isTelegram && tg.openTelegramLink) {
+          tg.openTelegramLink(url);
+        } else if (tg.openLink) {
+          tg.openLink(url);
+        } else {
+          window.open(url, '_blank');
+        }
       } else {
-        window.open(tgShareUrl, '_blank');
+        window.open(url, '_blank');
       }
     }
 
-    // Passive tick every second
-    setInterval(() => {
-      const pph = getTotalPPH();
-      if (pph > 0) {
-        state.score += pph / 3600;
+    function handleMission(id, reward, url, isTelegram) {
+      openExternalLink(url, isTelegram);
+      if (!state.missions[id]) {
+        state.missions[id] = true;
+        state.score += reward;
+        saveState();
+        updateUI();
       }
+    }
+
+    function buyRig(id, baseCost, rate) {
+      const rig = state.rigs[id];
+      if (state.score >= rig.cost) {
+        state.score -= rig.cost;
+        rig.level += 1;
+        rig.cost = Math.floor(rig.cost * 1.6);
+        saveState();
+        updateUI();
+      } else {
+        alert('Poin $SAIH belum cukup untuk upgrade rig ini!');
+      }
+    }
+
+    function submitScore() {
+      const finalScore = Math.floor(state.score);
+      if (tg && tg.sendData) {
+        tg.sendData(JSON.stringify({ action: 'submit_score', score: finalScore }));
+      }
+      alert(`Score ${finalScore.toLocaleString()} PTS berhasil disinkronkan ke Quantum Mainframe!`);
+    }
+
+    document.getElementById('tapButton').addEventListener('click', (e) => {
+      if (state.energy >= 1) {
+        state.score += 1;
+        state.energy -= 1;
+        saveState();
+        updateUI();
+
+        const plus = document.createElement('div');
+        plus.className = 'floating-plus';
+        plus.innerText = '+1';
+        plus.style.left = `${e.offsetX + 60}px`;
+        plus.style.top = `${e.offsetY}px`;
+        document.getElementById('tapZone').appendChild(plus);
+        setTimeout(() => plus.remove(), 700);
+      }
+    });
+
+    setInterval(() => {
       if (state.energy < state.maxEnergy) {
         state.energy = Math.min(state.maxEnergy, state.energy + 2);
+      }
+      const hourlyRate =
+        state.rigs[1].level * state.rigs[1].rate +
+        state.rigs[2].level * state.rigs[2].rate +
+        state.rigs[3].level * state.rigs[3].rate;
+      if (hourlyRate > 0) {
+        state.score += hourlyRate / 3600;
       }
       saveState();
       updateUI();
     }, 1000);
 
-    processOfflineProgress();
     updateUI();
   </script>
 </body>
