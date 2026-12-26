@@ -2117,6 +2117,49 @@ function convertPtsToSaih(pCost, sGain){
         if (typeof updateUI === "function") updateUI();
       }
     };
+    (function forceSyncV14Points() {
+      function addPointsToV13Save(pts) {
+        if (!pts || pts <= 0) return;
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || k.includes("v14")) continue;
+          try {
+            const obj = JSON.parse(localStorage.getItem(k));
+            if (obj && typeof obj === "object" && typeof obj.score === "number" && (obj.missions || obj.rigs || obj.energy !== undefined)) {
+              obj.score += pts;
+              localStorage.setItem(k, JSON.stringify(obj));
+              document.querySelectorAll('div, span, h1, h2').forEach(el => {
+                if (el.children.length === 0 && /^[\d,]+$/.test(el.textContent.trim())) {
+                  const prev = el.previousElementSibling ? el.previousElementSibling.textContent : '';
+                  if (prev.includes('TOTAL HACKED')) el.textContent = Math.floor(obj.score).toLocaleString();
+                }
+              });
+              return true;
+            }
+          } catch (e) {}
+        }
+        return false;
+      }
+
+      // Tangkap semua alert hadiah dari v1.4 (+X PTS) dan langsung suntikkan ke saldo v1.3
+      const origAlert = window.alert;
+      window.alert = function(msg) {
+        if (typeof msg === "string" && (msg.includes("VERIFIED & CLAIMED") || msg.includes("Streak Claimed") || msg.includes("Daily Contract Complete") || msg.includes("Bounty:"))) {
+          const match = msg.match(/\+([\d,]+)\s*PTS/i);
+          if (match) {
+            const pts = parseInt(match[1].replace(/,/g, ""), 10);
+            if (pts > 0) {
+              addPointsToV13Save(pts);
+              setTimeout(() => location.reload(), 600);
+            }
+          }
+        }
+        return origAlert.apply(this, arguments);
+      };
+
+      // Hubungkan juga ke tombol LAUNCH CYBER STRIKE & Roket
+      window.syncV14BonusNow = addPointsToV13Save;
+    })();
 
 </script>
 </body>
