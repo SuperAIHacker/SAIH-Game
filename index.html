@@ -997,7 +997,7 @@
       if(!el.closest('#saih-expansion-zone')&&!el.closest('#saih-bm-zone')&&!el.closest('#saih-sh-zone')&&!el.closest('#saih-pr-zone')&&el.children.length===0){
         let t=el.textContent.trim();
         if(/^[\d,]+$/.test(t)&&el.offsetHeight>22){elP=el;pts=parseInt(t.replace(/,/g,''),10);}
-        if(/^[\d.]+\s*SAIH$/i.test(t)&&el.offsetHeight>20){elS=el;saih=parseFloat(t);}
+        if(/^[\d.]+\s*SAIH$/i.test(t)){elS=el;saih=parseFloat(t);}
       }
     });
     if(typeof score!=='undefined')pts=Number(score); else if(typeof points!=='undefined')pts=Number(points);
