@@ -1367,6 +1367,412 @@ function convertPtsToSaih(pCost, sGain){
   }, true);
 })();
 </script>
+<!-- ===================================================================== -->
+<!-- SAIH CYBER TAP v1.4 EXPANSION MODULE (REAL-TIME & RETENTION SYSTEMS)  -->
+<!-- ===================================================================== -->
+<style>
+  #saih-v14-dock {
+    position: fixed;
+    bottom: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 94%;
+    max-width: 440px;
+    background: rgba(8, 12, 24, 0.94);
+    border: 1px solid #00f3ff;
+    box-shadow: 0 0 18px rgba(0, 243, 255, 0.25);
+    border-radius: 12px;
+    padding: 10px 12px;
+    z-index: 9990;
+    font-family: 'Courier New', monospace;
+    color: #e0f7fa;
+    backdrop-filter: blur(8px);
+  }
+  .v14-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .v14-tab-btn {
+    flex: 1;
+    background: rgba(0, 243, 255, 0.1);
+    border: 1px solid rgba(0, 243, 255, 0.4);
+    color: #00f3ff;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 6px 4px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .v14-tab-btn.active {
+    background: #00f3ff;
+    color: #050811;
+    box-shadow: 0 0 10px #00f3ff;
+  }
+  .v14-panel {
+    display: none;
+    font-size: 12px;
+  }
+  .v14-panel.active {
+    display: block;
+  }
+  .boss-bar-wrap {
+    width: 100%;
+    height: 14px;
+    background: #1a0b14;
+    border: 1px solid #ff0055;
+    border-radius: 7px;
+    overflow: hidden;
+    margin: 6px 0;
+  }
+  .boss-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ff0055, #ff5500);
+    transition: width 0.3s ease;
+  }
+  .v14-btn {
+    background: linear-gradient(90deg, #00f3ff, #0088ff);
+    color: #050811;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 11px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 6px;
+    text-transform: uppercase;
+  }
+  .v14-btn.danger {
+    background: linear-gradient(90deg, #ff0055, #ff4400);
+    color: #fff;
+  }
+  .v14-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .v14-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px dashed rgba(0, 243, 255, 0.2);
+  }
+  .v14-badge {
+    background: rgba(255, 0, 85, 0.2);
+    border: 1px solid #ff0055;
+    color: #ff6699;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+  }
+</style>
+
+<div id="saih-v14-dock">
+  <div class="v14-tabs">
+    <button class="v14-tab-btn active" onclick="switchV14Tab('boss', this)">👾 World Boss</button>
+    <button class="v14-tab-btn" onclick="switchV14Tab('syndicate', this)">🛡️ Syndicate</button>
+    <button class="v14-tab-btn" onclick="switchV14Tab('contracts', this)">📜 Daily & Streak</button>
+  </div>
+
+  <!-- TAB 1: DARKNET WORLD BOSS -->
+  <div id="v14-tab-boss" class="v14-panel active">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong id="v14-boss-name" style="color:#ff3377;">CONNECTING BOSS...</strong>
+      <span class="v14-badge" id="v14-boss-status">LIVE</span>
+    </div>
+    <div class="boss-bar-wrap">
+      <div class="boss-bar-fill" id="v14-boss-fill"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; font-size:11px; color:#aaa;">
+      <span id="v14-boss-hp-text">HP: --- / ---</span>
+      <span>Your DMG: <strong id="v14-my-dmg" style="color:#00f3ff;">0</strong></span>
+    </div>
+    <button class="v14-btn danger" id="v14-attack-btn" onclick="launchBossStrike()">
+      ⚡ LAUNCH CYBER STRIKE (CD: 3s)
+    </button>
+  </div>
+
+  <!-- TAB 2: HACKER SYNDICATES -->
+  <div id="v14-tab-syndicate" class="v14-panel">
+    <div id="v14-syn-current" style="margin-bottom:6px; color:#00f3ff;">
+      Syndicate: <strong>UNASSIGNED (SOLO HACKER)</strong>
+    </div>
+    <div id="v14-syn-list" style="max-height:70px; overflow-y:auto; margin-bottom:4px;">
+      Loading syndicates...
+    </div>
+    <div style="display:flex; gap:4px;">
+      <input type="text" id="v14-new-syn-name" placeholder="New Syndicate Name..." maxlength="18"
+        style="flex:1; background:#050811; border:1px solid #00f3ff; color:#fff; padding:4px 6px; border-radius:4px; font-size:11px;">
+      <button class="v14-btn" style="width:auto; margin-top:0;" onclick="createSyndicate()">+ CREATE</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: DAILY CONTRACTS & LOGIN STREAK -->
+  <div id="v14-tab-contracts" class="v14-panel">
+    <div class="v14-row">
+      <span>🔥 Login Streak: <strong id="v14-streak-days" style="color:#ffcc00;">Day 1</strong></span>
+      <button class="v14-btn" id="v14-claim-streak-btn" style="width:auto; margin-top:0; padding:4px 8px;" onclick="claimDailyStreak()">
+        CLAIM BONUS
+      </button>
+    </div>
+    <div class="v14-row">
+      <span>🎯 Contract: Tap <span id="v14-contract-prog">0</span>/100x</span>
+      <button class="v14-btn" id="v14-claim-contract-btn" style="width:auto; margin-top:0; padding:4px 8px;" onclick="claimDailyContract()" disabled>
+        +5,000 PTS
+      </button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  const cdnBase = "https://www.gstatic." + "com/firebasejs/13.5.1/";
+  const { initializeApp, getApps, getApp } = await import(cdnBase + "firebase-app.js");
+  const { getDatabase, ref, onValue, set, update, get } = await import(cdnBase + "firebase-database.js");
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCseM1HNEp1RVpCPE4yWmc7RkRSkl9o6WA",
+    authDomain: "saih-cyber-tap-v14." + "firebaseapp.com",
+    databaseURL: "https://saih-cyber-tap-v14-default-rtdb." + "asia-southeast1.firebasedatabase.app",
+    projectId: "saih-cyber-tap-v14",
+    storageBucket: "saih-cyber-tap-v14." + "firebasestorage.app",
+    messagingSenderId: "732927604193",
+    appId: "1:732927604193:web:5e09d46218616be9a94ea0",
+    measurementId: "G-N7T5MCSWKC"
+  };
+
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+
+  // State lokal v1.4
+  let v14State = JSON.parse(localStorage.getItem('saih_v14_state')) || {
+    myBossDmg: 0,
+    syndicateId: null,
+    syndicateName: null,
+    streakDay: 1,
+    lastStreakDate: "",
+    contractDate: new Date().toDateString(),
+    contractTaps: 0,
+    contractClaimed: false
+  };
+
+  // Reset kontrak harian jika ganti hari
+  const todayStr = new Date().toDateString();
+  if (v14State.contractDate !== todayStr) {
+    v14State.contractDate = todayStr;
+    v14State.contractTaps = 0;
+    v14State.contractClaimed = false;
+  }
+
+  function saveV14() {
+    localStorage.setItem('saih_v14_state', JSON.stringify(v14State));
+    renderV14Local();
+  }
+
+  // Helper menambah poin ke game utama v1.3 (kompatibel berbagai variabel global)
+  function grantGamePoints(amount) {
+    if (typeof window.score === 'number') window.score += amount;
+    else if (typeof window.points === 'number') window.points += amount;
+    else if (typeof window.pts === 'number') window.pts += amount;
+    if (typeof window.updateUI === 'function') window.updateUI();
+    if (typeof window.saveGame === 'function') window.saveGame();
+  }
+
+  // 1. AUTO-INIT DATABASE JIKA KOSONG
+  async function autoInitDatabase() {
+    try {
+      const bossSnap = await get(ref(db, 'worldBoss'));
+      if (!bossSnap.exists()) {
+        await set(ref(db, 'worldBoss'), {
+          name: "OMEGA FIREWALL AI",
+          hp: 10000000,
+          maxHp: 10000000
+        });
+      }
+      const synSnap = await get(ref(db, 'syndicates/genesis_net'));
+      if (!synSnap.exists()) {
+        await set(ref(db, 'syndicates/genesis_net'), {
+          name: "GENESIS NETRUNNERS",
+          totalPower: 250000,
+          membersCount: 1
+        });
+      }
+    } catch (e) {
+      console.warn("Auto-init info:", e.message);
+    }
+  }
+  autoInitDatabase();
+
+  // 2. REAL-TIME WORLD BOSS LISTENER
+  let currentBossHp = 10000000;
+  let currentBossMax = 10000000;
+  onValue(ref(db, 'worldBoss'), (snap) => {
+    const data = snap.val();
+    if (!data) return;
+    currentBossHp = data.hp ?? 0;
+    currentBossMax = data.maxHp ?? 10000000;
+    document.getElementById('v14-boss-name').textContent = data.name || "OMEGA FIREWALL AI";
+    document.getElementById('v14-boss-hp-text').textContent =
+      `HP: ${currentBossHp.toLocaleString()} / ${currentBossMax.toLocaleString()}`;
+    const pct = Math.max(0, Math.min(100, (currentBossHp / currentBossMax) * 100));
+    document.getElementById('v14-boss-fill').style.width = pct + "%";
+    document.getElementById('v14-boss-status').textContent = currentBossHp > 0 ? "LIVE" : "DEFEATED";
+  });
+
+  // Serang World Boss (dengan cooldown 3 detik & batas damage aman sesuai Rules <= 50.000)
+  let strikeCooldown = false;
+  window.launchBossStrike = async () => {
+    if (strikeCooldown || currentBossHp <= 0) return;
+    strikeCooldown = true;
+    const btn = document.getElementById('v14-attack-btn');
+    btn.disabled = true;
+
+    // Hitung damage (maksimal 25.000 agar selalu lolos Security Rules <= 50.000)
+    const rawPower = (typeof window.tapPower === 'number' ? window.tapPower : 50) * 15;
+    const dmg = Math.min(25000, Math.max(250, rawPower));
+    const newHp = Math.max(0, currentBossHp - dmg);
+
+    try {
+      await update(ref(db, 'worldBoss'), { hp: newHp });
+      v14State.myBossDmg += dmg;
+      grantGamePoints(Math.floor(dmg * 0.5)); // Hadiah instan 50% damage jadi PTS
+      saveV14();
+    } catch (err) {
+      console.error("Strike error:", err);
+    }
+
+    let sec = 3;
+    const timer = setInterval(() => {
+      sec--;
+      if (sec <= 0) {
+        clearInterval(timer);
+        strikeCooldown = false;
+        btn.disabled = false;
+        btn.textContent = "⚡ LAUNCH CYBER STRIKE (CD: 3s)";
+      } else {
+        btn.textContent = `⏳ RECHARGING (${sec}s)...`;
+      }
+    }, 1000);
+  };
+  // 3. REAL-TIME HACKER SYNDICATES
+  onValue(ref(db, 'syndicates'), (snap) => {
+    const listEl = document.getElementById('v14-syn-list');
+    const data = snap.val();
+    if (!data) {
+      listEl.innerHTML = "No syndicates yet.";
+      return;
+    }
+    listEl.innerHTML = "";
+    Object.entries(data).forEach(([id, syn]) => {
+      const isMine = v14State.syndicateId === id;
+      const div = document.createElement('div');
+      div.className = 'v14-row';
+      div.innerHTML = `
+        <span><strong>${syn.name}</strong> (${syn.membersCount}/50)</span>
+        <button class="v14-btn" style="width:auto; margin-top:0; padding:2px 8px;"
+          ${isMine ? 'disabled' : ''}
+          onclick="joinSyndicate('${id}', '${syn.name}', ${syn.membersCount})">
+          ${isMine ? 'JOINED' : 'JOIN'}
+        </button>
+      `;
+      listEl.appendChild(div);
+    });
+  });
+
+  window.createSyndicate = async () => {
+    const input = document.getElementById('v14-new-syn-name');
+    const name = input.value.trim().toUpperCase();
+    if (name.length < 3) return alert("Nama Syndicate minimal 3 karakter!");
+    const id = 'syn_' + Date.now();
+    await set(ref(db, 'syndicates/' + id), {
+      name: name,
+      totalPower: 1000,
+      membersCount: 1
+    });
+    v14State.syndicateId = id;
+    v14State.syndicateName = name;
+    input.value = "";
+    saveV14();
+  };
+
+  window.joinSyndicate = async (id, name, currentCount) => {
+    if (currentCount >= 50) return alert("Syndicate penuh (maks 50)!");
+    await update(ref(db, 'syndicates/' + id), {
+      membersCount: currentCount + 1
+    });
+    v14State.syndicateId = id;
+    v14State.syndicateName = name;
+    saveV14();
+  };
+
+  // 4. DAILY CONTRACTS & LOGIN STREAK
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('#saih-v14-dock')) return;
+    if (!v14State.contractClaimed && v14State.contractTaps < 100) {
+      v14State.contractTaps++;
+      saveV14();
+    }
+  });
+
+  window.claimDailyStreak = () => {
+    const today = new Date().toDateString();
+    if (v14State.lastStreakDate === today) return;
+    const reward = v14State.streakDay * 2500;
+    grantGamePoints(reward);
+    v14State.lastStreakDate = today;
+    v14State.streakDay = v14State.streakDay >= 7 ? 1 : v14State.streakDay + 1;
+    saveV14();
+    alert(`🔥 Streak Bonus Claimed: +${reward.toLocaleString()} PTS!`);
+  };
+
+  window.claimDailyContract = () => {
+    if (v14State.contractClaimed || v14State.contractTaps < 100) return;
+    v14State.contractClaimed = true;
+    grantGamePoints(5000);
+    saveV14();
+    alert("🎯 Daily Contract Complete: +5,000 PTS!");
+  };
+
+  function renderV14Local() {
+    document.getElementById('v14-my-dmg').textContent = v14State.myBossDmg.toLocaleString();
+    document.getElementById('v14-syn-current').innerHTML = v14State.syndicateName
+      ? `Syndicate: <strong>[${v14State.syndicateName}]</strong> (+10% Mining Buff)`
+      : `Syndicate: <strong>UNASSIGNED (SOLO HACKER)</strong>`;
+
+    const today = new Date().toDateString();
+    const streakBtn = document.getElementById('v14-claim-streak-btn');
+    document.getElementById('v14-streak-days').textContent = `Day ${v14State.streakDay}`;
+    if (v14State.lastStreakDate === today) {
+      streakBtn.disabled = true;
+      streakBtn.textContent = "CLAIMED";
+    } else {
+      streakBtn.disabled = false;
+      streakBtn.textContent = `+${(v14State.streakDay * 2500).toLocaleString()} PTS`;
+    }
+
+    document.getElementById('v14-contract-prog').textContent = v14State.contractTaps;
+    const contractBtn = document.getElementById('v14-claim-contract-btn');
+    if (v14State.contractClaimed) {
+      contractBtn.disabled = true;
+      contractBtn.textContent = "DONE";
+    } else if (v14State.contractTaps >= 100) {
+      contractBtn.disabled = false;
+      contractBtn.textContent = "CLAIM +5K";
+    }
+  }
+
+  window.switchV14Tab = (tabName, btnEl) => {
+    document.querySelectorAll('.v14-tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.v14-panel').forEach(p => p.classList.remove('active'));
+    btnEl.classList.add('active');
+    document.getElementById('v14-tab-' + tabName).classList.add('active');
+  };
+
+  renderV14Local();
+</script>
 
 </body>
 </html>
