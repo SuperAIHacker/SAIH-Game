@@ -1468,9 +1468,18 @@ function convertPtsToSaih(pCost, sGain){
     border-radius: 4px;
     font-size: 10px;
   }
+  #saih-v14-dock.minimized .v14-body { display: none; }
+  #saih-v14-dock.minimized { padding: 6px 12px; }
 </style>
 
 <div id="saih-v14-dock">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+    <span style="font-size:10px; color:#00f3ff; font-weight:bold;">🌐 SAIH v1.4 LIVE NETWORK</span>
+    <button onclick="document.getElementById('saih-v14-dock').classList.toggle('minimized'); this.textContent = this.textContent === '▼ HIDE' ? '▲ OPEN' : '▼ HIDE';"
+      style="background:transparent; border:1px solid #00f3ff; color:#00f3ff; font-size:10px; padding:2px 6px; border-radius:4px; cursor:pointer;">▼ HIDE</button>
+  </div>
+  <div class="v14-body">
+
   <div class="v14-tabs">
     <button class="v14-tab-btn active" onclick="switchV14Tab('boss', this)">👾 World Boss</button>
     <button class="v14-tab-btn" onclick="switchV14Tab('syndicate', this)">🛡️ Syndicate</button>
