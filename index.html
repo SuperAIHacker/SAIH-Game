@@ -1539,58 +1539,61 @@ function convertPtsToSaih(pCost, sGain){
 <script type="module">
   const cdnBase = "https://www.gstatic." + "com/firebasejs/13.5.1/";
   const { initializeApp, getApps, getApp } = await import(cdnBase + "firebase-app.js");
-  const { getDatabase, ref, onValue, set, update, get } = await import(cdnBase + "firebase-database.js");
+  const { getDatabase, ref, onValue, set, update, get, increment } = await import(cdnBase + "firebase-database.js");
 
   const firebaseConfig = {
-    apiKey: "AIzaSyCseM1HNEp1RVpCPE4yWmc7RkRSkl9o6WA",
+    apiKey: "AIzaSyCseM1HNEp1RVpCPE4yWmc7RkRSk19o6WA",
     authDomain: "saih-cyber-tap-v14." + "firebaseapp.com",
     databaseURL: "https://saih-cyber-tap-v14-default-rtdb." + "asia-southeast1.firebasedatabase.app",
     projectId: "saih-cyber-tap-v14",
     storageBucket: "saih-cyber-tap-v14." + "firebasestorage.app",
     messagingSenderId: "732927604193",
-    appId: "1:732927604193:web:5e09d46218616be9a94ea0",
-    measurementId: "G-N7T5MCSWKC"
+    appId: "1:732927604193:web:saihcybertapv14"
   };
 
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   const db = getDatabase(app);
 
-
-  // State lokal v1.4
-  let v14State = JSON.parse(localStorage.getItem('saih_v14_state')) || {
+  // State Lokal v1.4
+  const V14_KEY = "saih_cyber_tap_v14_state";
+  let v14State = JSON.parse(localStorage.getItem(V14_KEY) || "null") || {
     myBossDmg: 0,
     syndicateId: null,
     syndicateName: null,
     streakDay: 1,
-    lastStreakDate: "",
-    contractDate: new Date().toDateString(),
+    lastStreakDate: null,
     contractTaps: 0,
+    lastContractDate: null,
     contractClaimed: false
   };
 
-  // Reset kontrak harian jika ganti hari
-  const todayStr = new Date().toDateString();
-  if (v14State.contractDate !== todayStr) {
-    v14State.contractDate = todayStr;
-    v14State.contractTaps = 0;
-    v14State.contractClaimed = false;
-  }
-
   function saveV14() {
-    localStorage.setItem('saih_v14_state', JSON.stringify(v14State));
-    renderV14Local();
+    localStorage.setItem(V14_KEY, JSON.stringify(v14State));
   }
 
-  // Helper menambah poin ke game utama v1.3 (kompatibel berbagai variabel global)
-  function grantGamePoints(amount) {
-    if (typeof window.score === 'number') window.score += amount;
-    else if (typeof window.points === 'number') window.points += amount;
-    else if (typeof window.pts === 'number') window.pts += amount;
-    if (typeof window.updateUI === 'function') window.updateUI();
-    if (typeof window.saveGame === 'function') window.saveGame();
+  // Penghubung Poin ke Saldo Utama Game v1.3
+  function grantGamePoints(pts) {
+    if (!pts || pts <= 0) return;
+    if (typeof window.addScore === "function") {
+      window.addScore(pts);
+    } else if (typeof window.score === "number") {
+      window.score += pts;
+      if (typeof window.updateUI === "function") window.updateUI();
+      if (typeof window.saveGame === "function") window.saveGame();
+    } else {
+      // Fallback jika variabel global v1.3 berbeda nama
+      const possibleKeys = ["saih_score", "score", "cyber_points", "saih_game_save"];
+      for (const k of possibleKeys) {
+        const raw = localStorage.getItem(k);
+        if (raw !== null && !isNaN(Number(raw))) {
+          localStorage.setItem(k, String(Number(raw) + pts));
+          break;
+        }
+      }
+    }
   }
 
-  // 1. AUTO-INIT DATABASE JIKA KOSONG
+  // 1. Auto-Init Database Node Awal
   async function autoInitDatabase() {
     try {
       const bossSnap = await get(ref(db, 'worldBoss'));
@@ -1615,7 +1618,7 @@ function convertPtsToSaih(pCost, sGain){
   }
   autoInitDatabase();
 
-  // 2. REAL-TIME WORLD BOSS LISTENER
+  // 2. Real-Time World Boss Listener
   let currentBossHp = 10000000;
   let currentBossMax = 10000000;
   onValue(ref(db, 'worldBoss'), (snap) => {
@@ -1623,37 +1626,68 @@ function convertPtsToSaih(pCost, sGain){
     if (!data) return;
     currentBossHp = data.hp ?? 0;
     currentBossMax = data.maxHp ?? 10000000;
-    document.getElementById('v14-boss-name').textContent = data.name || "OMEGA FIREWALL AI";
-    document.getElementById('v14-boss-hp-text').textContent =
-      `HP: ${currentBossHp.toLocaleString()} / ${currentBossMax.toLocaleString()}`;
-    const pct = Math.max(0, Math.min(100, (currentBossHp / currentBossMax) * 100));
-    document.getElementById('v14-boss-fill').style.width = pct + "%";
-    document.getElementById('v14-boss-status').textContent = currentBossHp > 0 ? "LIVE" : "DEFEATED";
+
+    const nameEl = document.getElementById('v14-boss-name');
+    if (nameEl) nameEl.textContent = data.name || "OMEGA FIREWALL AI";
+
+    const hpTextEl = document.getElementById('v14-boss-hp-text');
+    if (hpTextEl) hpTextEl.textContent = `${Math.max(0, currentBossHp).toLocaleString()} / ${currentBossMax.toLocaleString()} HP`;
+
+    const barEl = document.getElementById('v14-boss-bar');
+    if (barEl) {
+      const pct = Math.max(0, Math.min(100, (currentBossHp / currentBossMax) * 100));
+      barEl.style.width = pct + "%";
+    }
   });
 
-  // Serang World Boss (dengan cooldown 3 detik & batas damage aman sesuai Rules <= 50.000)
+  // Serangan Cyber Strike ke World Boss (Anti-Race Condition + Auto-Respawn)
   let strikeCooldown = false;
-  window.launchBossStrike = async () => {
-    if (strikeCooldown || currentBossHp <= 0) return;
+  window.launchCyberStrike = async () => {
+    if (strikeCooldown) return;
+    const btn = document.getElementById('v14-strike-btn');
+    if (!btn) return;
+
     strikeCooldown = true;
-    const btn = document.getElementById('v14-attack-btn');
     btn.disabled = true;
 
-    // Hitung damage (maksimal 25.000 agar selalu lolos Security Rules <= 50.000)
-    const rawPower = (typeof window.tapPower === 'number' ? window.tapPower : 50) * 15;
-    const dmg = Math.min(25000, Math.max(250, rawPower));
-    const newHp = Math.max(0, currentBossHp - dmg);
+    const synMultiplier = v14State.syndicateName ? 1.1 : 1;
+    const baseDmg = Math.floor((Math.random() * 1500 + 1000) * synMultiplier);
+    const actualDmg = Math.min(currentBossHp, baseDmg);
 
     try {
-      await update(ref(db, 'worldBoss'), { hp: newHp });
-      v14State.myBossDmg += dmg;
-      grantGamePoints(Math.floor(dmg * 0.5)); // Hadiah instan 50% damage jadi PTS
-      saveV14();
+      if (actualDmg > 0) {
+        await update(ref(db, 'worldBoss'), {
+          hp: increment(-actualDmg)
+        });
+
+        if (v14State.syndicateId) {
+          await update(ref(db, `syndicates/${v14State.syndicateId}`), {
+            totalPower: increment(actualDmg)
+          });
+        }
+
+        v14State.myBossDmg += actualDmg;
+        const ptsEarned = Math.floor(actualDmg * 0.5);
+        grantGamePoints(ptsEarned);
+        saveV14();
+        renderV14Local();
+
+        if (currentBossHp - actualDmg <= 0) {
+          const nextMaxHp = Math.floor(currentBossMax * 1.25);
+          await update(ref(db, 'worldBoss'), {
+            hp: nextMaxHp,
+            maxHp: nextMaxHp
+          });
+          grantGamePoints(10000);
+          alert("💥 OMEGA FIREWALL DESTROYED! Boss Respawned (+25% HP). Kill Bounty: +10,000 PTS!");
+        }
+      }
     } catch (err) {
       console.error("Strike error:", err);
     }
 
     let sec = 3;
+    btn.textContent = `⏳ RECHARGING (${sec}s)...`;
     const timer = setInterval(() => {
       sec--;
       if (sec <= 0) {
@@ -1666,122 +1700,197 @@ function convertPtsToSaih(pCost, sGain){
       }
     }, 1000);
   };
-  // 3. REAL-TIME HACKER SYNDICATES
+
+  // 3. Real-Time Hacker Syndicates Listener
   onValue(ref(db, 'syndicates'), (snap) => {
     const listEl = document.getElementById('v14-syn-list');
+    if (!listEl) return;
     const data = snap.val();
     if (!data) {
-      listEl.innerHTML = "No syndicates yet.";
+      listEl.innerHTML = `<div style="opacity:0.7;font-size:12px;">No active syndicates yet.</div>`;
       return;
     }
-    listEl.innerHTML = "";
-    Object.entries(data).forEach(([id, syn]) => {
-      const isMine = v14State.syndicateId === id;
-      const div = document.createElement('div');
-      div.className = 'v14-row';
-      div.innerHTML = `
-        <span><strong>${syn.name}</strong> (${syn.membersCount}/50)</span>
-        <button class="v14-btn" style="width:auto; margin-top:0; padding:2px 8px;"
-          ${isMine ? 'disabled' : ''}
-          onclick="joinSyndicate('${id}', '${syn.name}', ${syn.membersCount})">
-          ${isMine ? 'JOINED' : 'JOIN'}
-        </button>
+
+    const entries = Object.entries(data).sort((a, b) => (b[1].totalPower || 0) - (a[1].totalPower || 0));
+    listEl.innerHTML = entries.map(([id, syn]) => {
+      const isJoined = v14State.syndicateId === id;
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;margin-bottom:6px;background:rgba(0,255,170,0.06);border:1px solid rgba(0,255,170,0.25);border-radius:6px;">
+          <div>
+            <div style="font-weight:bold;color:#00ffaa;font-size:13px;">[${syn.name}]</div>
+            <div style="font-size:11px;opacity:0.8;">Power: ${(syn.totalPower || 0).toLocaleString()} • Members: ${syn.membersCount || 1}</div>
+          </div>
+          <button onclick="joinSyndicate('${id}', '${syn.name.replace(/'/g, "\\'")}')" ${isJoined ? 'disabled' : ''} style="padding:5px 10px;font-size:11px;font-weight:bold;border-radius:4px;border:none;cursor:pointer;background:${isJoined ? '#334155' : '#00ffaa'};color:${isJoined ? '#94a3b8' : '#020617'};">
+            ${isJoined ? 'JOINED' : 'JOIN'}
+          </button>
+        </div>
       `;
-      listEl.appendChild(div);
-    });
+    }).join('');
   });
 
+  window.joinSyndicate = async (id, name) => {
+    if (v14State.syndicateId === id) return;
+    try {
+      if (v14State.syndicateId) {
+        await update(ref(db, `syndicates/${v14State.syndicateId}`), {
+          membersCount: increment(-1)
+        });
+      }
+      await update(ref(db, `syndicates/${id}`), {
+        membersCount: increment(1)
+      });
+      v14State.syndicateId = id;
+      v14State.syndicateName = name;
+      saveV14();
+      renderV14Local();
+      alert(`🛡️ Joined Syndicate [${name}]! +10% Mining & Mission Buff Activated!`);
+    } catch (err) {
+      console.error("Join syndicate error:", err);
+    }
+  };
+
   window.createSyndicate = async () => {
-    const input = document.getElementById('v14-new-syn-name');
-    const name = input.value.trim().toUpperCase();
-    if (name.length < 3) return alert("Nama Syndicate minimal 3 karakter!");
-    const id = 'syn_' + Date.now();
-    await set(ref(db, 'syndicates/' + id), {
-      name: name,
-      totalPower: 1000,
-      membersCount: 1
-    });
-    v14State.syndicateId = id;
-    v14State.syndicateName = name;
-    input.value = "";
-    saveV14();
+    const input = document.getElementById('v14-syn-input');
+    const rawName = (input ? input.value : prompt("Enter new Syndicate Name:") || "").trim().toUpperCase();
+    if (rawName.length < 3) {
+      alert("Syndicate name must be at least 3 characters.");
+      return;
+    }
+    const id = rawName.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 20) + "_" + Math.floor(Math.random() * 999);
+    try {
+      await set(ref(db, `syndicates/${id}`), {
+        name: rawName,
+        totalPower: v14State.myBossDmg || 1000,
+        membersCount: 1
+      });
+      if (input) input.value = "";
+      await window.joinSyndicate(id, rawName);
+    } catch (err) {
+      console.error("Create syndicate error:", err);
+    }
   };
 
-  window.joinSyndicate = async (id, name, currentCount) => {
-    if (currentCount >= 50) return alert("Syndicate penuh (maks 50)!");
-    await update(ref(db, 'syndicates/' + id), {
-      membersCount: currentCount + 1
-    });
-    v14State.syndicateId = id;
-    v14State.syndicateName = name;
-    saveV14();
-  };
+  // 4. Daily Contract & Daily Streak (Auto-Reset + Syndicate Buff)
+  function checkDailyResetV14() {
+    const today = new Date().toDateString();
+    if (v14State.lastContractDate !== today) {
+      v14State.lastContractDate = today;
+      v14State.contractTaps = 0;
+      v14State.contractClaimed = false;
+      saveV14();
+    }
+  }
 
-  // 4. DAILY CONTRACTS & LOGIN STREAK
   document.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('#saih-v14-dock')) return;
+    if (e.target.closest('#saih-v14-dock, button, input, a, .modal')) return;
+    checkDailyResetV14();
     if (!v14State.contractClaimed && v14State.contractTaps < 100) {
       v14State.contractTaps++;
       saveV14();
+      const progEl = document.getElementById('v14-contract-prog');
+      if (progEl) progEl.textContent = v14State.contractTaps;
+      if (v14State.contractTaps >= 100) renderV14Local();
     }
   });
 
   window.claimDailyStreak = () => {
-    const today = new Date().toDateString();
+    const now = new Date();
+    const today = now.toDateString();
     if (v14State.lastStreakDate === today) return;
-    const reward = v14State.streakDay * 2500;
+
+    if (v14State.lastStreakDate) {
+      const yesterday = new Date(now);
+      yesterday.setDate(now.getDate() - 1);
+      if (v14State.lastStreakDate !== yesterday.toDateString()) {
+        v14State.streakDay = 1;
+      }
+    }
+
+    const currentDay = v14State.streakDay || 1;
+    const synMultiplier = v14State.syndicateName ? 1.1 : 1;
+    const reward = Math.floor(currentDay * 2500 * synMultiplier);
+
     grantGamePoints(reward);
     v14State.lastStreakDate = today;
-    v14State.streakDay = v14State.streakDay >= 7 ? 1 : v14State.streakDay + 1;
+    v14State.streakDay = currentDay >= 7 ? 1 : currentDay + 1;
     saveV14();
-    alert(`🔥 Streak Bonus Claimed: +${reward.toLocaleString()} PTS!`);
-  };
+    renderV14Local();
 
+    alert(`🔥 Day ${currentDay} Streak Claimed: +${reward.toLocaleString()} PTS!${v14State.syndicateName ? ' (Includes +10% Syndicate Buff)' : ''}`);
+  };
   window.claimDailyContract = () => {
+    checkDailyResetV14();
     if (v14State.contractClaimed || v14State.contractTaps < 100) return;
+
+    const synMultiplier = v14State.syndicateName ? 1.1 : 1;
+    const reward = Math.floor(5000 * synMultiplier);
+
     v14State.contractClaimed = true;
-    grantGamePoints(5000);
+    grantGamePoints(reward);
     saveV14();
-    alert("🎯 Daily Contract Complete: +5,000 PTS!");
+    renderV14Local();
+
+    alert(`🎯 Daily Contract Complete: +${reward.toLocaleString()} PTS!`);
   };
 
   function renderV14Local() {
-    document.getElementById('v14-my-dmg').textContent = v14State.myBossDmg.toLocaleString();
-    document.getElementById('v14-syn-current').innerHTML = v14State.syndicateName
-      ? `Syndicate: <strong>[${v14State.syndicateName}]</strong> (+10% Mining Buff)`
-      : `Syndicate: <strong>UNASSIGNED (SOLO HACKER)</strong>`;
-
+    checkDailyResetV14();
     const today = new Date().toDateString();
-    const streakBtn = document.getElementById('v14-claim-streak-btn');
-    document.getElementById('v14-streak-days').textContent = `Day ${v14State.streakDay}`;
-    if (v14State.lastStreakDate === today) {
-      streakBtn.disabled = true;
-      streakBtn.textContent = "CLAIMED";
-    } else {
-      streakBtn.disabled = false;
-      streakBtn.textContent = `+${(v14State.streakDay * 2500).toLocaleString()} PTS`;
+    const synMultiplier = v14State.syndicateName ? 1.1 : 1;
+
+    const dmgEl = document.getElementById('v14-my-dmg');
+    if (dmgEl) dmgEl.textContent = (v14State.myBossDmg || 0).toLocaleString();
+
+    const synEl = document.getElementById('v14-syn-current');
+    if (synEl) {
+      synEl.innerHTML = v14State.syndicateName
+        ? `Syndicate: <strong>[${v14State.syndicateName}]</strong> (+10% Mining Buff)`
+        : `Syndicate: <strong>UNASSIGNED (SOLO HACKER)</strong>`;
     }
 
-    document.getElementById('v14-contract-prog').textContent = v14State.contractTaps;
+    const streakDaysEl = document.getElementById('v14-streak-days');
+    const streakBtn = document.getElementById('v14-claim-streak-btn');
+    const currentDay = v14State.streakDay || 1;
+    if (streakDaysEl) streakDaysEl.textContent = `Day ${currentDay}`;
+    if (streakBtn) {
+      if (v14State.lastStreakDate === today) {
+        streakBtn.disabled = true;
+        streakBtn.textContent = "CLAIMED";
+      } else {
+        const nextStreakReward = Math.floor(currentDay * 2500 * synMultiplier);
+        streakBtn.disabled = false;
+        streakBtn.textContent = `+${nextStreakReward.toLocaleString()} PTS`;
+      }
+    }
+
+    const progEl = document.getElementById('v14-contract-prog');
     const contractBtn = document.getElementById('v14-claim-contract-btn');
-    if (v14State.contractClaimed) {
-      contractBtn.disabled = true;
-      contractBtn.textContent = "DONE";
-    } else if (v14State.contractTaps >= 100) {
-      contractBtn.disabled = false;
-      contractBtn.textContent = "CLAIM +5K";
+    const nextContractReward = Math.floor(5000 * synMultiplier);
+    if (progEl) progEl.textContent = Math.min(v14State.contractTaps || 0, 100);
+    if (contractBtn) {
+      if (v14State.contractClaimed) {
+        contractBtn.disabled = true;
+        contractBtn.textContent = "DONE";
+      } else if ((v14State.contractTaps || 0) >= 100) {
+        contractBtn.disabled = false;
+        contractBtn.textContent = `CLAIM +${nextContractReward.toLocaleString()}`;
+      } else {
+        contractBtn.disabled = true;
+        contractBtn.textContent = `${v14State.contractTaps || 0}/100 TAPS`;
+      }
     }
   }
 
   window.switchV14Tab = (tabName, btnEl) => {
     document.querySelectorAll('.v14-tab-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.v14-panel').forEach(p => p.classList.remove('active'));
-    btnEl.classList.add('active');
-    document.getElementById('v14-tab-' + tabName).classList.add('active');
+    if (btnEl) btnEl.classList.add('active');
+    const panel = document.getElementById('v14-tab-' + tabName);
+    if (panel) panel.classList.add('active');
   };
 
   renderV14Local();
 </script>
-
 </body>
 </html>
+
