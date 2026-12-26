@@ -1133,11 +1133,11 @@
   },5000);
 
   setInterval(()=>{
-    if(!underAttack&&Math.random()<0.45){
+    if(!underAttack&&Math.random()<0.35){
       underAttack=true;document.getElementById('sh-intrusion-box').style.display='block';
-      setTimeout(()=>{if(underAttack){underAttack=false;document.getElementById('sh-intrusion-box').style.display='none';syncDual(-1000,0,false);document.getElementById('sh-log').innerHTML=`<span style="color:#ff2a85">&gt; 🚨 BREACHED! Intruder stole 1,000 PTS!</span>`;}},15000);
+      setTimeout(()=>{if(underAttack){underAttack=false;document.getElementById('sh-intrusion-box').style.display='none';syncDual(-250,0,false);document.getElementById('sh-log').innerHTML=`<span style="color:#ff2a85">&gt; 🚨 BREACHED! Intruder stole 250 PTS!</span>`;}},25000);
     }
-  },45000);
+  },180000);
 
   renderAll();
 })();
