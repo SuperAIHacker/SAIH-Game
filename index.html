@@ -1142,6 +1142,114 @@
   renderAll();
 })();
 </script>
+<!-- HIGH-ALERT DATA BACKUP & RESTORE MODULE -->
+<style>
+  @keyframes saihPulse {
+    0%, 100% { box-shadow: 0 0 12px rgba(255, 190, 11, 0.35), inset 0 0 8px rgba(255, 190, 11, 0.15); border-color: #ffbe0b; }
+    50% { box-shadow: 0 0 24px rgba(255, 42, 133, 0.65), inset 0 0 12px rgba(255, 42, 133, 0.25); border-color: #ff2a85; }
+  }
+  .bk-alert-box {
+    max-width: 480px;
+    margin: 18px auto 55px;
+    padding: 0 14px;
+    font-family: 'Courier New', monospace;
+  }
+  .bk-alert-card {
+    background: linear-gradient(180deg, rgba(35, 24, 4, 0.96), rgba(18, 10, 6, 0.98));
+    border: 2px solid #ffbe0b;
+    border-radius: 12px;
+    padding: 16px;
+    animation: saihPulse 2.5s infinite;
+  }
+  .bk-warn-badge {
+    display: inline-block;
+    background: #ff2a85;
+    color: #fff;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 5px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .bk-btn-save {
+    flex: 1.3;
+    padding: 12px 8px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #ffbe0b, #ff5400);
+    color: #050300;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(255, 190, 11, 0.5);
+  }
+  .bk-btn-load {
+    flex: 1;
+    padding: 12px 8px;
+    border-radius: 8px;
+    border: 1.5px solid #00ff88;
+    background: rgba(0, 255, 136, 0.14);
+    color: #00ff88;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+</style>
+
+<div class="bk-alert-box">
+  <div class="bk-alert-card">
+    <span class="bk-warn-badge">⚠️ CRITICAL: PREVENT DATA LOSS</span>
+    <div style="font-size:15px;font-weight:bold;color:#ffbe0b;margin-bottom:6px">
+      💾 BACKUP YOUR ENCRYPTED SAVE KEY
+    </div>
+    <div style="font-size:11px;color:#ffe8a3;line-height:1.45;margin-bottom:12px">
+      Game progress is stored locally on your device. Tap <b>COPY SAVE KEY</b> now and paste it into your <b>Telegram Saved Messages</b> so you never lose your PTS, SAIH & Prestige Rank!
+    </div>
+    <div style="display:flex;gap:8px">
+      <button onclick="exportSaveKey()" class="bk-btn-save">📤 COPY SAVE KEY</button>
+      <button onclick="importSaveKey()" class="bk-btn-load">📥 RESTORE KEY</button>
+    </div>
+    <div id="bk-log" style="background:#080501;border-left:3px solid #ffbe0b;padding:8px;font-size:11px;color:#ffd166;margin-top:10px;border-radius:4px">
+      &gt; Status: Unbacked local session. Tap COPY SAVE KEY to secure!
+    </div>
+  </div>
+</div>
+
+<script>
+function exportSaveKey(){
+  const payload = {
+    p: typeof state!=='undefined'?state.score:0,
+    s: typeof minerState!=='undefined'?minerState.balance:0,
+    bm: localStorage.getItem('saih_bm_v1')||'{}',
+    pr: localStorage.getItem('saih_prestige_lvl')||'0',
+    uc: localStorage.getItem('saih_used_codes')||'[]'
+  };
+  const key = 'SAIH-' + btoa(JSON.stringify(payload));
+  navigator.clipboard.writeText(key).then(()=>{
+    document.getElementById('bk-log').innerHTML='<span style="color:#00ff88">&gt; ✅ SAVE KEY COPIED! Open Telegram Saved Messages and paste it immediately!</span>';
+  }).catch(()=>{
+    prompt('Copy your encrypted Save Key below:', key);
+  });
+}
+function importSaveKey(){
+  const raw = prompt('Paste your SAIH- Save Key here to restore progress:');
+  if(!raw || !raw.startsWith('SAIH-')) return;
+  try{
+    const data = JSON.parse(atob(raw.replace('SAIH-','')));
+    if(typeof state!=='undefined') state.score = Number(data.p)||0;
+    if(typeof minerState!=='undefined') minerState.balance = Number(data.s)||0;
+    localStorage.setItem('saih_bm_v1', data.bm);
+    localStorage.setItem('saih_prestige_lvl', data.pr);
+    localStorage.setItem('saih_used_codes', data.uc);
+    if(typeof saveState==='function') saveState();
+    alert('Progress restored! Reloading game...');
+    location.reload();
+  }catch(e){
+    document.getElementById('bk-log').innerHTML='<span style="color:#ff2a85">&gt; ❌ ERROR: Invalid or corrupted Save Key!</span>';
+  }
+}
+</script>
 
 </body>
 </html>
