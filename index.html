@@ -1292,6 +1292,81 @@ function convertPtsToSaih(pCost, sGain){
   log.innerHTML = `<span style="color:#00ff88">&gt; ⚛️ SYNTHESIS COMPLETE! Burned ${pCost.toLocaleString()} PTS ➔ Minted +${sGain.toFixed(4)} SAIH (New SAIH Bal: ${newSaih})</span>`;
 }
 </script>
+<!-- ANTI-AUTO-CLICKER SECURITY SHIELD MODULE -->
+<div id="saih-bot-ban" style="display:none;position:fixed;inset:0;background:rgba(15,2,6,.96);z-index:99999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:'Courier New',monospace;color:#ff2a85">
+  <div style="border:2px solid #ff2a85;border-radius:14px;padding:24px;max-width:360px;background:#0a0104;box-shadow:0 0 30px rgba(255,42,133,.6)">
+    <div style="font-size:32px;margin-bottom:8px">🚨🤖🚨</div>
+    <div style="font-size:17px;font-weight:bold;letter-spacing:1px;margin-bottom:8px">AUTO-CLICKER DETECTED!</div>
+    <div style="font-size:12px;color:#ffc2db;line-height:1.5;margin-bottom:14px">
+      Inhuman tap speed or static bot coordinates triggered our Quantum Firewall. <b>-200 PTS</b> security penalty applied.
+    </div>
+    <div style="font-size:15px;font-weight:bold;color:#ffbe0b">
+      SYSTEM LOCKED: <span id="bot-ban-sec">15</span>s
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  let lastTap = 0, fastStreak = 0, samePosStreak = 0, lastX = -1, lastY = -1, isLocked = false;
+
+  function triggerBotLock(){
+    if(isLocked) return;
+    isLocked = true;
+    fastStreak = 0;
+    samePosStreak = 0;
+
+    if(typeof state !== 'undefined'){
+      state.score = Math.max(0, Math.floor(Number(state.score) - 200));
+      if(typeof saveState === 'function') saveState();
+      if(typeof updateUI === 'function') updateUI();
+    }
+
+    const modal = document.getElementById('saih-bot-ban');
+    const secEl = document.getElementById('bot-ban-sec');
+    let left = 15;
+    secEl.textContent = left;
+    modal.style.display = 'flex';
+
+    const tmr = setInterval(()=>{
+      left--;
+      secEl.textContent = left;
+      if(left <= 0){
+        clearInterval(tmr);
+        modal.style.display = 'none';
+        isLocked = false;
+      }
+    }, 1000);
+  }
+
+  document.addEventListener('pointerdown', function(e){
+    if(isLocked) return;
+    const now = performance.now();
+    const diff = now - lastTap;
+    lastTap = now;
+
+    // 1. Cek kecepatan klik tidak wajar (< 55ms per klik selama 8x berturut-turut)
+    if(diff > 0 && diff < 55){
+      fastStreak++;
+    } else {
+      fastStreak = Math.max(0, fastStreak - 1);
+    }
+
+    // 2. Cek titik koordinat X & Y identik persis selama 25x berturut-turut
+    const x = Math.round(e.clientX), y = Math.round(e.clientY);
+    if(x === lastX && y === lastY){
+      samePosStreak++;
+    } else {
+      samePosStreak = 0;
+      lastX = x; lastY = y;
+    }
+
+    if(fastStreak >= 8 || samePosStreak >= 25){
+      triggerBotLock();
+    }
+  }, true);
+})();
+</script>
 
 </body>
 </html>
