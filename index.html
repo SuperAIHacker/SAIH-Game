@@ -1880,6 +1880,98 @@ function convertPtsToSaih(pCost, sGain){
       `;
       document.head.appendChild(bigTextStyle);
     })();
+    (function initV14AntiCheatAndCipher() {
+      const V14_CODES = {
+        "SAIHV14LIVE": 10000,
+        "OMEGACORE": 7500,
+        "ROCKET10X": 8000,
+        "FIREWALL2032": 7500,
+        "NETRUNNER": 10000,
+        "QUANTUM2027": 15000,
+        "SYNDICATE": 7500
+      };
+
+      const tgUser = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+      const playerUid = tgUser && tgUser.id ? "tg_" + tgUser.id : ("guest_" + (localStorage.getItem("saih_v14_gid") || (() => { const id = Math.random().toString(36).slice(2, 11); localStorage.setItem("saih_v14_gid", id); return id; })()));
+
+      let tapTimestamps = [];
+      let lastTapCoords = "";
+      let sameSpotCount = 0;
+
+      document.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, input, a, #saih-v14-dock')) return;
+
+        const now = Date.now();
+        tapTimestamps = tapTimestamps.filter(t => now - t < 1000);
+        tapTimestamps.push(now);
+
+        const coordKey = `${Math.round(e.clientX)}_${Math.round(e.clientY)}`;
+        if (coordKey === lastTapCoords) {
+          sameSpotCount++;
+        } else {
+          lastTapCoords = coordKey;
+          sameSpotCount = 1;
+        }
+
+        if (!e.isTrusted || tapTimestamps.length > 16 || sameSpotCount > 35) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+        }
+      }, true);
+
+      document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const txt = btn.textContent.toUpperCase();
+        if (!txt.includes('DECRYPT') && !txt.includes('REDEEM') && !txt.includes('CLAIM') && !txt.includes('SUBMIT') && !txt.includes('UNLOCK')) return;
+
+        const container = btn.closest('div, section, form') || document.body;
+        const input = container.querySelector('input[type="text"], input:not([type])');
+        if (!input || input.id === 'v14-syn-input') return;
+
+        const code = input.value.trim().toUpperCase();
+        if (!V14_CODES[code]) return;
+
+        e.stopImmediatePropagation();
+        e.preventDefault();
+
+        const localUsed = JSON.parse(localStorage.getItem("saih_v14_used_ciphers") || "[]");
+        if (localUsed.includes(code)) {
+          alert(`⚠️ Cipher [${code}] already claimed!`);
+          return;
+        }
+
+        btn.disabled = true;
+        try {
+          if (typeof db !== "undefined" && db && typeof fbMod !== "undefined" && fbMod) {
+            const claimPath = `claimedCiphers/${playerUid}/${code}`;
+            const snap = await fbMod.get(fbMod.ref(db, claimPath));
+            if (snap.exists()) {
+              localUsed.push(code);
+              localStorage.setItem("saih_v14_used_ciphers", JSON.stringify(localUsed));
+              btn.disabled = false;
+              alert(`⚠️ Account ID [${playerUid}] already claimed [${code}]!`);
+              return;
+            }
+            await fbMod.set(fbMod.ref(db, claimPath), {
+              claimedAt: Date.now(),
+              username: tgUser && tgUser.username ? tgUser.username : "unknown"
+            });
+          }
+
+          const reward = V14_CODES[code];
+          localUsed.push(code);
+          localStorage.setItem("saih_v14_used_ciphers", JSON.stringify(localUsed));
+          grantGamePoints(reward);
+          input.value = "";
+          alert(`🔓 VERIFIED & CLAIMED [${code}]: +${reward.toLocaleString()} PTS!`);
+        } catch (err) {
+          alert("⚠️ Network verification busy. Try again in a moment.");
+        } finally {
+          btn.disabled = false;
+        }
+      }, true);
+    })();
 
 </script>
 </body>
