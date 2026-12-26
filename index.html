@@ -1866,24 +1866,24 @@ function convertPtsToSaih(pCost, sGain){
     bootFirebase();
     setTimeout(spawnRocket, 8000);
   })();
-                        (function boostReadableFonts() {
+           
+(function boostReadableFonts() {
       const cleanStyle = document.createElement('style');
       cleanStyle.textContent = `
-        body { zoom: 1.06; }
-        #saih-v14-dock { font-size: 14px !important; padding: 12px !important; width: 94% !important; }
-        #saih-v14-dock .v14-tab-btn { font-size: 13px !important; padding: 8px 5px !important; font-weight: bold !important; }
-        #saih-v14-dock .v14-row, #saih-v14-dock div, #saih-v14-dock span { font-size: 14px !important; }
-        #saih-v14-dock button { font-size: 13.5px !important; padding: 8px 10px !important; font-weight: bold !important; }
-        #saih-v14-dock input { font-size: 14px !important; padding: 8px !important; }
+        #saih-v14-dock { font-size: 14.5px !important; padding: 12px !important; width: 94% !important; }
+        #saih-v14-dock .v14-tab-btn { font-size: 13.5px !important; padding: 8px 5px !important; font-weight: bold !important; }
+        #saih-v14-dock .v14-row, #saih-v14-dock div, #saih-v14-dock span { font-size: 14.5px !important; }
+        #saih-v14-dock button { font-size: 14px !important; padding: 8px 10px !important; font-weight: bold !important; }
+        #saih-v14-dock input { font-size: 14.5px !important; padding: 8px !important; }
         #v14-boss-hp-text, #v14-my-dmg { font-size: 16px !important; font-weight: 900 !important; }
         .v14-orb-title { font-size: 36px !important; font-weight: 900 !important; letter-spacing: 1.5px !important; line-height: 1.15 !important; text-align: center !important; display: block !important; }
         .v14-orb-sub { font-size: 12px !important; letter-spacing: 1.5px !important; text-align: center !important; display: block !important; margin-top: 4px !important; }
-        .v14-tap-orb { transition: transform 0.08s ease-out, box-shadow 0.12s ease-out, filter 0.12s ease-out !important; }
-        .v14-tap-orb.v14-tapped-cyan { transform: scale(0.95) !important; box-shadow: 0 0 40px #00f0ff, inset 0 0 28px rgba(0, 240, 255, 0.6) !important; filter: brightness(1.3) !important; }
-        .v14-tap-orb.v14-tapped-green { transform: scale(0.95) !important; box-shadow: 0 0 40px #00ff88, inset 0 0 28px rgba(0, 255, 136, 0.6) !important; filter: brightness(1.3) !important; }
-        @keyframes v14RingRipple {
-          0% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.95; }
-          100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
+        .v14-tap-orb { position: relative !important; transition: transform 0.08s ease-out, box-shadow 0.12s ease-out, filter 0.12s ease-out !important; }
+        .v14-tap-orb.v14-tapped-cyan { transform: scale(0.95) !important; box-shadow: 0 0 42px #00f0ff, inset 0 0 30px rgba(0, 240, 255, 0.65) !important; filter: brightness(1.3) !important; }
+        .v14-tap-orb.v14-tapped-green { transform: scale(0.95) !important; box-shadow: 0 0 42px #00ff88, inset 0 0 30px rgba(0, 255, 136, 0.65) !important; filter: brightness(1.3) !important; }
+        @keyframes v14ExactRing {
+          0% { transform: scale(0.96); opacity: 0.95; }
+          100% { transform: scale(1.38); opacity: 0; }
         }
       `;
       document.head.appendChild(cleanStyle);
@@ -1905,7 +1905,6 @@ function convertPtsToSaih(pCost, sGain){
         document.querySelectorAll('div, span, h1, h2, h3, p').forEach(el => {
           if (el.closest('#saih-v14-dock') || el.children.length > 0) return;
           const txt = el.textContent.trim();
-
           if (txt === '$SAIH') {
             el.classList.add('v14-orb-title');
             const circle = findOuterCircle(el);
@@ -1941,22 +1940,18 @@ function convertPtsToSaih(pCost, sGain){
         orb.classList.add(activeClass);
         setTimeout(() => orb.classList.remove(activeClass), 130);
 
-        const rect = orb.getBoundingClientRect();
         const ring = document.createElement('div');
         ring.style.cssText = `
-          position: fixed;
-          left: ${rect.left + rect.width / 2}px;
-          top: ${rect.top + rect.height / 2}px;
-          width: ${rect.width}px;
-          height: ${rect.height}px;
+          position: absolute;
+          inset: -3px;
           border-radius: 50%;
           border: 3px solid ${glowColor};
-          box-shadow: 0 0 25px ${glowColor}, inset 0 0 18px ${glowColor};
+          box-shadow: 0 0 26px ${glowColor}, inset 0 0 18px ${glowColor};
           pointer-events: none;
-          z-index: 9998;
-          animation: v14RingRipple 0.45s ease-out forwards;
+          z-index: 20;
+          animation: v14ExactRing 0.45s ease-out forwards;
         `;
-        document.body.appendChild(ring);
+        orb.appendChild(ring);
         setTimeout(() => ring.remove(), 450);
       }, true);
 
