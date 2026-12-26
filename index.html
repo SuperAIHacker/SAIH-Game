@@ -691,6 +691,103 @@
     checkOfflineEarnings();
     updateUI();
   
-  </script>
+<!-- FITUR QUANTUM STAKING VAULT + OFFLINE REWARD (TEMPEL SEBELUM PENUTUP) -->
+<script>
+  // 1. Tambahkan Panel UI Staking di bagian paling bawah halaman
+  const stakingSection = document.createElement('div');
+  stakingSection.innerHTML = `
+    <div style="margin-top: 22px; border-top: 1px dashed #0e3848; padding-top: 16px;">
+      <div class="section-title">🔒 QUANTUM STAKING VAULT (43.8% APR • 0.005%/HR)</div>
+      <div class="card" style="border-color: #00e676;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px;">
+          <span style="color:#7da1b2;">STAKED SAIH:</span>
+          <strong id="stakedAmountDisplay" style="color:#00f0ff;">0.0000 SAIH</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:12px;">
+          <span style="color:#7da1b2;">PENDING REWARD:</span>
+          <strong id="stakedRewardDisplay" style="color:#00e676;">+0.000000 SAIH</strong>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button onclick="stakeAllSaih()" style="padding:10px; background:#00f0ff; color:#041218; border:none; border-radius:6px; font-weight:bold; font-size:11px; cursor:pointer;">
+            📥 STAKE ALL SAIH
+          </button>
+          <button onclick="unstakeSaih()" style="padding:10px; background:#0b222e; color:#00e676; border:1px solid #00e676; border-radius:6px; font-weight:bold; font-size:11px; cursor:pointer;">
+            📤 CLAIM &amp; UNSTAKE
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(stakingSection);
+
+  // 2. Penyimpanan Data Staking + Waktu Offline Terpisah
+  const STAKE_KEY = 'saih_staking_vault_v1';
+  let stakeState = JSON.parse(localStorage.getItem(STAKE_KEY)) || {
+    staked: 0,
+    reward: 0,
+    lastStakeActive: Date.now()
+  };
+
+  // 3. Hitung Bunga Staking Saat Aplikasi Ditutup (Maksimal 3 Jam)
+  function checkOfflineStaking() {
+    const now = Date.now();
+    const lastTime = stakeState.lastStakeActive || now;
+    const elapsedSeconds = Math.floor((now - lastTime) / 1000);
+
+    if (elapsedSeconds >= 30 && stakeState.staked > 0) {
+      const cappedSeconds = Math.min(elapsedSeconds, 10800);
+      const offlineStakeReward = stakeState.staked * (0.00005 / 3600) * cappedSeconds;
+      stakeState.reward += offlineStakeReward;
+    }
+
+    stakeState.lastStakeActive = now;
+    updateStakingUI();
+  }
+
+  function updateStakingUI() {
+    stakeState.lastStakeActive = Date.now();
+    document.getElementById('stakedAmountDisplay').innerText = `${stakeState.staked.toFixed(4)} SAIH`;
+    document.getElementById('stakedRewardDisplay').innerText = `+${stakeState.reward.toFixed(6)} SAIH`;
+    localStorage.setItem(STAKE_KEY, JSON.stringify(stakeState));
+  }
+
+  function stakeAllSaih() {
+    if (minerState.balance >= 0.0001) {
+      stakeState.staked += minerState.balance;
+      minerState.balance = 0;
+      saveState();
+      updateUI();
+      updateStakingUI();
+    } else {
+      alert('Saldo SAIH Mined minimal 0.0001 untuk melakukan Staking!');
+    }
+  }
+
+  function unstakeSaih() {
+    if (stakeState.staked > 0 || stakeState.reward > 0) {
+      const totalReturn = stakeState.staked + stakeState.reward;
+      minerState.balance += totalReturn;
+      stakeState.staked = 0;
+      stakeState.reward = 0;
+      saveState();
+      updateUI();
+      updateStakingUI();
+      alert(`Berhasil menarik ${totalReturn.toFixed(6)} SAIH (Modal + Reward) ke saldo Miner!`);
+    } else {
+      alert('Belum ada saldo SAIH yang sedang di-stake.');
+    }
+  }
+
+  // 4. Loop Bunga Staking Live (0.005% per jam = 43.8% APR)
+  setInterval(() => {
+    if (stakeState.staked > 0) {
+      const rewardPerSec = stakeState.staked * (0.00005 / 3600);
+      stakeState.reward += rewardPerSec;
+      updateStakingUI();
+    }
+  }, 1000);
+
+  checkOfflineStaking();
+</script>
 </body>
 </html>
