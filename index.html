@@ -1515,6 +1515,158 @@
   updateHeatUI();
 })();
 </script>
+<!-- TAHAP 5: PRESTIGE PROTOCOL & CYBER SYNDICATE RANK -->
+<style>
+  .pr-wrap{max-width:480px;margin:0 auto 55px;padding:0 14px;font-family:'Courier New',monospace;color:#e0f7fa}
+  .pr-head{text-align:center;font-size:13px;letter-spacing:1.5px;color:#b5179e;margin:10px 0 12px;font-weight:bold;text-shadow:0 0 10px rgba(181,23,158,.7)}
+  .pr-card{background:linear-gradient(180deg,rgba(26,8,38,.96),rgba(10,5,18,.98));border:1.5px solid #b5179e;border-radius:12px;padding:16px;box-shadow:0 0 20px rgba(181,23,158,.25)}
+  .pr-rank-box{background:#090310;border:1px solid #f72585;border-radius:9px;padding:12px;text-align:center;margin-bottom:12px}
+  .pr-btn{width:100%;padding:12px;border:none;border-radius:8px;background:linear-gradient(90deg,#7209b7,#f72585);color:#fff;font-weight:bold;font-size:12px;letter-spacing:1px;cursor:pointer;margin-top:8px}
+  .pr-btn:disabled{background:#23192d;color:#6c5b7b}
+  .pr-cipher-row{display:flex;gap:6px;margin-top:10px}
+  .pr-input{flex:1;background:#07030c;border:1px solid #b5179e;border-radius:7px;padding:9px;color:#00ff88;font-family:monospace;font-weight:bold;text-transform:uppercase}
+  .pr-cbtn{padding:0 14px;border-radius:7px;border:1px solid #00ff88;background:rgba(0,255,136,.15);color:#00ff88;font-weight:bold;cursor:pointer}
+</style>
+
+<div class="pr-wrap" id="saih-pr-zone">
+  <div class="pr-head">👑 TAHAP 5: PRESTIGE PROTOCOL & OVERLORD RANK</div>
+  <div class="pr-card">
+    <div class="pr-rank-box">
+      <div style="font-size:10px;color:#d0a9f5;letter-spacing:1px">STATUS IDENTITAS HACKER ANDA</div>
+      <div id="pr-rank-title" style="font-size:18px;font-weight:bold;color:#f72585;margin:4px 0;text-shadow:0 0 8px rgba(247,37,133,.6)">SCRIPT KIDDIE</div>
+      <div style="font-size:11px;color:#00f0ff">Prestige Level: <b id="pr-lvl">0</b> | Bonus Pasif: <b id="pr-bonus">+0 PTS / 5dtk</b></div>
+    </div>
+
+    <div style="font-size:11px;color:#e2c6f7;line-height:1.4">
+      Korbankan saldo <b>PTS & SAIH</b> untuk berevolusi ke kasta hacker berikutnya. Setiap kenaikan pangkat memberikan suntikan poin pasif permanen!
+    </div>
+    <button class="pr-btn" id="pr-ascend-btn" onclick="ascendPrestige()">🔥 ASCEND RANK (50,000 PTS + 0.50 SAIH)</button>
+
+    <!-- KODE RAHASIA KOMUNITAS TELEGRAM -->
+    <div style="border-top:1px dashed rgba(247,37,133,.4);margin-top:14px;padding-top:12px">
+      <div style="font-size:11px;color:#00ff88;font-weight:bold">🔑 SECRET TELEGRAM CIPHER CODE</div>
+      <div style="font-size:10px;color:#b8a1cc">Masukkan kode sandi harian dari grup Telegram <b>@SuperAIHacker</b>:</div>
+      <div class="pr-cipher-row">
+        <input type="text" id="pr-code-in" class="pr-input" placeholder="KETIK KODE...">
+        <button class="pr-cbtn" onclick="redeemCipher()">KLAIM</button>
+      </div>
+    </div>
+
+    <div id="pr-log" style="background:#050208;border-left:3px solid #f72585;padding:8px;font-size:11px;color:#f8c8dc;margin-top:10px;border-radius:4px">
+      &gt; Protokol Prestige siap. Capai kasta Quantum Overlord!
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const RANKS = [
+    { name: "SCRIPT KIDDIE", pCost: 50000, sCost: 0.50, passive: 0 },
+    { name: "GREY-HAT PHANTOM", pCost: 150000, sCost: 1.50, passive: 120 },
+    { name: "ZERO-DAY ARCHITECT", pCost: 400000, sCost: 3.00, passive: 350 },
+    { name: "DARKNET WARLORD", pCost: 1000000, sCost: 6.00, passive: 900 },
+    { name: "QUANTUM OVERLORD", pCost: 0, sCost: 0, passive: 2500 }
+  ];
+
+  // Daftar kode rahasia yang bisa Anda bagikan di grup Telegram
+  const SECRET_CODES = {
+    "SAIH2026": 5000,
+    "QUANTUM": 7500,
+    "HACKERARMY": 10000,
+    "OVERLORD": 15000
+  };
+
+  let pLvl = Number(localStorage.getItem('saih_prestige_lvl') || 0);
+  let usedCodes = JSON.parse(localStorage.getItem('saih_used_codes') || '[]');
+
+  function syncAll(dPts, dSaih, readOnly){
+    let pts = 0, saih = 0, elP = null, elS = null;
+    document.querySelectorAll('div,span,h1,h2,p').forEach(el=>{
+      if(!el.closest('#saih-expansion-zone') && !el.closest('#saih-mod-wrap') && !el.closest('#saih-bm-zone') && !el.closest('#saih-sh-zone') && !el.closest('#saih-pr-zone') && el.children.length===0){
+        let t = el.textContent.trim();
+        if(/^[\d,]+$/.test(t) && el.offsetHeight > 22){ elP = el; pts = parseInt(t.replace(/,/g,''),10); }
+        if(/^[\d.]+\s*SAIH$/i.test(t) && el.offsetHeight > 20){ elS = el; saih = parseFloat(t); }
+      }
+    });
+    if(typeof score !== 'undefined') pts = Number(score);
+    else if(typeof points !== 'undefined') pts = Number(points);
+    if(typeof saihBalance !== 'undefined') saih = Number(saihBalance);
+    else if(typeof minerBalance !== 'undefined') saih = Number(minerBalance);
+
+    if(readOnly) return {pts, saih};
+    let nPts = Math.max(0, Math.floor(pts + dPts));
+    let nSaih = Math.max(0, +(saih + dSaih).toFixed(4));
+    if(typeof score !== 'undefined') score = nPts;
+    if(typeof points !== 'undefined') points = nPts;
+    if(typeof saihBalance !== 'undefined') saihBalance = nSaih;
+    if(typeof minerBalance !== 'undefined') minerBalance = nSaih;
+    if(elP) elP.textContent = nPts.toLocaleString('en-US');
+    if(elS) elS.textContent = nSaih.toFixed(4) + ' SAIH';
+    if(typeof saveState === 'function') saveState();
+    if(typeof updateUI === 'function') updateUI();
+    return {pts: nPts, saih: nSaih};
+  }
+
+  function renderPrestige(){
+    const r = RANKS[Math.min(pLvl, RANKS.length - 1)];
+    document.getElementById('pr-rank-title').textContent = r.name;
+    document.getElementById('pr-lvl').textContent = pLvl;
+    document.getElementById('pr-bonus').textContent = `+${r.passive.toLocaleString()} PTS / 5dtk`;
+    const btn = document.getElementById('pr-ascend-btn');
+    if(pLvl >= RANKS.length - 1){
+      btn.textContent = "👑 MAX RANK: QUANTUM OVERLORD TERCAPAI";
+      btn.disabled = true;
+    } else {
+      btn.textContent = `🔥 ASCEND KE ${RANKS[pLvl+1].name} (${r.pCost.toLocaleString()} PTS + ${r.sCost} SAIH)`;
+    }
+  }
+
+  window.ascendPrestige = function(){
+    if(pLvl >= RANKS.length - 1) return;
+    const r = RANKS[pLvl];
+    const bal = syncAll(0, 0, true);
+    const log = document.getElementById('pr-log');
+    if(bal.pts < r.pCost || bal.saih < r.sCost){
+      log.innerHTML = `<span style="color:#ffbe0b">&gt; SYARAT KURANG: Butuh ${r.pCost.toLocaleString()} PTS & ${r.sCost} SAIH!</span>`;
+      return;
+    }
+    syncAll(-r.pCost, -r.sCost, false);
+    pLvl++;
+    localStorage.setItem('saih_prestige_lvl', pLvl);
+    renderPrestige();
+    log.innerHTML = `<span style="color:#00ff88">&gt; 👑 EVOLUSI SUKSES! Anda resmi menyandang gelar <b>${RANKS[pLvl].name}</b>!</span>`;
+  };
+
+  window.redeemCipher = function(){
+    const inp = document.getElementById('pr-code-in');
+    const code = inp.value.trim().toUpperCase();
+    const log = document.getElementById('pr-log');
+    if(!code) return;
+    if(usedCodes.includes(code)){
+      log.innerHTML = `<span style="color:#ffbe0b">&gt; Kode <b>${code}</b> sudah pernah Anda klaim!</span>`;
+      return;
+    }
+    if(SECRET_CODES[code]){
+      const prize = SECRET_CODES[code];
+      usedCodes.push(code);
+      localStorage.setItem('saih_used_codes', JSON.stringify(usedCodes));
+      const b = syncAll(prize, 0, false);
+      inp.value = "";
+      log.innerHTML = `<span style="color:#00ff88">&gt; 🔓 CIPHER VALID! Hadiah <b>+${prize.toLocaleString()} PTS</b> masuk! (Saldo: ${b.pts.toLocaleString()})</span>`;
+    } else {
+      log.innerHTML = `<span style="color:#ff2a85">&gt; ❌ AKSES DITOLAK: Kode rahasia salah atau kadaluarsa!</span>`;
+    }
+  };
+
+  // Suntikan pasif Prestige setiap 5 detik
+  setInterval(()=>{
+    const r = RANKS[Math.min(pLvl, RANKS.length - 1)];
+    if(r.passive > 0) syncAll(r.passive, 0, false);
+  }, 5000);
+
+  renderPrestige();
+})();
+</script>
 
 </body>
 </html>
