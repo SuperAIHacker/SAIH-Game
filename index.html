@@ -1235,5 +1235,148 @@
   };
 })();
 </script>
+<!-- TAHAP 3: BLACK MARKET & HARDWARE CRAFTING -->
+<style>
+  .bm-wrap{max-width:480px;margin:0 auto 45px;padding:0 14px;font-family:'Courier New',monospace;color:#e0f7fa}
+  .bm-head{text-align:center;font-size:13px;letter-spacing:1.5px;color:#ffbe0b;margin:10px 0 12px;font-weight:bold;text-shadow:0 0 8px rgba(255,190,11,.5)}
+  .bm-card{background:rgba(22,18,8,.94);border:1.5px solid #ffbe0b;border-radius:12px;padding:16px;box-shadow:0 0 15px rgba(255,190,11,.15)}
+  .bm-item{background:rgba(0,0,0,.5);border:1px solid rgba(255,190,11,.35);border-radius:9px;padding:12px;margin-bottom:10px}
+  .bm-btn{width:100%;padding:10px;border-radius:7px;border:1px solid #ffbe0b;background:rgba(255,190,11,.18);color:#ffbe0b;font-weight:bold;font-size:12px;margin-top:8px;cursor:pointer}
+  .bm-btn:active{background:#ffbe0b;color:#000}
+  .bm-stat{display:flex;justify-content:space-between;font-size:11px;background:#080703;padding:8px 10px;border-radius:6px;margin-bottom:12px;border:1px dashed #ffbe0b}
+</style>
+
+<div class="bm-wrap" id="saih-bm-zone">
+  <div class="bm-head">🛒 TAHAP 3: DARKNET BLACK MARKET (CRAFTING)</div>
+  <div class="bm-card">
+    <div style="font-size:12px;color:#fce694;margin-bottom:10px">
+      Gabungkan <b>PTS + SAIH</b> untuk merakit perangkat lunak permanen & perisai peretasan!
+    </div>
+    <div class="bm-stat">
+      <span>🛡️ VPN Shield: <b id="bm-vpn-cnt" style="color:#00ff88">0</b></span>
+      <span>🤖 Auto-Bot: <b id="bm-bot-lvl" style="color:#00f0ff">Lv.0</b></span>
+      <span>⚛️ Chip 2x: <b id="bm-chip-st" style="color:#ff2a85">OFF</b></span>
+    </div>
+
+    <div class="bm-item">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:bold;color:#00ff88">
+        <span>🛡️ STEALTH VPN SHIELD (1x)</span><span>PROTEKSI</span>
+      </div>
+      <div style="font-size:11px;color:#ccc;margin-top:4px">Lindungi saldo PTS agar tidak hangus jika gagal <i>Cyber Heist</i>.</div>
+      <button class="bm-btn" onclick="craftItem('vpn',5000,0.05)">CRAFT: 5,000 PTS + 0.05 SAIH</button>
+    </div>
+
+    <div class="bm-item">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:bold;color:#00f0ff">
+        <span>🤖 AI AUTO-HARVESTER BOT</span><span>PASSIVE</span>
+      </div>
+      <div style="font-size:11px;color:#ccc;margin-top:4px">Suntik <b>+50 PTS / 10 detik</b> per level secara otomatis.</div>
+      <button class="bm-btn" onclick="craftItem('bot',12000,0.15)">UPGRADE: 12,000 PTS + 0.15 SAIH</button>
+    </div>
+
+    <div class="bm-item" style="margin-bottom:0">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:bold;color:#ff2a85">
+        <span>⚛️ QUANTUM OVERCLOCK CHIP</span><span>PERMANEN</span>
+      </div>
+      <div style="font-size:11px;color:#ccc;margin-top:4px">Gandakan hadiah <i>Decrypt Matrix Hash</i> jadi <b>+3,000 PTS</b>!</div>
+      <button class="bm-btn" id="bm-chip-btn" onclick="craftItem('chip',25000,0.30)">CRAFT: 25,000 PTS + 0.30 SAIH</button>
+    </div>
+
+    <div id="bm-log" style="background:#050402;border-left:3px solid #ffbe0b;padding:8px;font-size:11px;color:#ffe699;margin-top:10px;border-radius:4px">
+      &gt; Black Market terhubung. Siap melakukan transaksi gabungan...
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  let bm = JSON.parse(localStorage.getItem('saih_bm_v1') || '{"vpn":0,"bot":0,"chip":false}');
+  function saveBm(){ localStorage.setItem('saih_bm_v1', JSON.stringify(bm)); renderBm(); }
+  function renderBm(){
+    document.getElementById('bm-vpn-cnt').textContent = bm.vpn;
+    document.getElementById('bm-bot-lvl').textContent = 'Lv.' + bm.bot;
+    document.getElementById('bm-chip-st').textContent = bm.chip ? 'AKTIF' : 'OFF';
+    if(bm.chip){
+      const b = document.getElementById('bm-chip-btn');
+      b.textContent = '✅ TERPASANG (2X OVERCLOCK AKTIF)';
+      b.disabled = true;
+    }
+  }
+
+  function syncDual(dPts, dSaih, checkOnly){
+    let pts = 0, saih = 0, elP = null, elS = null;
+    document.querySelectorAll('div,span,h1,h2,p').forEach(el=>{
+      if(!el.closest('#saih-expansion-zone') && !el.closest('#saih-mod-wrap') && !el.closest('#saih-bm-zone') && el.children.length===0){
+        let t = el.textContent.trim();
+        if(/^[\d,]+$/.test(t) && el.offsetHeight > 22){ elP = el; pts = parseInt(t.replace(/,/g,''),10); }
+        if(/^[\d.]+\s*SAIH$/i.test(t) && el.offsetHeight > 20){ elS = el; saih = parseFloat(t); }
+      }
+    });
+    if(typeof score !== 'undefined') pts = Number(score);
+    else if(typeof points !== 'undefined') pts = Number(points);
+    if(typeof saihBalance !== 'undefined') saih = Number(saihBalance);
+    else if(typeof minerBalance !== 'undefined') saih = Number(minerBalance);
+
+    if(checkOnly) return {pts, saih};
+    let nPts = Math.max(0, Math.floor(pts + dPts));
+    let nSaih = Math.max(0, +(saih + dSaih).toFixed(4));
+    if(typeof score !== 'undefined') score = nPts;
+    if(typeof points !== 'undefined') points = nPts;
+    if(typeof saihBalance !== 'undefined') saihBalance = nSaih;
+    if(typeof minerBalance !== 'undefined') minerBalance = nSaih;
+    if(elP) elP.textContent = nPts.toLocaleString('en-US');
+    if(elS) elS.textContent = nSaih.toFixed(4) + ' SAIH';
+    if(typeof saveState === 'function') saveState();
+    if(typeof updateUI === 'function') updateUI();
+    return {pts: nPts, saih: nSaih};
+  }
+
+  window.craftItem = function(type, cPts, cSaih){
+    const bal = syncDual(0, 0, true);
+    const log = document.getElementById('bm-log');
+    if(type === 'chip' && bm.chip) return;
+    if(bal.pts < cPts || bal.saih < cSaih){
+      log.innerHTML = `<span style="color:#ff2a85">&gt; GAGAL: Butuh ${cPts.toLocaleString()} PTS & ${cSaih} SAIH! (Saldo: ${bal.pts.toLocaleString()} PTS | ${bal.saih.toFixed(4)} SAIH)</span>`;
+      return;
+    }
+    syncDual(-cPts, -cSaih, false);
+    if(type === 'vpn') bm.vpn += 1;
+    if(type === 'bot') bm.bot += 1;
+    if(type === 'chip') bm.chip = true;
+    saveBm();
+    log.innerHTML = `<span style="color:#00ff88">&gt; TRANSAKSI SUKSES! Perangkat <b>${type.toUpperCase()}</b> berhasil dirakit!</span>`;
+  };
+
+  // Efek Otomatis Bot & Chip ke Tahap 1 & 2
+  setInterval(()=>{
+    if(bm.bot > 0){
+      syncDual(bm.bot * 50, 0, false);
+    }
+  }, 10000);
+
+  // Intersep Heist jika punya VPN Shield & Bonus Chip
+  const origHeist = window.executeCyberHeist || window.doHeist;
+  if(typeof origHeist === 'function'){
+    const wrapHeist = function(cost, rew, rate, name){
+      const before = syncDual(0,0,true).pts;
+      origHeist(cost, rew, rate, name);
+      setTimeout(()=>{
+        const after = syncDual(0,0,true).pts;
+        if(after < before && bm.vpn > 0){
+          bm.vpn -= 1; saveBm();
+          syncDual(cost, 0, false);
+          const hLog = document.getElementById('heist-log') || document.getElementById('h-log');
+          if(hLog) hLog.innerHTML += `<br><span style="color:#00f0ff">&gt; 🛡️ [STEALTH VPN AKTIF] Taruhan ${cost.toLocaleString()} PTS dikembalikan utuh!</span>`;
+        }
+      }, 500);
+    };
+    window.executeCyberHeist = wrapHeist;
+    window.doHeist = wrapHeist;
+  }
+
+  renderBm();
+})();
+</script>
+
 </body>
 </html>
