@@ -1866,15 +1866,17 @@ function convertPtsToSaih(pCost, sGain){
     bootFirebase();
     setTimeout(spawnRocket, 8000);
   })();
-    (function boostReadableFonts() {
+        (function boostReadableFonts() {
       const bigTextStyle = document.createElement('style');
       bigTextStyle.textContent = `
-        html, body { font-size: 16px !important; line-height: 1.45 !important; }
-        #saih-v14-dock { font-size: 14px !important; padding: 14px !important; }
-        #saih-v14-dock .v14-tab-btn { font-size: 13px !important; padding: 10px 6px !important; }
-        #saih-v14-dock .v14-row, #saih-v14-dock div, #saih-v14-dock span { font-size: 14px !important; }
-        #saih-v14-dock button, button { font-size: 13px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
-        #saih-v14-dock input { font-size: 14px !important; padding: 9px !important; }
+        html, body { font-size: 18px !important; line-height: 1.5 !important; }
+        body * { letter-spacing: 0.3px !important; }
+        p, span, div, label, small, strong, b { font-size: max(15px, 1em) !important; }
+        #saih-v14-dock { font-size: 16px !important; padding: 16px !important; width: 96% !important; }
+        #saih-v14-dock .v14-tab-btn { font-size: 15px !important; padding: 11px 6px !important; font-weight: bold !important; }
+        #saih-v14-dock .v14-row, #saih-v14-dock div, #saih-v14-dock span { font-size: 16px !important; }
+        #saih-v14-dock button, button { font-size: 15px !important; padding: 10px 12px !important; font-weight: bold !important; }
+        #saih-v14-dock input { font-size: 16px !important; padding: 10px !important; }
       `;
       document.head.appendChild(bigTextStyle);
     })();
