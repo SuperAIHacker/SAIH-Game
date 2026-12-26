@@ -1554,7 +1554,6 @@ function convertPtsToSaih(pCost, sGain){
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   const db = getDatabase(app);
 
-  // State Lokal v1.4
   const V14_KEY = "saih_cyber_tap_v14_state";
   let v14State = JSON.parse(localStorage.getItem(V14_KEY) || "null") || {
     myBossDmg: 0,
@@ -1571,7 +1570,6 @@ function convertPtsToSaih(pCost, sGain){
     localStorage.setItem(V14_KEY, JSON.stringify(v14State));
   }
 
-  // Penghubung Poin ke Saldo Utama Game v1.3
   function grantGamePoints(pts) {
     if (!pts || pts <= 0) return;
     if (typeof window.addScore === "function") {
@@ -1581,7 +1579,6 @@ function convertPtsToSaih(pCost, sGain){
       if (typeof window.updateUI === "function") window.updateUI();
       if (typeof window.saveGame === "function") window.saveGame();
     } else {
-      // Fallback jika variabel global v1.3 berbeda nama
       const possibleKeys = ["saih_score", "score", "cyber_points", "saih_game_save"];
       for (const k of possibleKeys) {
         const raw = localStorage.getItem(k);
@@ -1593,7 +1590,6 @@ function convertPtsToSaih(pCost, sGain){
     }
   }
 
-  // 1. Auto-Init Database Node Awal
   async function autoInitDatabase() {
     try {
       const bossSnap = await get(ref(db, 'worldBoss'));
@@ -1618,7 +1614,6 @@ function convertPtsToSaih(pCost, sGain){
   }
   autoInitDatabase();
 
-  // 2. Real-Time World Boss Listener
   let currentBossHp = 10000000;
   let currentBossMax = 10000000;
   onValue(ref(db, 'worldBoss'), (snap) => {
@@ -1640,7 +1635,6 @@ function convertPtsToSaih(pCost, sGain){
     }
   });
 
-  // Serangan Cyber Strike ke World Boss (Anti-Race Condition + Auto-Respawn)
   let strikeCooldown = false;
   window.launchCyberStrike = async () => {
     if (strikeCooldown) return;
@@ -1701,7 +1695,6 @@ function convertPtsToSaih(pCost, sGain){
     }, 1000);
   };
 
-  // 3. Real-Time Hacker Syndicates Listener
   onValue(ref(db, 'syndicates'), (snap) => {
     const listEl = document.getElementById('v14-syn-list');
     if (!listEl) return;
@@ -1770,7 +1763,6 @@ function convertPtsToSaih(pCost, sGain){
     }
   };
 
-  // 4. Daily Contract & Daily Streak (Auto-Reset + Syndicate Buff)
   function checkDailyResetV14() {
     const today = new Date().toDateString();
     if (v14State.lastContractDate !== today) {
@@ -1818,6 +1810,7 @@ function convertPtsToSaih(pCost, sGain){
 
     alert(`🔥 Day ${currentDay} Streak Claimed: +${reward.toLocaleString()} PTS!${v14State.syndicateName ? ' (Includes +10% Syndicate Buff)' : ''}`);
   };
+
   window.claimDailyContract = () => {
     checkDailyResetV14();
     if (v14State.contractClaimed || v14State.contractTaps < 100) return;
@@ -1890,79 +1883,34 @@ function convertPtsToSaih(pCost, sGain){
   };
 
   renderV14Local();
-</script>
-  // ==========================================
-  // 5. MODUL CYBER ROCKET SURGE (🚀 +2x / +5x / +10x)
-  // ==========================================
+
   (function initCyberRocketSurge() {
     let activeMultiplier = 1;
     let activeColor = "#00ffaa";
     let boostTimer = null;
     let spawnTimeout = null;
 
-    // Tambahkan animasi CSS halus untuk roket & teks melayang
     const style = document.createElement('style');
-    style.textContent = `
-      @keyframes v14RocketFloat {
-        0%   { transform: translate(-50%, 0px) rotate(-15deg) scale(1); }
-        50%  { transform: translate(-50%, -12px) rotate(-5deg) scale(1.08); }
-        100% { transform: translate(-50%, 0px) rotate(-15deg) scale(1); }
-      }
-      @keyframes v14PopText {
-        0%   { opacity: 1; transform: translate(-50%, 0) scale(1); }
-        100% { opacity: 0; transform: translate(-50%, -55px) scale(1.35); }
-      }
-    `;
+    style.textContent = `@keyframes v14RocketFloat { 0% { transform: translate(-50%, 0px) rotate(-15deg) scale(1); } 50% { transform: translate(-50%, -12px) rotate(-5deg) scale(1.08); } 100% { transform: translate(-50%, 0px) rotate(-15deg) scale(1); } } @keyframes v14PopText { 0% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -55px) scale(1.35); } }`;
     document.head.appendChild(style);
 
-    // 1. Elemen Roket Melayang (Tombol yang harus ditangkap)
     const rocketBtn = document.createElement('div');
     rocketBtn.id = 'v14-rocket-target';
-    rocketBtn.style.cssText = `
-      position: fixed;
-      z-index: 10000;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      user-select: none;
-      animation: v14RocketFloat 1.1s ease-in-out infinite;
-      transition: left 5.5s linear, top 5.5s ease-in-out;
-    `;
+    rocketBtn.style.cssText = `position:fixed;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;animation:v14RocketFloat 1.1s ease-in-out infinite;transition:left 5.5s linear, top 5.5s ease-in-out;`;
     document.body.appendChild(rocketBtn);
 
-    // 2. Bar Status Hitung Mundur Saat Boost Aktif
     const statusPill = document.createElement('div');
     statusPill.id = 'v14-overdrive-status';
-    statusPill.style.cssText = `
-      position: fixed;
-      top: 66px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 9999;
-      display: none;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 15px;
-      border-radius: 999px;
-      font-family: monospace;
-      font-weight: bold;
-      font-size: 13px;
-      pointer-events: none;
-      user-select: none;
-    `;
+    statusPill.style.cssText = `position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:9999;display:none;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;font-family:monospace;font-weight:bold;font-size:13px;pointer-events:none;user-select:none;`;
     document.body.appendChild(statusPill);
 
-    // Pilih Tier Boost secara acak
     function rollBoostTier() {
       const r = Math.random();
       if (r < 0.55) return { mult: 2, sec: 10, name: "TURBO", color: "#00ffaa", bg: "rgba(4,47,46,0.95)" };
-      if (r < 0.85) return { mult: 5, sec: 8,  name: "HYPER", color: "#facc15", bg: "rgba(66,32,6,0.95)" };
-      return               { mult: 10, sec: 6, name: "OMEGA", color: "#f43f5e", bg: "rgba(76,5,25,0.95)" };
+      if (r < 0.85) return { mult: 5, sec: 8, name: "HYPER", color: "#facc15", bg: "rgba(66,32,6,0.95)" };
+      return { mult: 10, sec: 6, name: "OMEGA", color: "#f43f5e", bg: "rgba(76,5,25,0.95)" };
     }
 
-    // Luncurkan Roket 🚀 melintasi layar
     function spawnRocket() {
       if (activeMultiplier > 1) {
         scheduleNextRocket();
@@ -1972,21 +1920,15 @@ function convertPtsToSaih(pCost, sGain){
       const tier = rollBoostTier();
       const startLeft = Math.random() < 0.5 ? "18%" : "82%";
       const endLeft = startLeft === "18%" ? "82%" : "18%";
-      const startTop = (Math.floor(Math.random() * 28) + 28) + "%"; // Area tengah layar (28% - 56%)
+      const startTop = (Math.floor(Math.random() * 28) + 28) + "%";
       const endTop = (Math.floor(Math.random() * 28) + 28) + "%";
 
       rocketBtn.style.transition = "none";
       rocketBtn.style.left = startLeft;
       rocketBtn.style.top = startTop;
-      rocketBtn.innerHTML = `
-        <div style="font-size:44px;filter:drop-shadow(0 0 14px ${tier.color});line-height:1;">🚀</div>
-        <span style="margin-top:2px;background:${tier.color};color:#000;font-family:monospace;font-weight:900;font-size:11px;padding:2px 8px;border-radius:999px;box-shadow:0 0 10px ${tier.color};">
-          +${tier.mult}x TAP
-        </span>
-      `;
+      rocketBtn.innerHTML = `<div style="font-size:44px;filter:drop-shadow(0 0 14px ${tier.color});line-height:1;">🚀</div><span style="margin-top:2px;background:${tier.color};color:#000;font-family:monospace;font-weight:900;font-size:11px;padding:2px 8px;border-radius:999px;box-shadow:0 0 10px ${tier.color};">+${tier.mult}x TAP</span>`;
       rocketBtn.style.display = 'flex';
 
-      // Mulai gerakan melayang halus setelah 50ms
       requestAnimationFrame(() => {
         setTimeout(() => {
           rocketBtn.style.transition = "left 5.8s linear, top 5.8s ease-in-out";
@@ -1995,7 +1937,6 @@ function convertPtsToSaih(pCost, sGain){
         }, 50);
       });
 
-      // Kabur otomatis jika tidak ditangkap dalam 6 detik
       const escapeTimeout = setTimeout(() => {
         if (activeMultiplier === 1) {
           rocketBtn.style.display = 'none';
@@ -2011,7 +1952,6 @@ function convertPtsToSaih(pCost, sGain){
       };
     }
 
-    // Aktifkan Mode Boost saat roket diketuk
     function activateBoost(tier) {
       activeMultiplier = tier.mult;
       activeColor = tier.color;
@@ -2044,11 +1984,10 @@ function convertPtsToSaih(pCost, sGain){
 
     function scheduleNextRocket() {
       clearTimeout(spawnTimeout);
-      const nextDelay = Math.floor(Math.random() * 40000) + 35000; // Acak 35 - 75 detik
+      const nextDelay = Math.floor(Math.random() * 40000) + 35000;
       spawnTimeout = setTimeout(spawnRocket, nextDelay);
     }
 
-    // Efek teks angka melayang (+2, +5, +10) & penambahan poin saat tap koin
     document.addEventListener('pointerdown', (e) => {
       if (activeMultiplier <= 1) return;
       if (e.target.closest('#saih-v14-dock, #v14-rocket-target, button, input, a')) return;
@@ -2056,30 +1995,15 @@ function convertPtsToSaih(pCost, sGain){
       const extraPoints = activeMultiplier - 1;
       grantGamePoints(extraPoints);
 
-      // Munculkan angka neon melayang tepat di jari yang mengetuk
       const pop = document.createElement('div');
       pop.textContent = `🚀+${activeMultiplier}`;
-      pop.style.cssText = `
-        position: fixed;
-        left: ${e.clientX}px;
-        top: ${e.clientY - 15}px;
-        color: ${activeColor};
-        font-family: monospace;
-        font-weight: 900;
-        font-size: 20px;
-        text-shadow: 0 0 10px ${activeColor};
-        pointer-events: none;
-        z-index: 10001;
-        animation: v14PopText 0.65s ease-out forwards;
-      `;
+      pop.style.cssText = `position:fixed;left:${e.clientX}px;top:${e.clientY - 15}px;color:${activeColor};font-family:monospace;font-weight:900;font-size:20px;text-shadow:0 0 10px ${activeColor};pointer-events:none;z-index:10001;animation:v14PopText 0.65s ease-out forwards;`;
       document.body.appendChild(pop);
       setTimeout(() => pop.remove(), 650);
     });
 
-    // Roket pertama meluncur 10 detik setelah game terbuka untuk tes
     setTimeout(spawnRocket, 10000);
   })();
-
+</script>
 </body>
 </html>
-
