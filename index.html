@@ -1377,6 +1377,144 @@
   renderBm();
 })();
 </script>
+<!-- TAHAP 4: SYSTEM HEAT & INTRUSION DEFENSE -->
+<style>
+  .sh-wrap{max-width:480px;margin:0 auto 45px;padding:0 14px;font-family:'Courier New',monospace;color:#e0f7fa}
+  .sh-head{text-align:center;font-size:13px;letter-spacing:1.5px;color:#ff5400;margin:10px 0 12px;font-weight:bold;text-shadow:0 0 8px rgba(255,84,0,.5)}
+  .sh-card{background:rgba(24,10,6,.94);border:1.5px solid #ff5400;border-radius:12px;padding:16px;box-shadow:0 0 15px rgba(255,84,0,.18)}
+  .sh-bar-bg{width:100%;height:14px;background:#0a0402;border:1px solid #ff5400;border-radius:7px;overflow:hidden;margin:8px 0}
+  .sh-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#00f0ff,#ffbe0b,#ff2a85);transition:width .3s}
+  .sh-btn{width:100%;padding:11px;border-radius:8px;border:1px solid #00f0ff;background:rgba(0,240,255,.15);color:#00f0ff;font-weight:bold;font-size:12px;margin-top:8px;cursor:pointer}
+  .sh-btn:active{background:#00f0ff;color:#000}
+  .sh-alert{display:none;background:rgba(255,0,60,.22);border:1.5px dashed #ff003c;padding:12px;border-radius:8px;margin-top:12px;text-align:center}
+</style>
+
+<div class="sh-wrap" id="saih-sh-zone">
+  <div class="sh-head">🔥 TAHAP 4: THERMAL CORE & INTRUSION DEFENSE</div>
+  <div class="sh-card">
+    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:bold">
+      <span style="color:#ff5400">🌡️ CORE TEMPERATURE</span>
+      <span id="sh-pct" style="color:#00ff88">0% (STABIL)</span>
+    </div>
+    <div class="sh-bar-bg"><div class="sh-bar-fill" id="sh-fill"></div></div>
+    <div style="font-size:11px;color:#ffb499">
+      Aktivitas <i>Hack/Heist</i> menaikkan suhu +20%. Jika mencapai <b>100% OVERHEAT</b>, PTS bocor <b>-150/5dtk</b>!
+    </div>
+    <button class="sh-btn" onclick="coolServer()">❄️ FLUSH LIQUID NITROGEN (BIAYA: 300 PTS)</button>
+
+    <div class="sh-alert" id="sh-intrusion-box">
+      <div style="color:#ff003c;font-weight:bold;font-size:13px">🚨 INTRUSION DETECTED!</div>
+      <div style="font-size:11px;color:#fff;margin:5px 0">Hacker asing menyusup! Blokir IP sekarang sebelum mencuri 1,000 PTS!</div>
+      <button class="sh-btn" style="border-color:#00ff88;color:#00ff88;background:rgba(0,255,136,.2)" onclick="defendIntrusion()">🛡️ COUNTER-HACK (+800 PTS REWARD)</button>
+    </div>
+
+    <div id="sh-log" style="background:#080302;border-left:3px solid #ff5400;padding:8px;font-size:11px;color:#ffc2ad;margin-top:10px;border-radius:4px">
+      &gt; Sensor termal aktif. Suhu inti dalam batas aman.
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  let heat = Number(localStorage.getItem('saih_heat') || 0);
+  let underAttack = false;
+
+  function adjustPts(delta){
+    let cur = 0, elP = null;
+    document.querySelectorAll('div,span,h1,h2,p').forEach(el=>{
+      if(!el.closest('#saih-expansion-zone') && !el.closest('#saih-mod-wrap') && !el.closest('#saih-bm-zone') && !el.closest('#saih-sh-zone') && el.children.length===0){
+        let t = el.textContent.trim();
+        if(/^[\d,]+$/.test(t) && el.offsetHeight > 22){ elP = el; cur = parseInt(t.replace(/,/g,''),10); }
+      }
+    });
+    if(typeof score !== 'undefined') cur = Number(score);
+    else if(typeof points !== 'undefined') cur = Number(points);
+    if(delta === 0) return cur;
+    let nxt = Math.max(0, Math.floor(cur + delta));
+    if(typeof score !== 'undefined') score = nxt;
+    if(typeof points !== 'undefined') points = nxt;
+    if(elP) elP.textContent = nxt.toLocaleString('en-US');
+    if(typeof saveState === 'function') saveState();
+    if(typeof updateUI === 'function') updateUI();
+    return nxt;
+  }
+
+  function updateHeatUI(){
+    heat = Math.max(0, Math.min(100, heat));
+    localStorage.setItem('saih_heat', heat);
+    document.getElementById('sh-fill').style.width = heat + '%';
+    const lbl = document.getElementById('sh-pct');
+    if(heat >= 100){
+      lbl.textContent = '100% (OVERHEAT!)';
+      lbl.style.color = '#ff003c';
+    } else if(heat >= 60){
+      lbl.textContent = heat + '% (WARNING)';
+      lbl.style.color = '#ffbe0b';
+    } else {
+      lbl.textContent = heat + '% (STABIL)';
+      lbl.style.color = '#00ff88';
+    }
+  }
+
+  window.coolServer = function(){
+    const log = document.getElementById('sh-log');
+    if(heat <= 0){ log.innerHTML = '&gt; Suhu server sudah 0% (Dingin optimal).'; return; }
+    if(adjustPts(0) < 300){ log.innerHTML = '<span style="color:#ffbe0b">&gt; PTS tidak cukup untuk Liquid Nitrogen (Butuh 300 PTS)!</span>'; return; }
+    adjustPts(-300);
+    heat = 0;
+    updateHeatUI();
+    log.innerHTML = '<span style="color:#00f0ff">&gt; ❄️ Pendinginan berhasil! Suhu inti kembali ke 0%.</span>';
+  };
+
+  window.defendIntrusion = function(){
+    if(!underAttack) return;
+    underAttack = false;
+    document.getElementById('sh-intrusion-box').style.display = 'none';
+    const b = adjustPts(800);
+    document.getElementById('sh-log').innerHTML = `<span style="color:#00ff88">&gt; 🛡️ Serangan berhasil dipatahkan! Anda melacak balik hacker & menyita +800 PTS! (Saldo: ${b.toLocaleString()})</span>`;
+  };
+
+  // Tambah panas otomatis setiap klik tombol di modul Tahap 1 & 2
+  document.addEventListener('click', function(e){
+    if(e.target && (e.target.id === 'oc-start-btn' || e.target.id === 'oc-go' || e.target.classList.contains('saih-heist-btn') || e.target.classList.contains('saih-hbtn'))){
+      heat += 20;
+      updateHeatUI();
+      if(heat >= 100){
+        document.getElementById('sh-log').innerHTML = '<span style="color:#ff003c">&gt; 🔥 BAHAYA: SERVER OVERHEAT 100%! Segera dinginkan sebelum PTS terkuras!</span>';
+      }
+    }
+  });
+
+  // Penalti Overheat tiap 5 detik & pendinginan alami lambat
+  setInterval(()=>{
+    if(heat >= 100){
+      const b = adjustPts(-150);
+      document.getElementById('sh-log').innerHTML = `<span style="color:#ff003c">&gt; 🔥 OVERHEAT DRAIN: -150 PTS hangus terbakar! (Sisa: ${b.toLocaleString()})</span>`;
+    } else if(heat > 0){
+      heat -= 2;
+      updateHeatUI();
+    }
+  }, 5000);
+
+  // Serangan Intrusion acak setiap 45 detik
+  setInterval(()=>{
+    if(!underAttack && Math.random() < 0.45){
+      underAttack = true;
+      document.getElementById('sh-intrusion-box').style.display = 'block';
+      setTimeout(()=>{
+        if(underAttack){
+          underAttack = false;
+          document.getElementById('sh-intrusion-box').style.display = 'none';
+          const b = adjustPts(-1000);
+          document.getElementById('sh-log').innerHTML = `<span style="color:#ff2a85">&gt; 🚨 TERLAMBAT! Penyusup berhasil mencuri 1,000 PTS dari brankas Anda! (Sisa: ${b.toLocaleString()})</span>`;
+        }
+      }, 15000);
+    }
+  }, 45000);
+
+  updateHeatUI();
+})();
+</script>
 
 </body>
 </html>
