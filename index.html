@@ -461,23 +461,55 @@
     </div>
   </div>
 
-  <!-- PANEL QUANTUM STAKING VAULT (BAGIAN PALING BAWAH) -->
-  <div style="margin-top: 22px; border-top: 1px dashed #0e3848; padding-top: 16px;">
-    <div class="section-title">🔒 QUANTUM STAKING VAULT (43.8% APR • 0.005%/HR)</div>
-    <div class="card" style="border-color: #00e676;">
-      <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px;">
-        <span style="color:#7da1b2;">STAKED SAIH:</span>
-        <strong id="stakedAmountDisplay" style="color:#00f0ff;">0.0000 SAIH</strong>
+  <!-- DUAL QUANTUM STAKING VAULTS (BIRU & HIJAU) -->
+  <div style="margin-top: 24px; border-top: 1px dashed #1c3b4d; padding-top: 18px;">
+    <div class="section-title" style="text-align: center; font-size: 13px; margin-bottom: 14px;">
+      🔒 QUANTUM DUAL-STAKING VAULTS (43.8% APR • 0.005%/HR)
+    </div>
+
+    <!-- VAULT 1: CYBER TAP PTS (BIRU NEON) -->
+    <div class="card" style="background: linear-gradient(145deg, #071b26 0%, #0b2536 100%); border: 1.5px solid #00f0ff; box-shadow: 0 0 14px rgba(0, 240, 255, 0.18); margin-bottom: 14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid rgba(0, 240, 255, 0.2); padding-bottom:6px;">
+        <span style="font-size:12px; font-weight:bold; color:#00f0ff;">⚡ VAULT 1: CYBER TAP PTS</span>
+        <span style="font-size:10px; background:rgba(0, 240, 255, 0.15); color:#00f0ff; padding:2px 6px; border-radius:4px;">43.8% APR</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+        <span style="color:#8ab4c7;">STAKED PTS:</span>
+        <strong id="stakedPtsDisplay" style="color:#ffffff;">0 PTS</strong>
       </div>
       <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:12px;">
-        <span style="color:#7da1b2;">PENDING REWARD:</span>
+        <span style="color:#8ab4c7;">PENDING REWARD:</span>
+        <strong id="stakedPtsRewardDisplay" style="color:#00f0ff;">+0.00 PTS</strong>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button onclick="stakeAllPts()" style="padding:10px; background:#00f0ff; color:#03121a; border:none; border-radius:6px; font-weight:bold; font-size:11px; cursor:pointer;">
+          📥 STAKE ALL PTS
+        </button>
+        <button onclick="unstakePts()" style="padding:10px; background:rgba(0, 240, 255, 0.1); color:#00f0ff; border:1px solid #00f0ff; border-radius:6px; font-weight:bold; font-size:11px; cursor:pointer;">
+          📤 CLAIM &amp; UNSTAKE
+        </button>
+      </div>
+    </div>
+
+    <!-- VAULT 2: SAIH MINER (HIJAU MATRIX) -->
+    <div class="card" style="background: linear-gradient(145deg, #061f16 0%, #0a2e20 100%); border: 1.5px solid #00e676; box-shadow: 0 0 14px rgba(0, 230, 118, 0.18);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid rgba(0, 230, 118, 0.2); padding-bottom:6px;">
+        <span style="font-size:12px; font-weight:bold; color:#00e676;">⛏️ VAULT 2: SAIH MINER</span>
+        <span style="font-size:10px; background:rgba(0, 230, 118, 0.15); color:#00e676; padding:2px 6px; border-radius:4px;">43.8% APR</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+        <span style="color:#8bc4a9;">STAKED SAIH:</span>
+        <strong id="stakedAmountDisplay" style="color:#ffffff;">0.0000 SAIH</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:12px;">
+        <span style="color:#8bc4a9;">PENDING REWARD:</span>
         <strong id="stakedRewardDisplay" style="color:#00e676;">+0.000000 SAIH</strong>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button onclick="stakeAllSaih()" style="padding:10px; background:#00f0ff; color:#041218; border:none; border-radius:6px; font-weight:bold; font-size:11px; cursor:pointer;">
+        <button onclick="stakeAllSaih()" style="padding:10px; background:#00e676; color:#03170d; border:none; border-radius:6px; font-weight:bold; font-size:11px; cursor:pointer;">
           📥 STAKE ALL SAIH
         </button>
-        <button onclick="unstakeSaih()" style="padding:10px; background:#0b222e; color:#00e676; border:1px solid #00e676; border-radius:6px; font-weight:bold; font-size:11px; cursor:pointer;">
+        <button onclick="unstakeSaih()" style="padding:10px; background:rgba(0, 230, 118, 0.1); color:#00e676; border:1px solid #00e676; border-radius:6px; font-weight:bold; font-size:11px; cursor:pointer;">
           📤 CLAIM &amp; UNSTAKE
         </button>
       </div>
@@ -529,8 +561,13 @@
     let stakeState = JSON.parse(localStorage.getItem('saih_staking_vault_v1')) || {
       staked: 0,
       reward: 0,
+      stakedPts: 0,
+      rewardPts: 0,
       lastStakeActive: Date.now()
     };
+
+    if (typeof stakeState.stakedPts === 'undefined') stakeState.stakedPts = 0;
+    if (typeof stakeState.rewardPts === 'undefined') stakeState.rewardPts = 0;
 
     function checkOfflineEarnings() {
       const now = Date.now();
@@ -547,10 +584,16 @@
           state.rigs[3].level * state.rigs[3].rate;
         const offlinePts = Math.floor(cappedSeconds * (hourlyRate / 3600));
 
-        let offlineStakeReward = 0;
+        let offlineStakeSaih = 0;
         if (stakeState.staked > 0) {
-          offlineStakeReward = stakeState.staked * (0.00005 / 3600) * cappedSeconds;
-          stakeState.reward += offlineStakeReward;
+          offlineStakeSaih = stakeState.staked * (0.00005 / 3600) * cappedSeconds;
+          stakeState.reward += offlineStakeSaih;
+        }
+
+        let offlineStakePts = 0;
+        if (stakeState.stakedPts > 0) {
+          offlineStakePts = stakeState.stakedPts * (0.00005 / 3600) * cappedSeconds;
+          stakeState.rewardPts += offlineStakePts;
         }
 
         state.energy = Math.min(state.maxEnergy, state.energy + (cappedSeconds * 2));
@@ -560,12 +603,9 @@
         const mins = Math.floor(cappedSeconds / 60);
         let msg = `⚡ OFFLINE REPORT (${mins} mins away):\n`;
         msg += `⛏️ +${offlineSaih.toFixed(4)} SAIH Mined\n`;
-        if (offlineStakeReward > 0) {
-          msg += `🔒 +${offlineStakeReward.toFixed(6)} Staking Reward\n`;
-        }
-        if (offlinePts > 0) {
-          msg += `🖥️ +${offlinePts.toLocaleString()} Cyber Tap PTS`;
-        }
+        if (offlineStakeSaih > 0) msg += `🟢 +${offlineStakeSaih.toFixed(6)} SAIH Stake Yield\n`;
+        if (offlineStakePts > 0) msg += `🔵 +${offlineStakePts.toFixed(2)} PTS Stake Yield\n`;
+        if (offlinePts > 0) msg += `🖥️ +${offlinePts.toLocaleString()} Rig PTS`;
         setTimeout(() => alert(msg), 400);
       }
 
@@ -587,18 +627,20 @@
       document.getElementById('energyText').innerText = `${Math.floor(state.energy)} / ${state.maxEnergy}`;
       document.getElementById('energyBar').style.width = `${(state.energy / state.maxEnergy) * 100}%`;
 
-      ['mission_x', 'mission_tg', 'mission_web'].forEach(id => {
+      const missionsList = ['mission_x', 'mission_tg', 'mission_web'];
+      for (let i = 0; i < missionsList.length; i++) {
+        const id = missionsList[i];
         const btn = document.getElementById(id);
         if (state.missions[id]) {
           btn.innerText = 'CLAIMED ✓';
           btn.classList.add('claimed');
         }
-      });
+      }
 
-      [1, 2, 3].forEach(id => {
+      for (let id = 1; id <= 3; id++) {
         document.getElementById(`rig${id}Lvl`).innerText = `Lv.${state.rigs[id].level}`;
         document.getElementById(`rig${id}Btn`).innerText = `${state.rigs[id].cost.toLocaleString()} PTS`;
-      });
+      }
 
       document.getElementById('saihMinerBalance').innerText = minerState.balance.toFixed(4);
       document.getElementById('hashrateDisplay').innerText = `${minerState.hashrate.toFixed(1)} H/s`;
@@ -606,6 +648,8 @@
       document.getElementById('minerNodeLvl').innerText = minerState.nodeLevel;
       document.getElementById('upgradeNodeCost').innerText = minerState.upgradeCost.toFixed(4);
 
+      document.getElementById('stakedPtsDisplay').innerText = `${Math.floor(stakeState.stakedPts).toLocaleString()} PTS`;
+      document.getElementById('stakedPtsRewardDisplay').innerText = `+${stakeState.rewardPts.toFixed(2)} PTS`;
       document.getElementById('stakedAmountDisplay').innerText = `${stakeState.staked.toFixed(4)} SAIH`;
       document.getElementById('stakedRewardDisplay').innerText = `+${stakeState.reward.toFixed(6)} SAIH`;
     }
@@ -648,16 +692,15 @@
     }
 
     function submitScore() {
-      const finalScore = Math.floor(state.score);
+      const totalCombinedPts = Math.floor(state.score + stakeState.stakedPts + stakeState.rewardPts);
       if (tg && tg.sendData) {
         tg.sendData(JSON.stringify({
           action: 'submit_score',
-          score: finalScore,
-          mined_saih: Number(minerState.balance.toFixed(4)),
-          staked_saih: Number(stakeState.staked.toFixed(4))
+          score: totalCombinedPts,
+          mined_saih: Number((minerState.balance + stakeState.staked + stakeState.reward).toFixed(4))
         }));
       }
-      alert(`Score ${finalScore.toLocaleString()} PTS | ${minerState.balance.toFixed(4)} SAIH Mined | ${stakeState.staked.toFixed(4)} Staked berhasil disinkronkan!`);
+      alert(`Total Score ${totalCombinedPts.toLocaleString()} PTS (Aktif + Staked) & ${(minerState.balance + stakeState.staked).toFixed(4)} SAIH berhasil disinkronkan!`);
     }
 
     document.getElementById('tapButton').addEventListener('click', (e) => {
@@ -705,6 +748,31 @@
       }
     }
 
+    function stakeAllPts() {
+      if (state.score >= 10) {
+        stakeState.stakedPts += Math.floor(state.score);
+        state.score = state.score - Math.floor(state.score);
+        saveState();
+        updateUI();
+      } else {
+        alert('Minimal 10 PTS untuk melakukan Staking di Vault 1!');
+      }
+    }
+
+    function unstakePts() {
+      if (stakeState.stakedPts > 0 || stakeState.rewardPts > 0) {
+        const totalPtsReturn = stakeState.stakedPts + stakeState.rewardPts;
+        state.score += totalPtsReturn;
+        stakeState.stakedPts = 0;
+        stakeState.rewardPts = 0;
+        saveState();
+        updateUI();
+        alert(`Berhasil menarik ${totalPtsReturn.toFixed(2)} PTS (Modal + Reward) ke saldo Cyber Tap!`);
+      } else {
+        alert('Belum ada poin PTS yang sedang di-stake.');
+      }
+    }
+
     function stakeAllSaih() {
       if (minerState.balance >= 0.0001) {
         stakeState.staked += minerState.balance;
@@ -712,7 +780,7 @@
         saveState();
         updateUI();
       } else {
-        alert('Saldo SAIH Mined minimal 0.0001 untuk melakukan Staking!');
+        alert('Saldo SAIH Mined minimal 0.0001 untuk melakukan Staking di Vault 2!');
       }
     }
 
@@ -745,6 +813,9 @@
 
       minerState.balance += minerState.hashrate * 0.0001;
 
+      if (stakeState.stakedPts > 0) {
+        stakeState.rewardPts += stakeState.stakedPts * (0.00005 / 3600);
+      }
       if (stakeState.staked > 0) {
         stakeState.reward += stakeState.staked * (0.00005 / 3600);
       }
