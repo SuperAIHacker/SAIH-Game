@@ -2109,6 +2109,14 @@ function convertPtsToSaih(pCost, sGain){
       }
       setInterval(refreshSyndicateRoster, 5000);
     })();
+    window.grantGamePoints = function(pts) {
+      if (!pts || pts <= 0) return;
+      if (typeof state !== "undefined" && typeof state.score === "number") {
+        state.score += pts;
+        if (typeof saveState === "function") saveState();
+        if (typeof updateUI === "function") updateUI();
+      }
+    };
 
 </script>
 </body>
