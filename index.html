@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SAIH Cyber Tap | Quantum 2032</title>
+  <title>SAIH Cyber Tap & Miner | Quantum 2032</title>
   <script src="https://telegram.org"></script>
   <style>
     :root {
@@ -36,6 +36,45 @@
       padding-bottom: 40px;
       max-width: 480px;
       margin: 0 auto;
+    }
+
+    /* NAVIGASI MODE TAB */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #040b0f;
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border-cyan);
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 10px 8px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: rgba(0, 240, 255, 0.15);
+      color: var(--neon-cyan);
+      border: 1px solid var(--neon-cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+    }
+
+    .mode-section {
+      display: none;
+    }
+
+    .mode-section.active {
+      display: block;
     }
 
     .score-header {
@@ -83,11 +122,21 @@
       transform: scale(0.94);
     }
 
+    .miner-circle {
+      border-color: var(--neon-green);
+      box-shadow: 0 0 25px rgba(0, 230, 118, 0.45), inset 0 0 20px rgba(0, 230, 118, 0.25);
+    }
+
     .tap-title {
       font-size: 34px;
       font-weight: bold;
       color: var(--neon-cyan);
       letter-spacing: 1px;
+    }
+
+    .miner-circle .tap-title {
+      color: var(--neon-green);
+      font-size: 28px;
     }
 
     .tap-sub {
@@ -103,6 +152,33 @@
       border-radius: 10px;
       padding: 12px 14px;
       margin-bottom: 14px;
+    }
+
+    .miner-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .stat-box {
+      background: #06131a;
+      border: 1px solid var(--border-cyan);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      letter-spacing: 1px;
+    }
+
+    .stat-num {
+      font-size: 15px;
+      font-weight: bold;
+      color: var(--neon-green);
     }
 
     .energy-top {
@@ -160,6 +236,20 @@
       background: #0b222e;
       color: var(--neon-cyan);
       border: 1px solid var(--neon-cyan);
+    }
+
+    .btn-full-upgrade {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(90deg, #00c853, #00e676);
+      color: #03140b;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(0, 230, 118, 0.35);
+      margin-bottom: 14px;
     }
 
     .section-title {
@@ -232,6 +322,11 @@
       animation: floatUp 0.7s ease-out forwards;
     }
 
+    .floating-miner {
+      color: var(--neon-green);
+      font-size: 15px;
+    }
+
     @keyframes floatUp {
       0% { opacity: 1; transform: translateY(0); }
       100% { opacity: 0; transform: translateY(-55px); }
@@ -239,83 +334,133 @@
   </style>
 </head>
 <body>
-  <div class="score-header">
-    <div class="score-label">TOTAL HACKED POINTS ($SAIH)</div>
-    <div class="score-value" id="scoreDisplay">0</div>
+
+  <!-- NAVIGASI TAB MODE -->
+  <div class="mode-tabs">
+    <button class="tab-btn active" id="tabTapBtn" onclick="switchMode('tap')">⚡ CYBER TAP</button>
+    <button class="tab-btn" id="tabMinerBtn" onclick="switchMode('miner')">⛏️ SAIH MINER</button>
   </div>
 
-  <div class="tap-zone" id="tapZone">
-    <div class="tap-circle" id="tapButton">
-      <div class="tap-title">$SAIH</div>
-      <div class="tap-sub">TAP TO HACK</div>
+  <!-- ================= MODE 1: CYBER TAP (ORIGINAL) ================= -->
+  <div id="modeTap" class="mode-section active">
+    <div class="score-header">
+      <div class="score-label">TOTAL HACKED POINTS ($SAIH)</div>
+      <div class="score-value" id="scoreDisplay">0</div>
+    </div>
+
+    <div class="tap-zone" id="tapZone">
+      <div class="tap-circle" id="tapButton">
+        <div class="tap-title">$SAIH</div>
+        <div class="tap-sub">TAP TO HACK</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="energy-top">
+        <span class="energy-title">⚡ CYBER ENERGY</span>
+        <span id="energyText">500 / 500</span>
+      </div>
+      <div class="energy-bar-bg">
+        <div class="energy-bar-fill" id="energyBar"></div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-action btn-submit" onclick="submitScore()">📤 SUBMIT SCORE</button>
+      <button class="btn-action btn-web" onclick="openExternalLink('https://superaihacker.netlify.app', false)">🌐 QUANTUM WEB</button>
+    </div>
+
+    <div class="section-title">🎯 CYBER MISSIONS (BONUS POINTS)</div>
+
+    <div class="list-item">
+      <div class="item-info">
+        <h4>Follow @SuperAIHacker on X</h4>
+        <p>+3,000 PTS</p>
+      </div>
+      <button class="btn-claim" id="mission_x" onclick="handleMission('mission_x', 3000, 'https://x.com/SuperAIHacker', false)">CLAIM</button>
+    </div>
+
+    <div class="list-item">
+      <div class="item-info">
+        <h4>Join Global Telegram HQ</h4>
+        <p>+2,000 PTS</p>
+      </div>
+      <button class="btn-claim" id="mission_tg" onclick="handleMission('mission_tg', 2000, 'https://t.me/SuperAI_Hacker', true)">CLAIM</button>
+    </div>
+
+    <div class="list-item">
+      <div class="item-info">
+        <h4>Explore Quantum 2032 Website</h4>
+        <p>+2,500 PTS</p>
+      </div>
+      <button class="btn-claim" id="mission_web" onclick="handleMission('mission_web', 2500, 'https://superaihacker.netlify.app', false)">CLAIM</button>
+    </div>
+
+    <div class="section-title" style="margin-top: 18px;">🖥️ CYBER MINING RIGS (PASSIVE)</div>
+
+    <div class="list-item">
+      <div class="item-info">
+        <h4>Proxy Botnet v1 (<span id="rig1Lvl">Lv.0</span>)</h4>
+        <p>+120 PTS/hr</p>
+      </div>
+      <button class="btn-upgrade" id="rig1Btn" onclick="buyRig(1, 500, 120)">500 PTS</button>
+    </div>
+
+    <div class="list-item">
+      <div class="item-info">
+        <h4>Quantum GPU Node (<span id="rig2Lvl">Lv.0</span>)</h4>
+        <p>+650 PTS/hr</p>
+      </div>
+      <button class="btn-upgrade" id="rig2Btn" onclick="buyRig(2, 2500, 650)">2,500 PTS</button>
+    </div>
+
+    <div class="list-item">
+      <div class="item-info">
+        <h4>SAIH Neural Cluster (<span id="rig3Lvl">Lv.0</span>)</h4>
+        <p>+2,500 PTS/hr</p>
+      </div>
+      <button class="btn-upgrade" id="rig3Btn" onclick="buyRig(3, 10000, 2500)">10,000 PTS</button>
     </div>
   </div>
 
-  <div class="card">
-    <div class="energy-top">
-      <span class="energy-title">⚡ CYBER ENERGY</span>
-      <span id="energyText">500 / 500</span>
+  <!-- ================= MODE 2: SAIH MINER (BARU) ================= -->
+  <div id="modeMiner" class="mode-section">
+    <div class="score-header">
+      <div class="score-label">● QUANTUM MINING RIG v1.0</div>
+      <div class="score-value" style="color: var(--neon-green); text-shadow: 0 0 12px rgba(0, 230, 118, 0.5);">
+        <span id="saihMinerBalance">0.0000</span> SAIH
+      </div>
     </div>
-    <div class="energy-bar-bg">
-      <div class="energy-bar-fill" id="energyBar"></div>
+
+    <div class="card">
+      <div class="miner-stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">AUTO HASHRATE</div>
+          <div class="stat-num" id="hashrateDisplay">1.0 H/s</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">MANUAL TAP POWER</div>
+          <div class="stat-num" style="color: var(--neon-cyan);" id="tapPowerDisplay">+0.0010</div>
+        </div>
+      </div>
     </div>
-  </div>
 
-  <div class="action-row">
-    <button class="btn-action btn-submit" onclick="submitScore()">📤 SUBMIT SCORE</button>
-    <button class="btn-action btn-web" onclick="openExternalLink('https://superaihacker.netlify.app', false)">🌐 QUANTUM WEB</button>
-  </div>
-
-  <div class="section-title">🎯 CYBER MISSIONS (BONUS POINTS)</div>
-
-  <div class="list-item">
-    <div class="item-info">
-      <h4>Follow @SuperAIHacker on X</h4>
-      <p>+3,000 PTS</p>
+    <div class="tap-zone" id="minerTapZone">
+      <div class="tap-circle miner-circle" id="mineBtn">
+        <div class="tap-title">⛏️ MINE</div>
+        <div class="tap-sub">TAP OR AUTO-MINE</div>
+      </div>
     </div>
-    <button class="btn-claim" id="mission_x" onclick="handleMission('mission_x', 3000, 'https://x.com/SuperAIHacker', false)">CLAIM</button>
-  </div>
 
-  <div class="list-item">
-    <div class="item-info">
-      <h4>Join Global Telegram HQ</h4>
-      <p>+2,000 PTS</p>
+    <button class="btn-full-upgrade" onclick="upgradeMinerNode()">
+      ⚡ UPGRADE AI NODE (Lv.<span id="minerNodeLvl">1</span>) — COST: <span id="upgradeNodeCost">0.0500</span> SAIH
+    </button>
+
+    <div class="card" style="font-size: 11px; color: var(--text-muted); line-height: 1.5;">
+      <strong style="color: var(--neon-cyan);">ℹ️ QUANTUM MINER PROTOCOL:</strong><br/>
+      • Auto-mining menghasilkan <strong>0.0001 SAIH</strong> per <strong>1.0 H/s</strong> setiap detik.<br/>
+      • Tingkatkan level AI Node untuk mempercepat Hashrate &amp; Tap Power Anda.
     </div>
-    <button class="btn-claim" id="mission_tg" onclick="handleMission('mission_tg', 2000, 'https://t.me/SuperAI_Hacker', true)">CLAIM</button>
-  </div>
-
-  <div class="list-item">
-    <div class="item-info">
-      <h4>Explore Quantum 2032 Website</h4>
-      <p>+2,500 PTS</p>
-    </div>
-    <button class="btn-claim" id="mission_web" onclick="handleMission('mission_web', 2500, 'https://superaihacker.netlify.app', false)">CLAIM</button>
-  </div>
-
-  <div class="section-title" style="margin-top: 18px;">🖥️ CYBER MINING RIGS (PASSIVE)</div>
-
-  <div class="list-item">
-    <div class="item-info">
-      <h4>Proxy Botnet v1 (<span id="rig1Lvl">Lv.0</span>)</h4>
-      <p>+120 PTS/hr</p>
-    </div>
-    <button class="btn-upgrade" id="rig1Btn" onclick="buyRig(1, 500, 120)">500 PTS</button>
-  </div>
-
-  <div class="list-item">
-    <div class="item-info">
-      <h4>Quantum GPU Node (<span id="rig2Lvl">Lv.0</span>)</h4>
-      <p>+650 PTS/hr</p>
-    </div>
-    <button class="btn-upgrade" id="rig2Btn" onclick="buyRig(2, 2500, 650)">2,500 PTS</button>
-  </div>
-
-  <div class="list-item">
-    <div class="item-info">
-      <h4>SAIH Neural Cluster (<span id="rig3Lvl">Lv.0</span>)</h4>
-      <p>+2,500 PTS/hr</p>
-    </div>
-    <button class="btn-upgrade" id="rig3Btn" onclick="buyRig(3, 10000, 2500)">10,000 PTS</button>
   </div>
 
   <script>
@@ -325,6 +470,23 @@
       tg.expand();
     }
 
+    // --- NAVIGASI TAB ---
+    function switchMode(mode) {
+      document.getElementById('modeTap').classList.remove('active');
+      document.getElementById('modeMiner').classList.remove('active');
+      document.getElementById('tabTapBtn').classList.remove('active');
+      document.getElementById('tabMinerBtn').classList.remove('active');
+
+      if (mode === 'tap') {
+        document.getElementById('modeTap').classList.add('active');
+        document.getElementById('tabTapBtn').classList.add('active');
+      } else {
+        document.getElementById('modeMiner').classList.add('active');
+        document.getElementById('tabMinerBtn').classList.add('active');
+      }
+    }
+
+    // --- STATE 1: CYBER TAP (DATA LAMA AMAN) ---
     let state = JSON.parse(localStorage.getItem('saih_cyber_tap_v3')) || {
       score: 0,
       energy: 500,
@@ -337,11 +499,22 @@
       }
     };
 
+    // --- STATE 2: SAIH MINER (BARU) ---
+    let minerState = JSON.parse(localStorage.getItem('saih_miner_data_v1')) || {
+      balance: 0,
+      nodeLevel: 1,
+      hashrate: 1.0,
+      tapPower: 0.0010,
+      upgradeCost: 0.0500
+    };
+
     function saveState() {
       localStorage.setItem('saih_cyber_tap_v3', JSON.stringify(state));
+      localStorage.setItem('saih_miner_data_v1', JSON.stringify(minerState));
     }
 
     function updateUI() {
+      // Update UI Cyber Tap
       document.getElementById('scoreDisplay').innerText = Math.floor(state.score).toLocaleString();
       document.getElementById('energyText').innerText = `${Math.floor(state.energy)} / ${state.maxEnergy}`;
       document.getElementById('energyBar').style.width = `${(state.energy / state.maxEnergy) * 100}%`;
@@ -358,6 +531,13 @@
         document.getElementById(`rig${id}Lvl`).innerText = `Lv.${state.rigs[id].level}`;
         document.getElementById(`rig${id}Btn`).innerText = `${state.rigs[id].cost.toLocaleString()} PTS`;
       });
+
+      // Update UI SAIH Miner
+      document.getElementById('saihMinerBalance').innerText = minerState.balance.toFixed(4);
+      document.getElementById('hashrateDisplay').innerText = `${minerState.hashrate.toFixed(1)} H/s`;
+      document.getElementById('tapPowerDisplay').innerText = `+${minerState.tapPower.toFixed(4)}`;
+      document.getElementById('minerNodeLvl').innerText = minerState.nodeLevel;
+      document.getElementById('upgradeNodeCost').innerText = minerState.upgradeCost.toFixed(4);
     }
 
     function openExternalLink(url, isTelegram = false) {
@@ -400,11 +580,16 @@
     function submitScore() {
       const finalScore = Math.floor(state.score);
       if (tg && tg.sendData) {
-        tg.sendData(JSON.stringify({ action: 'submit_score', score: finalScore }));
+        tg.sendData(JSON.stringify({
+          action: 'submit_score',
+          score: finalScore,
+          mined_saih: Number(minerState.balance.toFixed(4))
+        }));
       }
-      alert(`Score ${finalScore.toLocaleString()} PTS berhasil disinkronkan ke Quantum Mainframe!`);
+      alert(`Score ${finalScore.toLocaleString()} PTS & ${minerState.balance.toFixed(4)} SAIH Mined berhasil disinkronkan ke Quantum Mainframe!`);
     }
 
+    // Event Tap: Cyber Tap
     document.getElementById('tapButton').addEventListener('click', (e) => {
       if (state.energy >= 1) {
         state.score += 1;
@@ -422,10 +607,42 @@
       }
     });
 
+    // Event Tap: SAIH Miner
+    document.getElementById('mineBtn').addEventListener('click', (e) => {
+      minerState.balance += minerState.tapPower;
+      saveState();
+      updateUI();
+
+      const plus = document.createElement('div');
+      plus.className = 'floating-plus floating-miner';
+      plus.innerText = `+${minerState.tapPower.toFixed(4)}`;
+      plus.style.left = `${e.offsetX + 45}px`;
+      plus.style.top = `${e.offsetY}px`;
+      document.getElementById('minerTapZone').appendChild(plus);
+      setTimeout(() => plus.remove(), 700);
+    });
+
+    // Event Upgrade: SAIH Miner
+    function upgradeMinerNode() {
+      if (minerState.balance >= minerState.upgradeCost) {
+        minerState.balance -= minerState.upgradeCost;
+        minerState.nodeLevel += 1;
+        minerState.hashrate += 1.5;
+        minerState.tapPower += 0.0005;
+        minerState.upgradeCost *= 1.55;
+        saveState();
+        updateUI();
+      } else {
+        alert('Saldo SAIH Mined belum cukup untuk upgrade AI Node!');
+      }
+    }
+
+    // Loop Utama 1 Detik (Energy + Passive Rig + Auto-Mining SAIH)
     setInterval(() => {
       if (state.energy < state.maxEnergy) {
         state.energy = Math.min(state.maxEnergy, state.energy + 2);
       }
+
       const hourlyRate =
         state.rigs[1].level * state.rigs[1].rate +
         state.rigs[2].level * state.rigs[2].rate +
@@ -433,6 +650,10 @@
       if (hourlyRate > 0) {
         state.score += hourlyRate / 3600;
       }
+
+      // Auto-mining SAIH berdasarkan Hashrate
+      minerState.balance += minerState.hashrate * 0.0001;
+
       saveState();
       updateUI();
     }, 1000);
