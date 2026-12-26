@@ -463,7 +463,7 @@
     </div>
   </div>
 
-  <script>
+      <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
@@ -499,22 +499,58 @@
       }
     };
 
-    // --- STATE 2: SAIH MINER (BARU) ---
+    // --- STATE 2: SAIH MINER + OFFLINE TIMESTAMP ---
     let minerState = JSON.parse(localStorage.getItem('saih_miner_data_v1')) || {
       balance: 0,
       nodeLevel: 1,
       hashrate: 1.0,
       tapPower: 0.0010,
-      upgradeCost: 0.0500
+      upgradeCost: 0.0500,
+      lastActive: Date.now()
     };
 
+    // --- HITUNG OFFLINE EARNINGS SAAT APLIKASI DIBUKA ---
+    function checkOfflineEarnings() {
+      const now = Date.now();
+      const lastTime = minerState.lastActive || now;
+      const elapsedSeconds = Math.floor((now - lastTime) / 1000);
+
+      // Minimal offline 30 detik, maksimal dihitung 3 jam (10800 detik)
+      if (elapsedSeconds >= 30) {
+        const cappedSeconds = Math.min(elapsedSeconds, 10800);
+        const offlineSaih = cappedSeconds * (minerState.hashrate * 0.0001);
+
+        const hourlyRate =
+          state.rigs[1].level * state.rigs[1].rate +
+          state.rigs[2].level * state.rigs[2].rate +
+          state.rigs[3].level * state.rigs[3].rate;
+        const offlinePts = Math.floor(cappedSeconds * (hourlyRate / 3600));
+
+        // Pulihkan energi saat offline
+        state.energy = Math.min(state.maxEnergy, state.energy + (cappedSeconds * 2));
+        minerState.balance += offlineSaih;
+        state.score += offlinePts;
+
+        const mins = Math.floor(cappedSeconds / 60);
+        let msg = `⚡ OFFLINE MINING REPORT (${mins} mins away):\n`;
+        msg += `⛏️ +${offlineSaih.toFixed(4)} SAIH Mined\n`;
+        if (offlinePts > 0) {
+          msg += `🖥️ +${offlinePts.toLocaleString()} Cyber Tap PTS`;
+        }
+        setTimeout(() => alert(msg), 400);
+      }
+
+      minerState.lastActive = now;
+      saveState();
+    }
+
     function saveState() {
+      minerState.lastActive = Date.now();
       localStorage.setItem('saih_cyber_tap_v3', JSON.stringify(state));
       localStorage.setItem('saih_miner_data_v1', JSON.stringify(minerState));
     }
 
     function updateUI() {
-      // Update UI Cyber Tap
       document.getElementById('scoreDisplay').innerText = Math.floor(state.score).toLocaleString();
       document.getElementById('energyText').innerText = `${Math.floor(state.energy)} / ${state.maxEnergy}`;
       document.getElementById('energyBar').style.width = `${(state.energy / state.maxEnergy) * 100}%`;
@@ -532,7 +568,6 @@
         document.getElementById(`rig${id}Btn`).innerText = `${state.rigs[id].cost.toLocaleString()} PTS`;
       });
 
-      // Update UI SAIH Miner
       document.getElementById('saihMinerBalance').innerText = minerState.balance.toFixed(4);
       document.getElementById('hashrateDisplay').innerText = `${minerState.hashrate.toFixed(1)} H/s`;
       document.getElementById('tapPowerDisplay').innerText = `+${minerState.tapPower.toFixed(4)}`;
@@ -589,7 +624,6 @@
       alert(`Score ${finalScore.toLocaleString()} PTS & ${minerState.balance.toFixed(4)} SAIH Mined berhasil disinkronkan ke Quantum Mainframe!`);
     }
 
-    // Event Tap: Cyber Tap
     document.getElementById('tapButton').addEventListener('click', (e) => {
       if (state.energy >= 1) {
         state.score += 1;
@@ -607,7 +641,6 @@
       }
     });
 
-    // Event Tap: SAIH Miner
     document.getElementById('mineBtn').addEventListener('click', (e) => {
       minerState.balance += minerState.tapPower;
       saveState();
@@ -622,7 +655,6 @@
       setTimeout(() => plus.remove(), 700);
     });
 
-    // Event Upgrade: SAIH Miner
     function upgradeMinerNode() {
       if (minerState.balance >= minerState.upgradeCost) {
         minerState.balance -= minerState.upgradeCost;
@@ -637,7 +669,6 @@
       }
     }
 
-    // Loop Utama 1 Detik (Energy + Passive Rig + Auto-Mining SAIH)
     setInterval(() => {
       if (state.energy < state.maxEnergy) {
         state.energy = Math.min(state.maxEnergy, state.energy + 2);
@@ -651,14 +682,15 @@
         state.score += hourlyRate / 3600;
       }
 
-      // Auto-mining SAIH berdasarkan Hashrate
       minerState.balance += minerState.hashrate * 0.0001;
 
       saveState();
       updateUI();
     }, 1000);
 
+    checkOfflineEarnings();
     updateUI();
+  
   </script>
 </body>
 </html>
