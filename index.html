@@ -2051,6 +2051,51 @@ function convertPtsToSaih(pCost, sGain){
         }
       }, true);
     })();
+    (function enableSyndicateRoster() {
+      const checkFb = setInterval(() => {
+        if (typeof db !== "undefined" && db && typeof fbMod !== "undefined" && fbMod) {
+          clearInterval(checkFb);
+
+          fbMod.onValue(fbMod.ref(db, 'syndicates'), (snap) => {
+            const listEl = document.getElementById('v14-syn-list');
+            if (!listEl) return;
+            const data = snap.val();
+            if (!data) return;
+            const entries = Object.entries(data).sort((a, b) => (b[1].totalPower || 0) - (a[1].totalPower || 0));
+            listEl.innerHTML = entries.map(([id, syn]) => {
+              const joined = v14State.syndicateId === id;
+              const membersObj = syn.members || {};
+              const memberNames = Object.values(membersObj);
+              const count = Math.max(syn.membersCount || 1, memberNames.length || 1);
+              const rosterText = memberNames.length > 0 ? memberNames.join(', ') : '@founder';
+              return `<div style="padding:8px;margin-bottom:6px;background:rgba(0,255,170,0.06);border:1px solid rgba(0,255,170,0.25);border-radius:6px;"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-weight:bold;color:#00ffaa;font-size:14px;">[${syn.name}]</div><div style="font-size:12px;opacity:0.85;">Power: ${(syn.totalPower || 0).toLocaleString()} • Members: ${count}</div></div><button onclick="joinSyndicate('${id}','${syn.name.replace(/'/g, "")}')" ${joined ? 'disabled' : ''} style="padding:5px 10px;font-size:12px;font-weight:bold;border-radius:4px;border:none;background:${joined ? '#334155' : '#00ffaa'};color:${joined ? '#94a3b8' : '#020617'};">${joined ? 'JOINED' : 'JOIN'}</button></div><div style="margin-top:5px;padding-top:5px;border-top:1px dashed rgba(0,255,170,0.2);font-size:11.5px;color:#94a3b8;word-break:break-word;">👥 Roster: <span style="color:#e2e8f0;">${rosterText}</span></div></div>`;
+            }).join('');
+          });
+
+          const origJoin = window.joinSyndicate;
+          window.joinSyndicate = async function(id, name) {
+            const prevId = v14State.syndicateId;
+            if (typeof origJoin === "function") await origJoin(id, name);
+            const tgU = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+            const uKey = tgU && tgU.id ? "tg_" + tgU.id : ("guest_" + (localStorage.getItem("saih_v14_gid") || "anon"));
+            const displayName = tgU && tgU.username ? "@" + tgU.username : (tgU && tgU.first_name ? tgU.first_name : "Hacker#" + uKey.slice(-4));
+            try {
+              if (prevId && prevId !== id) {
+                await fbMod.update(fbMod.ref(db, `syndicates/${prevId}`), { [`members/${uKey}`]: null });
+              }
+              await fbMod.update(fbMod.ref(db, `syndicates/${id}`), { [`members/${uKey}`]: displayName });
+            } catch (e) {}
+          };
+
+          if (v14State.syndicateId) {
+            const tgU = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+            const uKey = tgU && tgU.id ? "tg_" + tgU.id : ("guest_" + (localStorage.getItem("saih_v14_gid") || "anon"));
+            const displayName = tgU && tgU.username ? "@" + tgU.username : (tgU && tgU.first_name ? tgU.first_name : "Hacker#" + uKey.slice(-4));
+            fbMod.update(fbMod.ref(db, `syndicates/${v14State.syndicateId}`), { [`members/${uKey}`]: displayName }).catch(() => {});
+          }
+        }
+      }, 500);
+    })();
 
 </script>
 </body>
