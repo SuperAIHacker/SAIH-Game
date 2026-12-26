@@ -1535,479 +1535,337 @@ function convertPtsToSaih(pCost, sGain){
     </div>
   </div>
 </div>
+<script>
+  (function() {
+    const V14_KEY = "saih_cyber_tap_v14_state";
+    let v14State = JSON.parse(localStorage.getItem(V14_KEY) || "null") || {
+      myBossDmg: 0,
+      syndicateId: null,
+      syndicateName: null,
+      streakDay: 1,
+      lastStreakDate: null,
+      contractTaps: 0,
+      lastContractDate: null,
+      contractClaimed: false
+    };
 
-<script type="module">
-  const cdnBase = "https://www.gstatic." + "com/firebasejs/13.5.1/";
-  const { initializeApp, getApps, getApp } = await import(cdnBase + "firebase-app.js");
-  const { getDatabase, ref, onValue, set, update, get, increment } = await import(cdnBase + "firebase-database.js");
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyCseM1HNEp1RVpCPE4yWmc7RkRSk19o6WA",
-    authDomain: "saih-cyber-tap-v14." + "firebaseapp.com",
-    databaseURL: "https://saih-cyber-tap-v14-default-rtdb." + "asia-southeast1.firebasedatabase.app",
-    projectId: "saih-cyber-tap-v14",
-    storageBucket: "saih-cyber-tap-v14." + "firebasestorage.app",
-    messagingSenderId: "732927604193",
-    appId: "1:732927604193:web:saihcybertapv14"
-  };
-
-  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-
-  const V14_KEY = "saih_cyber_tap_v14_state";
-  let v14State = JSON.parse(localStorage.getItem(V14_KEY) || "null") || {
-    myBossDmg: 0,
-    syndicateId: null,
-    syndicateName: null,
-    streakDay: 1,
-    lastStreakDate: null,
-    contractTaps: 0,
-    lastContractDate: null,
-    contractClaimed: false
-  };
-
-  function saveV14() {
-    localStorage.setItem(V14_KEY, JSON.stringify(v14State));
-  }
-
-  function grantGamePoints(pts) {
-    if (!pts || pts <= 0) return;
-    if (typeof window.addScore === "function") {
-      window.addScore(pts);
-    } else if (typeof window.score === "number") {
-      window.score += pts;
-      if (typeof window.updateUI === "function") window.updateUI();
-      if (typeof window.saveGame === "function") window.saveGame();
-    } else {
-      const possibleKeys = ["saih_score", "score", "cyber_points", "saih_game_save"];
-      for (const k of possibleKeys) {
-        const raw = localStorage.getItem(k);
-        if (raw !== null && !isNaN(Number(raw))) {
-          localStorage.setItem(k, String(Number(raw) + pts));
-          break;
-        }
-      }
-    }
-  }
-
-  async function autoInitDatabase() {
-    try {
-      const bossSnap = await get(ref(db, 'worldBoss'));
-      if (!bossSnap.exists()) {
-        await set(ref(db, 'worldBoss'), {
-          name: "OMEGA FIREWALL AI",
-          hp: 10000000,
-          maxHp: 10000000
-        });
-      }
-      const synSnap = await get(ref(db, 'syndicates/genesis_net'));
-      if (!synSnap.exists()) {
-        await set(ref(db, 'syndicates/genesis_net'), {
-          name: "GENESIS NETRUNNERS",
-          totalPower: 250000,
-          membersCount: 1
-        });
-      }
-    } catch (e) {
-      console.warn("Auto-init info:", e.message);
-    }
-  }
-  autoInitDatabase();
-
-  let currentBossHp = 10000000;
-  let currentBossMax = 10000000;
-  onValue(ref(db, 'worldBoss'), (snap) => {
-    const data = snap.val();
-    if (!data) return;
-    currentBossHp = data.hp ?? 0;
-    currentBossMax = data.maxHp ?? 10000000;
-
-    const nameEl = document.getElementById('v14-boss-name');
-    if (nameEl) nameEl.textContent = data.name || "OMEGA FIREWALL AI";
-
-    const hpTextEl = document.getElementById('v14-boss-hp-text');
-    if (hpTextEl) hpTextEl.textContent = `${Math.max(0, currentBossHp).toLocaleString()} / ${currentBossMax.toLocaleString()} HP`;
-
-    const barEl = document.getElementById('v14-boss-bar');
-    if (barEl) {
-      const pct = Math.max(0, Math.min(100, (currentBossHp / currentBossMax) * 100));
-      barEl.style.width = pct + "%";
-    }
-  });
-
-  let strikeCooldown = false;
-  window.launchCyberStrike = async () => {
-    if (strikeCooldown) return;
-    const btn = document.getElementById('v14-strike-btn');
-    if (!btn) return;
-
-    strikeCooldown = true;
-    btn.disabled = true;
-
-    const synMultiplier = v14State.syndicateName ? 1.1 : 1;
-    const baseDmg = Math.floor((Math.random() * 1500 + 1000) * synMultiplier);
-    const actualDmg = Math.min(currentBossHp, baseDmg);
-
-    try {
-      if (actualDmg > 0) {
-        await update(ref(db, 'worldBoss'), {
-          hp: increment(-actualDmg)
-        });
-
-        if (v14State.syndicateId) {
-          await update(ref(db, `syndicates/${v14State.syndicateId}`), {
-            totalPower: increment(actualDmg)
-          });
-        }
-
-        v14State.myBossDmg += actualDmg;
-        const ptsEarned = Math.floor(actualDmg * 0.5);
-        grantGamePoints(ptsEarned);
-        saveV14();
-        renderV14Local();
-
-        if (currentBossHp - actualDmg <= 0) {
-          const nextMaxHp = Math.floor(currentBossMax * 1.25);
-          await update(ref(db, 'worldBoss'), {
-            hp: nextMaxHp,
-            maxHp: nextMaxHp
-          });
-          grantGamePoints(10000);
-          alert("💥 OMEGA FIREWALL DESTROYED! Boss Respawned (+25% HP). Kill Bounty: +10,000 PTS!");
-        }
-      }
-    } catch (err) {
-      console.error("Strike error:", err);
+    function saveV14() {
+      localStorage.setItem(V14_KEY, JSON.stringify(v14State));
     }
 
-    let sec = 3;
-    btn.textContent = `⏳ RECHARGING (${sec}s)...`;
-    const timer = setInterval(() => {
-      sec--;
-      if (sec <= 0) {
-        clearInterval(timer);
-        strikeCooldown = false;
-        btn.disabled = false;
-        btn.textContent = "⚡ LAUNCH CYBER STRIKE (CD: 3s)";
+    function grantGamePoints(pts) {
+      if (!pts || pts <= 0) return;
+      if (typeof window.addScore === "function") {
+        window.addScore(pts);
+      } else if (typeof window.score === "number") {
+        window.score += pts;
+        if (typeof window.updateUI === "function") window.updateUI();
+        if (typeof window.saveGame === "function") window.saveGame();
       } else {
-        btn.textContent = `⏳ RECHARGING (${sec}s)...`;
+        const keys = ["saih_score", "score", "cyber_points", "saih_game_save"];
+        for (const k of keys) {
+          const raw = localStorage.getItem(k);
+          if (raw !== null && !isNaN(Number(raw))) {
+            localStorage.setItem(k, String(Number(raw) + pts));
+            break;
+          }
+        }
       }
-    }, 1000);
-  };
-
-  onValue(ref(db, 'syndicates'), (snap) => {
-    const listEl = document.getElementById('v14-syn-list');
-    if (!listEl) return;
-    const data = snap.val();
-    if (!data) {
-      listEl.innerHTML = `<div style="opacity:0.7;font-size:12px;">No active syndicates yet.</div>`;
-      return;
     }
 
-    const entries = Object.entries(data).sort((a, b) => (b[1].totalPower || 0) - (a[1].totalPower || 0));
-    listEl.innerHTML = entries.map(([id, syn]) => {
-      const isJoined = v14State.syndicateId === id;
-      return `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;margin-bottom:6px;background:rgba(0,255,170,0.06);border:1px solid rgba(0,255,170,0.25);border-radius:6px;">
-          <div>
-            <div style="font-weight:bold;color:#00ffaa;font-size:13px;">[${syn.name}]</div>
-            <div style="font-size:11px;opacity:0.8;">Power: ${(syn.totalPower || 0).toLocaleString()} • Members: ${syn.membersCount || 1}</div>
-          </div>
-          <button onclick="joinSyndicate('${id}', '${syn.name.replace(/'/g, "\\'")}')" ${isJoined ? 'disabled' : ''} style="padding:5px 10px;font-size:11px;font-weight:bold;border-radius:4px;border:none;cursor:pointer;background:${isJoined ? '#334155' : '#00ffaa'};color:${isJoined ? '#94a3b8' : '#020617'};">
-            ${isJoined ? 'JOINED' : 'JOIN'}
-          </button>
-        </div>
-      `;
-    }).join('');
-  });
+    let db = null;
+    let fbMod = null;
+    let currentBossHp = 9999250;
+    let currentBossMax = 10000000;
 
-  window.joinSyndicate = async (id, name) => {
-    if (v14State.syndicateId === id) return;
-    try {
-      if (v14State.syndicateId) {
-        await update(ref(db, `syndicates/${v14State.syndicateId}`), {
-          membersCount: increment(-1)
+    async function bootFirebase() {
+      try {
+        const cdn = "https://www.gstatic." + "com/firebasejs/13.5.1/";
+        const appMod = await import(cdn + "firebase-app.js");
+        fbMod = await import(cdn + "firebase-database.js");
+        const cfg = {
+          apiKey: "AIzaSyCseM1HNEp1RVpCPE4yWmc7RkRSk19o6WA",
+          authDomain: "saih-cyber-tap-v14." + "firebaseapp.com",
+          databaseURL: "https://saih-cyber-tap-v14-default-rtdb." + "asia-southeast1.firebasedatabase.app",
+          projectId: "saih-cyber-tap-v14",
+          storageBucket: "saih-cyber-tap-v14." + "firebasestorage.app",
+          messagingSenderId: "732927604193",
+          appId: "1:732927604193:web:saihcybertapv14"
+        };
+        const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
+        db = fbMod.getDatabase(app);
+
+        fbMod.onValue(fbMod.ref(db, 'worldBoss'), (snap) => {
+          const d = snap.val();
+          if (!d) return;
+          currentBossHp = d.hp ?? currentBossHp;
+          currentBossMax = d.maxHp ?? 10000000;
+          updateBossUI();
         });
+
+        fbMod.onValue(fbMod.ref(db, 'syndicates'), (snap) => {
+          const listEl = document.getElementById('v14-syn-list');
+          if (!listEl) return;
+          const data = snap.val();
+          if (!data) return;
+          const entries = Object.entries(data).sort((a, b) => (b[1].totalPower || 0) - (a[1].totalPower || 0));
+          listEl.innerHTML = entries.map(([id, syn]) => {
+            const joined = v14State.syndicateId === id;
+            return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;margin-bottom:6px;background:rgba(0,255,170,0.06);border:1px solid rgba(0,255,170,0.25);border-radius:6px;"><div><div style="font-weight:bold;color:#00ffaa;font-size:13px;">[${syn.name}]</div><div style="font-size:11px;opacity:0.8;">Power: ${(syn.totalPower || 0).toLocaleString()}</div></div><button onclick="joinSyndicate('${id}','${syn.name.replace(/'/g, "")}')" ${joined ? 'disabled' : ''} style="padding:5px 10px;font-size:11px;font-weight:bold;border-radius:4px;border:none;background:${joined ? '#334155' : '#00ffaa'};color:${joined ? '#94a3b8' : '#020617'};">${joined ? 'JOINED' : 'JOIN'}</button></div>`;
+          }).join('');
+        });
+      } catch (e) {}
+    }
+
+    function updateBossUI() {
+      const hpText = document.getElementById('v14-boss-hp-text');
+      if (hpText) hpText.textContent = `${Math.max(0, currentBossHp).toLocaleString()} / ${currentBossMax.toLocaleString()} HP`;
+      const bar = document.getElementById('v14-boss-bar');
+      if (bar) bar.style.width = Math.max(0, Math.min(100, (currentBossHp / currentBossMax) * 100)) + "%";
+      const dmgEl = document.getElementById('v14-my-dmg');
+      if (dmgEl) dmgEl.textContent = (v14State.myBossDmg || 0).toLocaleString();
+    }
+
+    let strikeCooldown = false;
+    window.launchCyberStrike = async function() {
+      if (strikeCooldown) return;
+      const btn = document.getElementById('v14-strike-btn') || Array.from(document.querySelectorAll('#saih-v14-dock button')).find(b => b.textContent.includes('STRIKE'));
+      strikeCooldown = true;
+      if (btn) btn.disabled = true;
+
+      const mult = v14State.syndicateName ? 1.1 : 1;
+      const dmg = Math.floor((Math.random() * 1500 + 1000) * mult);
+      const actualDmg = Math.min(currentBossHp, dmg);
+
+      currentBossHp = Math.max(0, currentBossHp - actualDmg);
+      v14State.myBossDmg += actualDmg;
+      grantGamePoints(Math.floor(actualDmg * 0.5));
+      saveV14();
+      updateBossUI();
+
+      if (db && fbMod && actualDmg > 0) {
+        try {
+          await fbMod.update(fbMod.ref(db, 'worldBoss'), { hp: fbMod.increment(-actualDmg) });
+          if (v14State.syndicateId) {
+            await fbMod.update(fbMod.ref(db, `syndicates/${v14State.syndicateId}`), { totalPower: fbMod.increment(actualDmg) });
+          }
+        } catch (err) {}
       }
-      await update(ref(db, `syndicates/${id}`), {
-        membersCount: increment(1)
-      });
+
+      if (currentBossHp <= 0) {
+        currentBossMax = Math.floor(currentBossMax * 1.25);
+        currentBossHp = currentBossMax;
+        grantGamePoints(10000);
+        updateBossUI();
+        if (db && fbMod) {
+          try { await fbMod.set(fbMod.ref(db, 'worldBoss'), { name: "OMEGA FIREWALL AI", hp: currentBossMax, maxHp: currentBossMax }); } catch (e) {}
+        }
+        alert("💥 OMEGA FIREWALL DESTROYED! Boss Respawned (+25% HP). Bounty: +10,000 PTS!");
+      }
+
+      let sec = 3;
+      if (btn) btn.textContent = `⏳ RECHARGING (${sec}s)...`;
+      const timer = setInterval(() => {
+        sec--;
+        if (sec <= 0) {
+          clearInterval(timer);
+          strikeCooldown = false;
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "⚡ LAUNCH CYBER STRIKE (CD: 3S)";
+          }
+        } else if (btn) {
+          btn.textContent = `⏳ RECHARGING (${sec}s)...`;
+        }
+      }, 1000);
+    };
+
+    window.attackBoss = window.launchCyberStrike;
+    window.strikeBoss = window.launchCyberStrike;
+    window.attackWorldBoss = window.launchCyberStrike;
+    window.joinSyndicate = async function(id, name) {
       v14State.syndicateId = id;
       v14State.syndicateName = name;
       saveV14();
       renderV14Local();
-      alert(`🛡️ Joined Syndicate [${name}]! +10% Mining & Mission Buff Activated!`);
-    } catch (err) {
-      console.error("Join syndicate error:", err);
-    }
-  };
+      if (db && fbMod) {
+        try { await fbMod.update(fbMod.ref(db, `syndicates/${id}`), { membersCount: fbMod.increment(1) }); } catch (e) {}
+      }
+      alert(`🛡️ Joined Syndicate [${name}]! +10% Buff Active!`);
+    };
 
-  window.createSyndicate = async () => {
-    const input = document.getElementById('v14-syn-input');
-    const rawName = (input ? input.value : prompt("Enter new Syndicate Name:") || "").trim().toUpperCase();
-    if (rawName.length < 3) {
-      alert("Syndicate name must be at least 3 characters.");
-      return;
-    }
-    const id = rawName.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 20) + "_" + Math.floor(Math.random() * 999);
-    try {
-      await set(ref(db, `syndicates/${id}`), {
-        name: rawName,
-        totalPower: v14State.myBossDmg || 1000,
-        membersCount: 1
-      });
+    window.createSyndicate = async function() {
+      const input = document.getElementById('v14-syn-input');
+      const raw = (input ? input.value : prompt("Syndicate Name:") || "").trim().toUpperCase();
+      if (raw.length < 3) return alert("Min 3 characters.");
+      const id = raw.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 18) + "_" + Math.floor(Math.random() * 999);
+      if (db && fbMod) {
+        try { await fbMod.set(fbMod.ref(db, `syndicates/${id}`), { name: raw, totalPower: v14State.myBossDmg || 1000, membersCount: 1 }); } catch (e) {}
+      }
       if (input) input.value = "";
-      await window.joinSyndicate(id, rawName);
-    } catch (err) {
-      console.error("Create syndicate error:", err);
-    }
-  };
+      window.joinSyndicate(id, raw);
+    };
 
-  function checkDailyResetV14() {
-    const today = new Date().toDateString();
-    if (v14State.lastContractDate !== today) {
-      v14State.lastContractDate = today;
-      v14State.contractTaps = 0;
-      v14State.contractClaimed = false;
-      saveV14();
+    function checkDailyResetV14() {
+      const today = new Date().toDateString();
+      if (v14State.lastContractDate !== today) {
+        v14State.lastContractDate = today;
+        v14State.contractTaps = 0;
+        v14State.contractClaimed = false;
+        saveV14();
+      }
     }
-  }
 
-  document.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('#saih-v14-dock, button, input, a, .modal')) return;
-    checkDailyResetV14();
-    if (!v14State.contractClaimed && v14State.contractTaps < 100) {
-      v14State.contractTaps++;
+    window.claimDailyStreak = function() {
+      const today = new Date().toDateString();
+      if (v14State.lastStreakDate === today) return;
+      const day = v14State.streakDay || 1;
+      const reward = Math.floor(day * 2500 * (v14State.syndicateName ? 1.1 : 1));
+      grantGamePoints(reward);
+      v14State.lastStreakDate = today;
+      v14State.streakDay = day >= 7 ? 1 : day + 1;
       saveV14();
+      renderV14Local();
+      alert(`🔥 Day ${day} Streak Claimed: +${reward.toLocaleString()} PTS!`);
+    };
+
+    window.claimDailyContract = function() {
+      checkDailyResetV14();
+      if (v14State.contractClaimed || v14State.contractTaps < 100) return;
+      const reward = Math.floor(5000 * (v14State.syndicateName ? 1.1 : 1));
+      v14State.contractClaimed = true;
+      grantGamePoints(reward);
+      saveV14();
+      renderV14Local();
+      alert(`🎯 Daily Contract Complete: +${reward.toLocaleString()} PTS!`);
+    };
+
+    function renderV14Local() {
+      checkDailyResetV14();
+      updateBossUI();
+      const today = new Date().toDateString();
+      const mult = v14State.syndicateName ? 1.1 : 1;
+
+      const synEl = document.getElementById('v14-syn-current');
+      if (synEl) synEl.innerHTML = v14State.syndicateName ? `Syndicate: <strong>[${v14State.syndicateName}]</strong> (+10% Buff)` : `Syndicate: <strong>SOLO HACKER</strong>`;
+
+      const streakDays = document.getElementById('v14-streak-days');
+      const streakBtn = document.getElementById('v14-claim-streak-btn');
+      const day = v14State.streakDay || 1;
+      if (streakDays) streakDays.textContent = `Day ${day}`;
+      if (streakBtn) {
+        streakBtn.disabled = v14State.lastStreakDate === today;
+        streakBtn.textContent = v14State.lastStreakDate === today ? "CLAIMED" : `+${Math.floor(day * 2500 * mult).toLocaleString()} PTS`;
+      }
+
       const progEl = document.getElementById('v14-contract-prog');
-      if (progEl) progEl.textContent = v14State.contractTaps;
-      if (v14State.contractTaps >= 100) renderV14Local();
-    }
-  });
-
-  window.claimDailyStreak = () => {
-    const now = new Date();
-    const today = now.toDateString();
-    if (v14State.lastStreakDate === today) return;
-
-    if (v14State.lastStreakDate) {
-      const yesterday = new Date(now);
-      yesterday.setDate(now.getDate() - 1);
-      if (v14State.lastStreakDate !== yesterday.toDateString()) {
-        v14State.streakDay = 1;
+      const cBtn = document.getElementById('v14-claim-contract-btn');
+      if (progEl) progEl.textContent = Math.min(v14State.contractTaps || 0, 100);
+      if (cBtn) {
+        if (v14State.contractClaimed) { cBtn.disabled = true; cBtn.textContent = "DONE"; }
+        else if ((v14State.contractTaps || 0) >= 100) { cBtn.disabled = false; cBtn.textContent = `CLAIM +${Math.floor(5000 * mult).toLocaleString()}`; }
+        else { cBtn.disabled = true; cBtn.textContent = `${v14State.contractTaps || 0}/100 TAPS`; }
       }
     }
 
-    const currentDay = v14State.streakDay || 1;
-    const synMultiplier = v14State.syndicateName ? 1.1 : 1;
-    const reward = Math.floor(currentDay * 2500 * synMultiplier);
+    window.switchV14Tab = function(tabName, btnEl) {
+      document.querySelectorAll('.v14-tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.v14-panel').forEach(p => p.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      const panel = document.getElementById('v14-tab-' + tabName);
+      if (panel) panel.classList.add('active');
+    };
 
-    grantGamePoints(reward);
-    v14State.lastStreakDate = today;
-    v14State.streakDay = currentDay >= 7 ? 1 : currentDay + 1;
-    saveV14();
-    renderV14Local();
-
-    alert(`🔥 Day ${currentDay} Streak Claimed: +${reward.toLocaleString()} PTS!${v14State.syndicateName ? ' (Includes +10% Syndicate Buff)' : ''}`);
-  };
-
-  window.claimDailyContract = () => {
-    checkDailyResetV14();
-    if (v14State.contractClaimed || v14State.contractTaps < 100) return;
-
-    const synMultiplier = v14State.syndicateName ? 1.1 : 1;
-    const reward = Math.floor(5000 * synMultiplier);
-
-    v14State.contractClaimed = true;
-    grantGamePoints(reward);
-    saveV14();
-    renderV14Local();
-
-    alert(`🎯 Daily Contract Complete: +${reward.toLocaleString()} PTS!`);
-  };
-
-  function renderV14Local() {
-    checkDailyResetV14();
-    const today = new Date().toDateString();
-    const synMultiplier = v14State.syndicateName ? 1.1 : 1;
-
-    const dmgEl = document.getElementById('v14-my-dmg');
-    if (dmgEl) dmgEl.textContent = (v14State.myBossDmg || 0).toLocaleString();
-
-    const synEl = document.getElementById('v14-syn-current');
-    if (synEl) {
-      synEl.innerHTML = v14State.syndicateName
-        ? `Syndicate: <strong>[${v14State.syndicateName}]</strong> (+10% Mining Buff)`
-        : `Syndicate: <strong>UNASSIGNED (SOLO HACKER)</strong>`;
-    }
-
-    const streakDaysEl = document.getElementById('v14-streak-days');
-    const streakBtn = document.getElementById('v14-claim-streak-btn');
-    const currentDay = v14State.streakDay || 1;
-    if (streakDaysEl) streakDaysEl.textContent = `Day ${currentDay}`;
-    if (streakBtn) {
-      if (v14State.lastStreakDate === today) {
-        streakBtn.disabled = true;
-        streakBtn.textContent = "CLAIMED";
-      } else {
-        const nextStreakReward = Math.floor(currentDay * 2500 * synMultiplier);
-        streakBtn.disabled = false;
-        streakBtn.textContent = `+${nextStreakReward.toLocaleString()} PTS`;
-      }
-    }
-
-    const progEl = document.getElementById('v14-contract-prog');
-    const contractBtn = document.getElementById('v14-claim-contract-btn');
-    const nextContractReward = Math.floor(5000 * synMultiplier);
-    if (progEl) progEl.textContent = Math.min(v14State.contractTaps || 0, 100);
-    if (contractBtn) {
-      if (v14State.contractClaimed) {
-        contractBtn.disabled = true;
-        contractBtn.textContent = "DONE";
-      } else if ((v14State.contractTaps || 0) >= 100) {
-        contractBtn.disabled = false;
-        contractBtn.textContent = `CLAIM +${nextContractReward.toLocaleString()}`;
-      } else {
-        contractBtn.disabled = true;
-        contractBtn.textContent = `${v14State.contractTaps || 0}/100 TAPS`;
-      }
-    }
-  }
-
-  window.switchV14Tab = (tabName, btnEl) => {
-    document.querySelectorAll('.v14-tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.v14-panel').forEach(p => p.classList.remove('active'));
-    if (btnEl) btnEl.classList.add('active');
-    const panel = document.getElementById('v14-tab-' + tabName);
-    if (panel) panel.classList.add('active');
-  };
-
-  renderV14Local();
-
-  (function initCyberRocketSurge() {
     let activeMultiplier = 1;
     let activeColor = "#00ffaa";
     let boostTimer = null;
-    let spawnTimeout = null;
 
     const style = document.createElement('style');
-    style.textContent = `@keyframes v14RocketFloat { 0% { transform: translate(-50%, 0px) rotate(-15deg) scale(1); } 50% { transform: translate(-50%, -12px) rotate(-5deg) scale(1.08); } 100% { transform: translate(-50%, 0px) rotate(-15deg) scale(1); } } @keyframes v14PopText { 0% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -55px) scale(1.35); } }`;
+    style.textContent = `@keyframes v14RocketFloat{0%{transform:translate(-50%,0) rotate(-15deg) scale(1)}50%{transform:translate(-50%,-12px) rotate(-5deg) scale(1.08)}100%{transform:translate(-50%,0) rotate(-15deg) scale(1)}}@keyframes v14PopText{0%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-55px) scale(1.35)}}`;
     document.head.appendChild(style);
 
     const rocketBtn = document.createElement('div');
-    rocketBtn.id = 'v14-rocket-target';
-    rocketBtn.style.cssText = `position:fixed;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;animation:v14RocketFloat 1.1s ease-in-out infinite;transition:left 5.5s linear, top 5.5s ease-in-out;`;
+    rocketBtn.style.cssText = `position:fixed;z-index:10000;display:none;flex-direction:column;align-items:center;cursor:pointer;user-select:none;animation:v14RocketFloat 1.1s ease-in-out infinite;`;
     document.body.appendChild(rocketBtn);
 
     const statusPill = document.createElement('div');
-    statusPill.id = 'v14-overdrive-status';
-    statusPill.style.cssText = `position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:9999;display:none;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;font-family:monospace;font-weight:bold;font-size:13px;pointer-events:none;user-select:none;`;
+    statusPill.style.cssText = `position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:9999;display:none;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;font-family:monospace;font-weight:bold;font-size:13px;pointer-events:none;`;
     document.body.appendChild(statusPill);
 
-    function rollBoostTier() {
-      const r = Math.random();
-      if (r < 0.55) return { mult: 2, sec: 10, name: "TURBO", color: "#00ffaa", bg: "rgba(4,47,46,0.95)" };
-      if (r < 0.85) return { mult: 5, sec: 8, name: "HYPER", color: "#facc15", bg: "rgba(66,32,6,0.95)" };
-      return { mult: 10, sec: 6, name: "OMEGA", color: "#f43f5e", bg: "rgba(76,5,25,0.95)" };
-    }
-
     function spawnRocket() {
-      if (activeMultiplier > 1) {
-        scheduleNextRocket();
-        return;
-      }
-
-      const tier = rollBoostTier();
-      const startLeft = Math.random() < 0.5 ? "18%" : "82%";
-      const endLeft = startLeft === "18%" ? "82%" : "18%";
-      const startTop = (Math.floor(Math.random() * 28) + 28) + "%";
-      const endTop = (Math.floor(Math.random() * 28) + 28) + "%";
-
+      if (activeMultiplier > 1) return setTimeout(spawnRocket, 35000);
+      const r = Math.random();
+      const tier = r < 0.55 ? { mult: 2, sec: 10, name: "TURBO", color: "#00ffaa", bg: "rgba(4,47,46,0.95)" } : r < 0.85 ? { mult: 5, sec: 8, name: "HYPER", color: "#facc15", bg: "rgba(66,32,6,0.95)" } : { mult: 10, sec: 6, name: "OMEGA", color: "#f43f5e", bg: "rgba(76,5,25,0.95)" };
+      const sL = Math.random() < 0.5 ? "18%" : "82%";
+      const eL = sL === "18%" ? "82%" : "18%";
       rocketBtn.style.transition = "none";
-      rocketBtn.style.left = startLeft;
-      rocketBtn.style.top = startTop;
-      rocketBtn.innerHTML = `<div style="font-size:44px;filter:drop-shadow(0 0 14px ${tier.color});line-height:1;">🚀</div><span style="margin-top:2px;background:${tier.color};color:#000;font-family:monospace;font-weight:900;font-size:11px;padding:2px 8px;border-radius:999px;box-shadow:0 0 10px ${tier.color};">+${tier.mult}x TAP</span>`;
+      rocketBtn.style.left = sL;
+      rocketBtn.style.top = (Math.floor(Math.random() * 25) + 30) + "%";
+      rocketBtn.innerHTML = `<div style="font-size:46px;filter:drop-shadow(0 0 14px ${tier.color});line-height:1;">🚀</div><span style="margin-top:2px;background:${tier.color};color:#000;font-family:monospace;font-weight:900;font-size:11px;padding:2px 8px;border-radius:999px;">+${tier.mult}x TAP</span>`;
       rocketBtn.style.display = 'flex';
-
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          rocketBtn.style.transition = "left 5.8s linear, top 5.8s ease-in-out";
-          rocketBtn.style.left = endLeft;
-          rocketBtn.style.top = endTop;
-        }, 50);
-      });
-
-      const escapeTimeout = setTimeout(() => {
-        if (activeMultiplier === 1) {
-          rocketBtn.style.display = 'none';
-          scheduleNextRocket();
-        }
-      }, 6000);
-
+      setTimeout(() => {
+        rocketBtn.style.transition = "left 5.8s linear, top 5.8s ease-in-out";
+        rocketBtn.style.left = eL;
+        rocketBtn.style.top = (Math.floor(Math.random() * 25) + 30) + "%";
+      }, 60);
+      const esc = setTimeout(() => { if (activeMultiplier === 1) { rocketBtn.style.display = 'none'; setTimeout(spawnRocket, 35000); } }, 6000);
       rocketBtn.onclick = (e) => {
         e.stopPropagation();
-        clearTimeout(escapeTimeout);
+        clearTimeout(esc);
         rocketBtn.style.display = 'none';
-        activateBoost(tier);
+        activeMultiplier = tier.mult;
+        activeColor = tier.color;
+        let rem = tier.sec;
+        statusPill.style.display = 'flex';
+        statusPill.style.background = tier.bg;
+        statusPill.style.color = tier.color;
+        statusPill.style.border = `1.5px solid ${tier.color}`;
+        statusPill.innerHTML = `<span>🚀 +${tier.mult}x ${tier.name}</span> <span style="background:${tier.color};color:#000;padding:2px 8px;border-radius:999px;">${rem}s</span>`;
+        clearInterval(boostTimer);
+        boostTimer = setInterval(() => {
+          rem--;
+          if (rem <= 0) {
+            clearInterval(boostTimer);
+            activeMultiplier = 1;
+            statusPill.style.display = 'none';
+            setTimeout(spawnRocket, 40000);
+          } else {
+            statusPill.innerHTML = `<span>🚀 +${tier.mult}x ${tier.name}</span> <span style="background:${tier.color};color:#000;padding:2px 8px;border-radius:999px;">${rem}s</span>`;
+          }
+        }, 1000);
       };
-    }
-
-    function activateBoost(tier) {
-      activeMultiplier = tier.mult;
-      activeColor = tier.color;
-      let remaining = tier.sec;
-
-      statusPill.style.display = 'flex';
-      statusPill.style.background = tier.bg;
-      statusPill.style.color = tier.color;
-      statusPill.style.border = `1.5px solid ${tier.color}`;
-      statusPill.style.boxShadow = `0 0 18px ${tier.color}`;
-
-      const updatePill = () => {
-        statusPill.innerHTML = `<span>🚀 +${tier.mult}x ${tier.name} BOOST</span> <span style="background:${tier.color};color:#000;padding:2px 8px;border-radius:999px;">${remaining}s</span>`;
-      };
-      updatePill();
-
-      clearInterval(boostTimer);
-      boostTimer = setInterval(() => {
-        remaining--;
-        if (remaining <= 0) {
-          clearInterval(boostTimer);
-          activeMultiplier = 1;
-          statusPill.style.display = 'none';
-          scheduleNextRocket();
-        } else {
-          updatePill();
-        }
-      }, 1000);
-    }
-
-    function scheduleNextRocket() {
-      clearTimeout(spawnTimeout);
-      const nextDelay = Math.floor(Math.random() * 40000) + 35000;
-      spawnTimeout = setTimeout(spawnRocket, nextDelay);
     }
 
     document.addEventListener('pointerdown', (e) => {
-      if (activeMultiplier <= 1) return;
-      if (e.target.closest('#saih-v14-dock, #v14-rocket-target, button, input, a')) return;
+      if (e.target.closest('button') && e.target.closest('#saih-v14-dock') && e.target.textContent.includes('STRIKE')) {
+        window.launchCyberStrike();
+        return;
+      }
+      if (e.target.closest('#saih-v14-dock, button, input, a')) return;
 
-      const extraPoints = activeMultiplier - 1;
-      grantGamePoints(extraPoints);
+      checkDailyResetV14();
+      if (!v14State.contractClaimed && v14State.contractTaps < 100) {
+        v14State.contractTaps++;
+        saveV14();
+        const progEl = document.getElementById('v14-contract-prog');
+        if (progEl) progEl.textContent = v14State.contractTaps;
+        if (v14State.contractTaps >= 100) renderV14Local();
+      }
 
-      const pop = document.createElement('div');
-      pop.textContent = `🚀+${activeMultiplier}`;
-      pop.style.cssText = `position:fixed;left:${e.clientX}px;top:${e.clientY - 15}px;color:${activeColor};font-family:monospace;font-weight:900;font-size:20px;text-shadow:0 0 10px ${activeColor};pointer-events:none;z-index:10001;animation:v14PopText 0.65s ease-out forwards;`;
-      document.body.appendChild(pop);
-      setTimeout(() => pop.remove(), 650);
+      if (activeMultiplier > 1) {
+        grantGamePoints(activeMultiplier - 1);
+        const pop = document.createElement('div');
+        pop.textContent = `🚀+${activeMultiplier}`;
+        pop.style.cssText = `position:fixed;left:${e.clientX}px;top:${e.clientY - 15}px;color:${activeColor};font-family:monospace;font-weight:900;font-size:20px;text-shadow:0 0 10px ${activeColor};pointer-events:none;z-index:10001;animation:v14PopText 0.65s ease-out forwards;`;
+        document.body.appendChild(pop);
+        setTimeout(() => pop.remove(), 650);
+      }
     });
 
-    setTimeout(spawnRocket, 10000);
+    renderV14Local();
+    bootFirebase();
+    setTimeout(spawnRocket, 8000);
   })();
-  window.attackBoss = () => window.launchCyberStrike();
-  window.strikeBoss = () => window.launchCyberStrike();
-  window.attackWorldBoss = () => window.launchCyberStrike();
 </script>
 </body>
 </html>
-
