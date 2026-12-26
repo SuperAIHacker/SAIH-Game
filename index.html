@@ -2163,7 +2163,113 @@ function convertPtsToSaih(pCost, sGain){
       window.syncV14BonusNow = addPointsToV13Save;
     })();
   window.addPointsFromV14 = (pts) => { if (pts > 0) { state.score += pts; saveState(); updateUI(); } };
+<script>
+(function initV14SecretCipher() {
+  const CIPHER_CODES = {
+    "SAIH2026": 5000,
+    "CYBER14": 10000,
+    "HACKERPRO": 15000,
+    "DARKNET": 20000
+  };
 
+  const CLAIMED_KEY = "saih_v14_claimed_ciphers";
+  const FAIL_KEY = "saih_v14_cipher_fails";
+  const LOCK_KEY = "saih_v14_cipher_lock_until";
+  const MAX_ATTEMPTS = 3;
+  const LOCK_HOURS = 24;
+
+  // Tombol Utama di Layar
+  const btn = document.createElement("button");
+  btn.innerHTML = "🔐 CIPHER";
+  btn.style.cssText = "position:fixed;top:14px;right:14px;z-index:99999;background:linear-gradient(135deg,#00ffaa,#00b8ff);color:#050b14;font-weight:900;border:none;border-radius:10px;padding:8px 12px;font-size:12px;box-shadow:0 0 12px rgba(0,255,170,0.6);cursor:pointer;";
+  document.body.appendChild(btn);
+
+  // Buat Kotak Pop-up Khusus (Bisa Ketik & Bisa Tombol Paste)
+  const modal = document.createElement("div");
+  modal.style.cssText = "display:none;position:fixed;inset:0;background:rgba(2,6,15,0.88);z-index:100000;align-items:center;justify-content:center;padding:20px;";
+  modal.innerHTML = `
+    <div style="background:#0b1324;border:1px solid #00ffaa;border-radius:14px;padding:18px;width:100%;max-width:320px;text-align:center;box-shadow:0 0 25px rgba(0,255,170,0.25);font-family:sans-serif;">
+      <div style="color:#00ffaa;font-weight:900;font-size:15px;margin-bottom:6px;">🔐 SECRET CIPHER</div>
+      <div style="color:#94a3b8;font-size:12px;margin-bottom:12px;">Ketik atau tempel kode dari Telegram (Maks. 3x salah)</div>
+      <div style="display:flex;gap:6px;margin-bottom:12px;">
+        <input id="v14-cipher-input" type="text" placeholder="Contoh: CYBER14" style="flex:1;background:#050a14;border:1px solid #1e293b;color:#fff;padding:10px;border-radius:8px;font-weight:700;text-transform:uppercase;outline:none;" />
+        <button id="v14-paste-btn" style="background:#1e293b;color:#00ffaa;border:1px solid #00ffaa;border-radius:8px;padding:0 12px;font-weight:800;font-size:11px;cursor:pointer;">PASTE</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="v14-cancel-btn" style="flex:1;background:#1e293b;color:#cbd5e1;border:none;padding:10px;border-radius:8px;font-weight:700;cursor:pointer;">BATAL</button>
+        <button id="v14-claim-btn" style="flex:1;background:linear-gradient(135deg,#00ffaa,#00b8ff);color:#050b14;border:none;padding:10px;border-radius:8px;font-weight:900;cursor:pointer;">KLAIM</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const inputEl = document.getElementById("v14-cipher-input");
+
+  btn.onclick = function() {
+    const lockUntil = parseInt(localStorage.getItem(LOCK_KEY) || "0", 10);
+    const now = Date.now();
+    if (lockUntil > now) {
+      const sisaMs = lockUntil - now;
+      const sisaJam = Math.floor(sisaMs / (1000 * 60 * 60));
+      const sisaMenit = Math.ceil((sisaMs % (1000 * 60 * 60)) / (1000 * 60));
+      alert("🔒 AKSES TERKUNCI (3x Gagal)!\nSilakan coba lagi dalam " + sisaJam + " jam " + sisaMenit + " menit.");
+      return;
+    }
+    inputEl.value = "";
+    modal.style.display = "flex";
+    inputEl.focus();
+  };
+
+  document.getElementById("v14-cancel-btn").onclick = () => modal.style.display = "none";
+
+  // Tombol Paste 1-Klik
+  document.getElementById("v14-paste-btn").onclick = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) inputEl.value = text.trim().toUpperCase();
+    } catch (e) {
+      inputEl.focus();
+      alert("Silakan tahan pada kolom teks lalu pilih Tempel / Paste.");
+    }
+  };
+
+  // Proses Klaim
+  document.getElementById("v14-claim-btn").onclick = function() {
+    const code = inputEl.value.trim().toUpperCase();
+    if (!code) return;
+
+    const now = Date.now();
+    const claimedList = JSON.parse(localStorage.getItem(CLAIMED_KEY) || "[]");
+
+    if (claimedList.includes(code)) {
+      alert("⚠️ Kode " + code + " sudah pernah diklaim!");
+      return;
+    }
+
+    if (CIPHER_CODES[code]) {
+      localStorage.setItem(FAIL_KEY, "0");
+      localStorage.removeItem(LOCK_KEY);
+      const reward = CIPHER_CODES[code];
+      claimedList.push(code);
+      localStorage.setItem(CLAIMED_KEY, JSON.stringify(claimedList));
+      modal.style.display = "none";
+      alert("✅ VERIFIED & CLAIMED! +" + reward + " PTS");
+    } else {
+      let fails = parseInt(localStorage.getItem(FAIL_KEY) || "0", 10) + 1;
+      if (fails >= MAX_ATTEMPTS) {
+        const unlockTime = now + (LOCK_HOURS * 60 * 60 * 1000);
+        localStorage.setItem(LOCK_KEY, unlockTime.toString());
+        localStorage.setItem(FAIL_KEY, "0");
+        modal.style.display = "none";
+        alert("🚨 3x GAGAL! Akses Cipher dikunci selama 24 JAM.");
+      } else {
+        localStorage.setItem(FAIL_KEY, fails.toString());
+        const sisa = MAX_ATTEMPTS - fails;
+        alert("❌ Kode salah! Sisa percobaan: " + sisa + "x lagi.");
+      }
+    }
+  };
+})();
 </script>
 </body>
 </html>
