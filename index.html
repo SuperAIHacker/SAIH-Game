@@ -1866,7 +1866,7 @@ function convertPtsToSaih(pCost, sGain){
     bootFirebase();
     setTimeout(spawnRocket, 8000);
   })();
-                (function boostReadableFonts() {
+                    (function boostReadableFonts() {
       const bigTextStyle = document.createElement('style');
       bigTextStyle.textContent = `
         html, body { font-size: 16px !important; line-height: 1.4 !important; }
@@ -1877,25 +1877,121 @@ function convertPtsToSaih(pCost, sGain){
         #saih-v14-dock button, button { font-size: 14px !important; padding: 8px 10px !important; font-weight: bold !important; }
         #saih-v14-dock input { font-size: 15px !important; padding: 8px !important; }
         #v14-boss-hp-text, #v14-my-dmg { font-size: 17px !important; font-weight: 900 !important; }
-        .v14-big-saih { font-size: 48px !important; font-weight: 900 !important; letter-spacing: 2px !important; line-height: 1.1 !important; display: block !important; }
-        .v14-big-score { font-size: 36px !important; font-weight: 900 !important; line-height: 1.15 !important; }
+        .v14-big-saih { font-size: 38px !important; font-weight: 900 !important; letter-spacing: 1.5px !important; line-height: 1.1 !important; text-align: center !important; display: block !important; width: 100% !important; margin: 0 !important; }
+        .v14-big-score { font-size: 34px !important; font-weight: 900 !important; line-height: 1.15 !important; text-align: center !important; }
+        .v14-med-num { font-size: 22px !important; font-weight: 900 !important; line-height: 1.2 !important; text-align: center !important; }
+        .v14-big-pickaxe { font-size: 52px !important; line-height: 1 !important; display: inline-block !important; }
+        .v14-big-mine-label { font-size: 30px !important; font-weight: 900 !important; letter-spacing: 2px !important; }
+        .v14-center-circle { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; text-align: center !important; width: 100% !important; gap: 6px !important; }
+        .v14-tap-orb { transition: transform 0.08s ease-out, box-shadow 0.12s ease-out, filter 0.12s ease-out !important; }
+        .v14-tap-orb.v14-tapped-cyan { transform: scale(0.95) !important; box-shadow: 0 0 42px #00f0ff, inset 0 0 30px rgba(0, 240, 255, 0.65) !important; filter: brightness(1.35) !important; }
+        .v14-tap-orb.v14-tapped-green { transform: scale(0.95) !important; box-shadow: 0 0 42px #00ff88, inset 0 0 30px rgba(0, 255, 136, 0.65) !important; filter: brightness(1.35) !important; }
+        @keyframes v14RingRipple {
+          0% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.95; }
+          100% { transform: translate(-50%, -50%) scale(1.42); opacity: 0; }
+        }
       `;
       document.head.appendChild(bigTextStyle);
 
-      document.querySelectorAll('div, span, h1, h2, h3, p').forEach(el => {
-        const txt = el.textContent.trim();
-        if (txt === '$SAIH' && el.children.length === 0) {
-          el.classList.add('v14-big-saih');
-        }
-        if (/^[\d,]+$/.test(txt) && txt.length >= 1 && el.children.length === 0 && !el.closest('#saih-v14-dock')) {
-          const prev = el.previousElementSibling ? el.previousElementSibling.textContent : '';
-          if (prev.includes('TOTAL HACKED') || el.id.toLowerCase().includes('score') || el.id.toLowerCase().includes('point')) {
-            el.classList.add('v14-big-score');
+      function findOuterCircle(startEl) {
+        let cur = startEl;
+        while (cur && cur !== document.body) {
+          const cs = window.getComputedStyle(cur);
+          const r = cur.getBoundingClientRect();
+          if (r.width >= 140 && Math.abs(r.width - r.height) < 15 && (cs.borderRadius.includes('50%') || parseFloat(cs.borderRadius) >= 70)) {
+            return cur;
           }
+          cur = cur.parentElement;
         }
-      });
-    })();
+        return startEl;
+      }
 
+      function applySmartSizing() {
+        document.querySelectorAll('div, span, h1, h2, h3, p, svg').forEach(el => {
+          if (el.closest('#saih-v14-dock')) return;
+
+          if (el.tagName.toLowerCase() === 'svg' && el.closest('button') === null) {
+            const pText = el.parentElement ? el.parentElement.textContent.trim() : '';
+            if (pText.includes('MINE') && !pText.includes('MINER')) {
+              el.style.width = '52px';
+              el.style.height = '52px';
+            }
+          }
+
+          if (el.children.length > 0) return;
+          const txt = el.textContent.trim();
+          if (!txt) return;
+
+          if (txt === '$SAIH') {
+            el.classList.add('v14-big-saih');
+            if (el.parentElement) el.parentElement.classList.add('v14-center-circle');
+            const circle = findOuterCircle(el);
+            if (circle) circle.classList.add('v14-tap-orb');
+          } else if (txt === 'MINE') {
+            el.classList.add('v14-big-mine-label');
+            if (el.parentElement) {
+              el.parentElement.style.display = 'flex';
+              el.parentElement.style.alignItems = 'center';
+              el.parentElement.style.justifyContent = 'center';
+              el.parentElement.style.gap = '10px';
+              if (el.parentElement.parentElement) el.parentElement.parentElement.classList.add('v14-center-circle');
+            }
+            const circle = findOuterCircle(el);
+            if (circle) circle.classList.add('v14-tap-orb');
+          } else if (txt.includes('TAP OR AUTO-MINE') || txt === 'TAP TO HACK') {
+            el.style.textAlign = 'center';
+            el.style.width = '100%';
+            el.style.display = 'block';
+            el.style.margin = '0';
+          } else if (txt.includes('⛏')) {
+            el.classList.add('v14-big-pickaxe');
+          } else if (/^[\d,]+$/.test(txt) || /^\d+\.\d+\s*SAIH$/.test(txt)) {
+            const prev = el.previousElementSibling ? el.previousElementSibling.textContent : '';
+            if (prev.includes('TOTAL HACKED') || prev.includes('QUANTUM MINING') || el.id.toLowerCase().includes('score') || el.id.toLowerCase().includes('mine')) {
+              el.classList.add('v14-big-score');
+            }
+          } else if (/H\/s$/.test(txt) || /^\+\d+\.\d+/.test(txt)) {
+            el.classList.add('v14-med-num');
+          }
+        });
+      }
+
+      document.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('#saih-v14-dock, button, input, a')) return;
+        const orb = e.target.closest('.v14-tap-orb');
+        if (!orb) return;
+
+        const isMiner = orb.textContent.includes('MINE');
+        const activeClass = isMiner ? 'v14-tapped-green' : 'v14-tapped-cyan';
+        const glowColor = isMiner ? '#00ff88' : '#00f0ff';
+
+        orb.classList.remove('v14-tapped-cyan', 'v14-tapped-green');
+        void orb.offsetWidth;
+        orb.classList.add(activeClass);
+        setTimeout(() => orb.classList.remove(activeClass), 130);
+
+        const rect = orb.getBoundingClientRect();
+        const ring = document.createElement('div');
+        ring.style.cssText = `
+          position: fixed;
+          left: ${rect.left + rect.width / 2}px;
+          top: ${rect.top + rect.height / 2}px;
+          width: ${rect.width}px;
+          height: ${rect.height}px;
+          border-radius: 50%;
+          border: 3px solid ${glowColor};
+          box-shadow: 0 0 26px ${glowColor}, inset 0 0 20px ${glowColor};
+          pointer-events: none;
+          z-index: 9998;
+          animation: v14RingRipple 0.45s ease-out forwards;
+        `;
+        document.body.appendChild(ring);
+        setTimeout(() => ring.remove(), 450);
+      });
+
+      applySmartSizing();
+      setInterval(applySmartSizing, 600);
+    })();
 
     (function initV14AntiCheatAndCipher() {
       const V14_CODES = {
