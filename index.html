@@ -1000,14 +1000,15 @@
         if(/^[\d.]+\s*SAIH$/i.test(t)){elS=el;saih=parseFloat(t);}
       }
     });
-    if(typeof score!=='undefined')pts=Number(score); else if(typeof points!=='undefined')pts=Number(points);
-    if(typeof saihBalance!=='undefined')saih=Number(saihBalance); else if(typeof minerBalance!=='undefined')saih=Number(minerBalance);
+    
+       if(typeof state!=='undefined')pts=Number(state.score);
+    if(typeof minerState!=='undefined')saih=Number(minerState.balance);
     if(readOnly)return{pts,saih};
     let nPts=Math.max(0,Math.floor(pts+dPts)), nSaih=Math.max(0,+(saih+dSaih).toFixed(4));
-    if(typeof score!=='undefined')score=nPts; if(typeof points!=='undefined')points=nPts;
-    if(typeof saihBalance!=='undefined')saihBalance=nSaih; if(typeof minerBalance!=='undefined')minerBalance=nSaih;
+    if(typeof state!=='undefined')state.score=nPts;
+    if(typeof minerState!=='undefined')minerState.balance=nSaih;
     if(elP)elP.textContent=nPts.toLocaleString('en-US');
-    if(elS)elS.textContent=nSaih.toFixed(4)+' SAIH';
+ if(elS)elS.textContent=nSaih.toFixed(4)+' SAIH';
     if(typeof saveState==='function')saveState(); if(typeof updateUI==='function')updateUI();
     return{pts:nPts,saih:nSaih};
   }
