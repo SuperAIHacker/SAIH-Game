@@ -1869,9 +1869,10 @@ function convertPtsToSaih(pCost, sGain){
     setTimeout(spawnRocket, 8000);
   })();
            
-(function boostReadableFonts() {
+    (function boostReadableFontsAndMultiTouch() {
       const cleanStyle = document.createElement('style');
       cleanStyle.textContent = `
+        html, body { touch-action: manipulation !important; overscroll-behavior: none !important; user-select: none !important; -webkit-user-select: none !important; }
         #saih-v14-dock { font-size: 14.5px !important; padding: 12px !important; width: 94% !important; }
         #saih-v14-dock .v14-tab-btn { font-size: 13.5px !important; padding: 8px 5px !important; font-weight: bold !important; }
         #saih-v14-dock .v14-row, #saih-v14-dock div, #saih-v14-dock span { font-size: 14.5px !important; }
@@ -1880,12 +1881,12 @@ function convertPtsToSaih(pCost, sGain){
         #v14-boss-hp-text, #v14-my-dmg { font-size: 16px !important; font-weight: 900 !important; }
         .v14-orb-title { font-size: 36px !important; font-weight: 900 !important; letter-spacing: 1.5px !important; line-height: 1.15 !important; text-align: center !important; display: block !important; }
         .v14-orb-sub { font-size: 12px !important; letter-spacing: 1.5px !important; text-align: center !important; display: block !important; margin-top: 4px !important; }
-        .v14-tap-orb { position: relative !important; transition: transform 0.08s ease-out, box-shadow 0.12s ease-out, filter 0.12s ease-out !important; }
-        .v14-tap-orb.v14-tapped-cyan { transform: scale(0.95) !important; box-shadow: 0 0 42px #00f0ff, inset 0 0 30px rgba(0, 240, 255, 0.65) !important; filter: brightness(1.3) !important; }
-        .v14-tap-orb.v14-tapped-green { transform: scale(0.95) !important; box-shadow: 0 0 42px #00ff88, inset 0 0 30px rgba(0, 255, 136, 0.65) !important; filter: brightness(1.3) !important; }
+        .v14-tap-orb { position: relative !important; touch-action: none !important; will-change: transform; transition: transform 0.05s ease-out, box-shadow 0.08s ease-out !important; }
+        .v14-tap-orb.v14-tapped-cyan { transform: scale(0.95) !important; box-shadow: 0 0 34px #00f0ff, inset 0 0 22px rgba(0, 240, 255, 0.55) !important; }
+        .v14-tap-orb.v14-tapped-green { transform: scale(0.95) !important; box-shadow: 0 0 34px #00ff88, inset 0 0 22px rgba(0, 255, 136, 0.55) !important; }
         @keyframes v14ExactRing {
-          0% { transform: scale(0.96); opacity: 0.95; }
-          100% { transform: scale(1.38); opacity: 0; }
+          0% { transform: scale(0.96); opacity: 0.9; }
+          100% { transform: scale(1.34); opacity: 0; }
         }
       `;
       document.head.appendChild(cleanStyle);
@@ -1893,6 +1894,7 @@ function convertPtsToSaih(pCost, sGain){
       function findOuterCircle(startEl) {
         let cur = startEl;
         while (cur && cur !== document.body) {
+          if (cur.classList && cur.classList.contains('v14-tap-orb')) return cur;
           const cs = window.getComputedStyle(cur);
           const r = cur.getBoundingClientRect();
           if (r.width >= 130 && Math.abs(r.width - r.height) < 20 && (cs.borderRadius.includes('50%') || parseFloat(cs.borderRadius) >= 65)) {
@@ -1924,6 +1926,15 @@ function convertPtsToSaih(pCost, sGain){
         });
       }
 
+      let glowTimer = null;
+      let activeRings = 0;
+
+      document.addEventListener('touchstart', (e) => {
+        if (e.target.closest('.v14-tap-orb')) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
       document.addEventListener('pointerdown', (e) => {
         if (e.target.closest('#saih-v14-dock, input, a')) return;
         const orb = e.target.closest('.v14-tap-orb') || findOuterCircle(e.target);
@@ -1932,33 +1943,39 @@ function convertPtsToSaih(pCost, sGain){
         const orbText = orb.textContent || "";
         if (!orbText.includes('$SAIH') && !orbText.includes('MINE')) return;
 
-        orb.classList.add('v14-tap-orb');
         const isMiner = orbText.includes('MINE');
         const activeClass = isMiner ? 'v14-tapped-green' : 'v14-tapped-cyan';
         const glowColor = isMiner ? '#00ff88' : '#00f0ff';
 
-        orb.classList.remove('v14-tapped-cyan', 'v14-tapped-green');
-        void orb.offsetWidth;
         orb.classList.add(activeClass);
-        setTimeout(() => orb.classList.remove(activeClass), 130);
+        clearTimeout(glowTimer);
+        glowTimer = setTimeout(() => {
+          orb.classList.remove('v14-tapped-cyan', 'v14-tapped-green');
+        }, 90);
 
-        const ring = document.createElement('div');
-        ring.style.cssText = `
-          position: absolute;
-          inset: -3px;
-          border-radius: 50%;
-          border: 3px solid ${glowColor};
-          box-shadow: 0 0 26px ${glowColor}, inset 0 0 18px ${glowColor};
-          pointer-events: none;
-          z-index: 20;
-          animation: v14ExactRing 0.45s ease-out forwards;
-        `;
-        orb.appendChild(ring);
-        setTimeout(() => ring.remove(), 450);
+        if (activeRings < 5) {
+          activeRings++;
+          const ring = document.createElement('div');
+          ring.style.cssText = `
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            border: 3px solid ${glowColor};
+            pointer-events: none;
+            z-index: 20;
+            will-change: transform, opacity;
+            animation: v14ExactRing 0.35s ease-out forwards;
+          `;
+          orb.appendChild(ring);
+          setTimeout(() => {
+            ring.remove();
+            activeRings = Math.max(0, activeRings - 1);
+          }, 350);
+        }
       }, true);
 
       setupOrbsOnly();
-      setInterval(setupOrbsOnly, 800);
+      setInterval(setupOrbsOnly, 1500);
     })();
 
     (function initV14AntiCheatAndCipher() {
@@ -1976,8 +1993,7 @@ function convertPtsToSaih(pCost, sGain){
       const playerUid = tgUser && tgUser.id ? "tg_" + tgUser.id : ("guest_" + (localStorage.getItem("saih_v14_gid") || (() => { const id = Math.random().toString(36).slice(2, 11); localStorage.setItem("saih_v14_gid", id); return id; })()));
 
       let tapTimestamps = [];
-      let lastTapCoords = "";
-      let sameSpotCount = 0;
+      let recentCoords = [];
 
       document.addEventListener('pointerdown', (e) => {
         if (e.target.closest('button, input, a, #saih-v14-dock')) return;
@@ -1987,14 +2003,11 @@ function convertPtsToSaih(pCost, sGain){
         tapTimestamps.push(now);
 
         const coordKey = `${Math.round(e.clientX)}_${Math.round(e.clientY)}`;
-        if (coordKey === lastTapCoords) {
-          sameSpotCount++;
-        } else {
-          lastTapCoords = coordKey;
-          sameSpotCount = 1;
-        }
+        recentCoords.push(coordKey);
+        if (recentCoords.length > 25) recentCoords.shift();
+        const uniqueSpots = new Set(recentCoords).size;
 
-        if (!e.isTrusted || tapTimestamps.length > 16 || sameSpotCount > 35) {
+        if (!e.isTrusted || tapTimestamps.length > 32 || (recentCoords.length >= 25 && uniqueSpots === 1)) {
           e.stopImmediatePropagation();
           e.preventDefault();
         }
@@ -2053,7 +2066,8 @@ function convertPtsToSaih(pCost, sGain){
         }
       }, true);
     })();
-       (function enableSyndicateRosterLive() {
+
+    (function enableSyndicateRosterLive() {
       const DB_BASE = "https://saih-cyber-tap-v14-default-rtdb." + "asia-southeast1.firebasedatabase.app";
       const localV14 = JSON.parse(localStorage.getItem("saih_cyber_tap_v14_state") || "{}");
       const tgU = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
@@ -2111,6 +2125,7 @@ function convertPtsToSaih(pCost, sGain){
       }
       setInterval(refreshSyndicateRoster, 5000);
     })();
+
     window.grantGamePoints = function(pts) {
       if (!pts || pts <= 0) return;
       if (typeof state !== "undefined" && typeof state.score === "number") {
@@ -2119,6 +2134,7 @@ function convertPtsToSaih(pCost, sGain){
         if (typeof updateUI === "function") updateUI();
       }
     };
+
     (function forceSyncV14Points() {
       function addPointsToV13Save(pts) {
         if (!pts || pts <= 0) return;
@@ -2143,7 +2159,6 @@ function convertPtsToSaih(pCost, sGain){
         return false;
       }
 
-      // Tangkap semua alert hadiah dari v1.4 (+X PTS) dan langsung suntikkan ke saldo v1.3
       const origAlert = window.alert;
       window.alert = function(msg) {
         if (typeof msg === "string" && (msg.includes("VERIFIED & CLAIMED") || msg.includes("Streak Claimed") || msg.includes("Daily Contract Complete") || msg.includes("Bounty:"))) {
@@ -2159,10 +2174,53 @@ function convertPtsToSaih(pCost, sGain){
         return origAlert.apply(this, arguments);
       };
 
-      // Hubungkan juga ke tombol LAUNCH CYBER STRIKE & Roket
       window.syncV14BonusNow = addPointsToV13Save;
     })();
-  window.addPointsFromV14 = (pts) => { if (pts > 0) { state.score += pts; saveState(); updateUI(); } };
+
+    window.addPointsFromV14 = (pts) => { if (pts > 0) { state.score += pts; saveState(); updateUI(); } };
+
+    (function fixDynamicJetMultiplier() {
+      let activeMultiplier = 1;
+
+      document.addEventListener('click', (e) => {
+        const txt = (e.target.innerText || e.target.textContent || '').toUpperCase();
+        if (txt.includes('10X') || txt.includes('JET') || txt.includes('OVERDRIVE')) {
+          activeMultiplier = 10;
+        } else if (txt.includes('5X')) {
+          activeMultiplier = 5;
+        } else if (txt.includes('2X')) {
+          activeMultiplier = 2;
+        } else {
+          return;
+        }
+
+        clearTimeout(window._jetTimer);
+        window._jetTimer = setTimeout(() => {
+          activeMultiplier = 1;
+        }, 15000);
+      }, true);
+
+      document.addEventListener('pointerdown', (e) => {
+        if (activeMultiplier <= 1) return;
+        const orb = e.target.closest('.v14-tap-orb');
+        if (!orb) return;
+
+        const orbText = orb.textContent || '';
+        if (!orbText.includes('$SAIH') && !orbText.includes('MINE')) return;
+
+        const baseTap = (typeof state !== 'undefined' && (state.tapPower || state.clickPower || state.mult)) || 1;
+        const extraPoints = baseTap * (activeMultiplier - 1);
+
+        if (typeof state !== 'undefined' && typeof state.score === 'number') {
+          state.score += extraPoints;
+          if (typeof saveState === 'function') saveState();
+          if (typeof updateUI === 'function') updateUI();
+        } else if (typeof window.syncV14BonusNow === 'function') {
+          window.syncV14BonusNow(extraPoints);
+        }
+      }, false);
+    })();
+
 </script>
 </body>
 </html>
