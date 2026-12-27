@@ -3063,6 +3063,156 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
 })();
 </script>
 </body>
+<script id="saih-earn-missions-patch">
+(function() {
+  const socialTasks = [
+    { id: 'yt_saih', label: 'SUBSCRIBE YOUTUBE @SuperAIHacker (+15,000)', url: 'https://www.youtube.com/@SuperAIHacker', reward: 15000 },
+    { id: 'tt_saih', label: 'FOLLOW TIKTOK @superaihacker (+15,000)', url: 'https://www.tiktok.com/@superaihacker', reward: 15000 },
+    { id: 'fb_saih', label: 'FOLLOW FACEBOOK @superaihacker (+15,000)', url: 'https://www.facebook.com/superaihacker', reward: 15000 },
+    { id: 'ig_saih', label: 'FOLLOW INSTAGRAM @superaihacker (+15,000)', url: 'https://www.instagram.com/superaihacker', reward: 15000 }
+  ];
+
+  const dailyVoteTasks = [
+    { id: 'vote_coinscope', name: 'Coinscope', url: 'https://coinscope.co' },
+    { id: 'vote_coincatapult', name: 'CoinCatapult', url: 'https://coincatapult.com' },
+    { id: 'vote_coinvote', name: 'Coinvote', url: 'https://coinvote.cc' },
+    { id: 'vote_coinbuzzer', name: 'CoinBuzzer', url: 'https://coinbuzzer.me' },
+    { id: 'vote_coinmooner', name: 'CoinMooner', url: 'https://coinmooner.com' },
+    { id: 'vote_coinsniper', name: 'CoinSniper', url: 'https://coinsniper.net' },
+    { id: 'vote_coinmun', name: 'CoinMun', url: 'https://coinmun.com' }
+  ];
+
+  function grantPoints(pts) {
+    if (typeof window.score !== 'undefined') window.score += pts;
+    else if (typeof window.points !== 'undefined') window.points += pts;
+    else {
+      const cur = parseFloat(localStorage.getItem('saih_points') || localStorage.getItem('score') || '0');
+      localStorage.setItem('saih_points', cur + pts);
+    }
+    if (typeof window.updateUI === 'function') window.updateUI();
+    if (typeof window.saveGame === 'function') window.saveGame();
+  }
+
+  function grantSaihCore(amount) {
+    if (typeof window.saihCore !== 'undefined') window.saihCore = +(window.saihCore + amount).toFixed(4);
+    else if (typeof window.core !== 'undefined') window.core = +(window.core + amount).toFixed(4);
+    else if (typeof window.tokens !== 'undefined') window.tokens = +(window.tokens + amount).toFixed(4);
+    else {
+      const cur = parseFloat(localStorage.getItem('saih_core') || localStorage.getItem('saihCore') || '0');
+      localStorage.setItem('saih_core', +(cur + amount).toFixed(4));
+    }
+    if (typeof window.updateUI === 'function') window.updateUI();
+    if (typeof window.saveGame === 'function') window.saveGame();
+  }
+
+  function openLink(url) {
+    if (window.Telegram?.WebApp?.openLink) {
+      window.Telegram.WebApp.openLink(url);
+    } else {
+      window.open(url, '_blank');
+    }
+  }
+
+  function injectEarnMissions() {
+    const allButtons = Array.from(document.querySelectorAll('button'));
+    const terminalBtn = allButtons.find(b => b.textContent.includes('VISIT QUANTUM TERMINAL'));
+    if (!terminalBtn) return;
+
+    const missionsContainer = terminalBtn.parentElement;
+    if (!missionsContainer || missionsContainer.dataset.socialInjected) return;
+
+    // 1. Suntikkan 4 Tombol Sosial Media (+15,000 PTS)
+    socialTasks.forEach(task => {
+      const btn = terminalBtn.cloneNode(true);
+      const isDone = localStorage.getItem('saih_done_' + task.id) === '1';
+      btn.textContent = isDone ? `✅ ${task.label.split(' (+')[0]} (CLAIMED)` : task.label;
+      if (isDone) btn.style.opacity = '0.6';
+
+      btn.onclick = () => {
+        openLink(task.url);
+        if (localStorage.getItem('saih_done_' + task.id) !== '1') {
+          localStorage.setItem('saih_done_' + task.id, '1');
+          grantPoints(task.reward);
+          btn.textContent = `✅ ${task.label.split(' (+')[0]} (CLAIMED)`;
+          btn.style.opacity = '0.6';
+          alert(`+${task.reward.toLocaleString()} CYBER PTS claimed!`);
+        }
+      };
+      missionsContainer.appendChild(btn);
+    });
+    missionsContainer.dataset.socialInjected = 'true';
+
+    // 2. Buat Kartu Daily Voting Mission (+0.02 $SAIH per vote, Grid 2 Kolom Hemat Ruang)
+    const missionCard = missionsContainer.closest('div[style*="border"]') || missionsContainer.parentElement;
+    if (!missionCard || document.getElementById('saih-daily-vote-card')) return;
+
+    const voteCard = document.createElement('div');
+    voteCard.id = 'saih-daily-vote-card';
+    voteCard.className = missionCard.className;
+    voteCard.style.cssText = missionCard.style.cssText + '; margin-top: 14px;';
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+
+    voteCard.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:13px; font-weight:800; color:#38bdf8; letter-spacing:0.5px;">🚀 DAILY VOTING MISSION</span>
+        <span style="font-size:11px; font-weight:700; color:#facc15;">+0.02 $SAIH / VOTE</span>
+      </div>
+      <p style="font-size:11px; color:#94a3b8; margin:0 0 10px 0; line-height:1.4;">
+        Tap any tracker below to vote $SAIH daily. Resets every 24h!
+      </p>
+      <div id="saih-vote-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:7px;"></div>
+    `;
+
+    missionCard.insertAdjacentElement('afterend', voteCard);
+    const grid = document.getElementById('saih-vote-grid');
+
+    dailyVoteTasks.forEach(item => {
+      const storageKey = `saih_vote_${item.id}_${todayKey}`;
+      const votedToday = localStorage.getItem(storageKey) === '1';
+
+      const vBtn = document.createElement('button');
+      vBtn.style.cssText = `
+        background: ${votedToday ? 'rgba(16,185,129,0.12)' : 'rgba(56,189,248,0.08)'};
+        border: 1px solid ${votedToday ? '#10b981' : '#0284c7'};
+        color: ${votedToday ? '#34d399' : '#38bdf8'};
+        border-radius: 8px;
+        padding: 8px 6px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: center;
+        transition: 0.2s;
+      `;
+      vBtn.innerHTML = votedToday
+        ? `✅ ${item.name} <div style="font-size:9px; opacity:0.8;">VOTED TODAY</div>`
+        : `🔥 ${item.name} <div style="font-size:9px; color:#facc15;">+0.02 $SAIH</div>`;
+
+      vBtn.onclick = () => {
+        openLink(item.url);
+        if (localStorage.getItem(storageKey) !== '1') {
+          localStorage.setItem(storageKey, '1');
+          grantSaihCore(0.02);
+          vBtn.style.background = 'rgba(16,185,129,0.12)';
+          vBtn.style.borderColor = '#10b981';
+          vBtn.style.color = '#34d399';
+          vBtn.innerHTML = `✅ ${item.name} <div style="font-size:9px; opacity:0.8;">VOTED TODAY</div>`;
+        }
+      };
+
+      grid.appendChild(vBtn);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectEarnMissions);
+  } else {
+    injectEarnMissions();
+  }
+  setTimeout(injectEarnMissions, 800);
+})();
+</script>
+</body>
 
 </html>
 
