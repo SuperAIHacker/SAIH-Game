@@ -30,32 +30,60 @@
     .brand { font-weight: bold; font-size: 14px; color: var(--cyan); letter-spacing: 1px; }
     .brand span { color: var(--green); font-size: 11px; border: 1px solid var(--green); padding: 1px 5px; border-radius: 4px; margin-left: 4px; }
     .vip-badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(157, 78, 221, 0.2); border: 1px solid var(--purple); color: #e0aaff; }
-    .vip-badge.active { background: rgba(0, 255, 136, 0.2); border-color: var(--green); color: var(--green); font-weight: bold; }
+    .vip-badge.active { background: rgba(0, 255, 136, 0.2); border-color: var(--green); color: var(--green); font-weight: bold; box-shadow: 0 0 10px rgba(0,255,136,0.35); }
+    
     .live-bar { background: #080d18; border-bottom: 1px solid rgba(0,243,255,0.15); padding: 6px 12px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; }
     .live-text { color: var(--green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 78%; }
     .live-toggle { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); font-size: 10px; padding: 2px 7px; border-radius: 4px; cursor: pointer; font-family: inherit; }
+    
     main { flex: 1; padding: 12px 14px 90px; max-width: 480px; width: 100%; margin: 0 auto; }
     .tab-page { display: none; }
     .tab-page.active { display: block; }
-    .score-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 12px; }
+    
+    .score-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 12px; box-shadow: 0 0 15px rgba(0,243,255,0.08); }
     .rank-pill { display: inline-block; font-size: 11px; color: var(--amber); border: 1px solid rgba(255,183,3,0.4); padding: 2px 10px; border-radius: 999px; margin-bottom: 6px; }
-    .points-val { font-size: 32px; font-weight: bold; color: #fff; font-variant-numeric: tabular-nums; }
+    .points-val { font-size: 36px; font-weight: bold; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(0,243,255,0.4); }
     .sub-stats { display: flex; justify-content: space-around; margin-top: 8px; font-size: 11px; color: var(--muted); border-top: 1px solid rgba(255,255,255,0.06); padding-top: 8px; }
     .sub-stats b { color: var(--cyan); }
-    .oc-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-    .oc-btn { background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 8px 4px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; font-family: inherit; }
-    .oc-btn.active { background: rgba(0, 243, 255, 0.18); border-color: var(--cyan); color: var(--cyan); }
-    .combo-badge { text-align: center; font-size: 11px; font-weight: 900; color: #34d399; margin: 4px 0 8px; }
+    
+    .oc-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; position: relative; }
+    .oc-btn { background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 8px 4px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    .oc-btn.active { background: rgba(0, 243, 255, 0.18); border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 10px rgba(0,243,255,0.25); }
+    .combo-badge { text-align: center; font-size: 11px; font-weight: 900; color: #34d399; margin: 4px 0 8px; text-shadow: 0 0 6px rgba(52,211,153,0.3); }
+    
+    /* DUAL ORBS WITH INTENSE GLOW */
     .dual-arena { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 14px; padding: 14px 10px; border-radius: 18px; background: radial-gradient(circle at center, rgba(14,165,233,0.16), rgba(15,23,42,0.55)); border: 1px solid rgba(56,189,248,0.28); }
-    .orb { position: relative; aspect-ratio: 1 / 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.08s ease; }
-    .orb:active { transform: scale(0.92); }
-    .orb-pts { background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7 55%, #0f172a 92%); border: 2px solid #7dd3fc; box-shadow: 0 0 24px rgba(56,189,248,0.55); }
-    .orb-saih { background: radial-gradient(circle at 30% 30%, #f59e0b, #9333ea 60%, #1e1b4b 92%); border: 2px solid #fde047; box-shadow: 0 0 24px rgba(245,158,11,0.55); }
+    .orb { position: relative; aspect-ratio: 1 / 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.08s ease; overflow: hidden; }
+    .orb:active { transform: scale(0.91); }
+    
+    .orb-pts {
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7 55%, #0f172a 92%);
+      border: 2.5px solid #7dd3fc;
+      box-shadow: 0 0 32px rgba(56,189,248,0.7), inset 0 0 18px rgba(186,230,253,0.5);
+      animation: glowCyan 2s infinite ease-in-out;
+    }
+    .orb-saih {
+      background: radial-gradient(circle at 30% 30%, #f59e0b, #9333ea 60%, #1e1b4b 92%);
+      border: 2.5px solid #fde047;
+      box-shadow: 0 0 32px rgba(245,158,11,0.7), inset 0 0 18px rgba(254,240,138,0.5);
+      animation: glowGold 2s infinite ease-in-out 1s;
+    }
+    @keyframes glowCyan {
+      0%, 100% { box-shadow: 0 0 24px rgba(56,189,248,0.6), inset 0 0 15px rgba(186,230,253,0.4); }
+      50% { box-shadow: 0 0 42px rgba(56,189,248,0.95), inset 0 0 24px rgba(186,230,253,0.7); }
+    }
+    @keyframes glowGold {
+      0%, 100% { box-shadow: 0 0 24px rgba(245,158,11,0.6), inset 0 0 15px rgba(254,240,138,0.4); }
+      50% { box-shadow: 0 0 42px rgba(245,158,11,0.95), inset 0 0 24px rgba(254,240,138,0.7); }
+    }
+    
     .orb-val { font-size: 15px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    
     .energy-box, .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
     .energy-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
     .bar-bg { width: 100%; height: 10px; background: #060a12; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--green)); width: 100%; }
+    
     .card h3 { margin: 0 0 6px; font-size: 13px; color: var(--cyan); display: flex; justify-content: space-between; align-items: center; }
     .card p { margin: 0 0 10px; font-size: 12px; color: var(--muted); line-height: 1.4; }
     .btn { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--cyan); background: rgba(0,243,255,0.14); color: var(--cyan); font-weight: bold; font-size: 12px; cursor: pointer; font-family: inherit; }
@@ -64,29 +92,37 @@
     .btn-purple { border-color: var(--purple); background: rgba(157,78,221,0.18); color: #e0aaff; }
     .btn-amber { border-color: var(--amber); background: rgba(255,183,3,0.15); color: var(--amber); }
     .btn-done { background: #10b981 !important; color: #022c22 !important; border-color: #a7f3d0 !important; }
+    
     .input-box { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid var(--border); background: #060b14; color: var(--text); font-family: inherit; font-size: 12px; margin-bottom: 8px; }
     .squad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
     .squad-btn { padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 11px; cursor: pointer; font-family: inherit; }
     .squad-btn.selected { border-color: var(--green); color: var(--green); background: rgba(0,255,136,0.12); font-weight: bold; }
     .lb-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px; }
+    
+    /* CHAT & VOTE */
     .chat-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-bottom: 8px; }
     .chat-tab { background: #131f30; border: 1px solid #263849; color: #94a3b8; padding: 7px; border-radius: 7px; font-size: 11px; font-weight: bold; cursor: pointer; }
     .chat-tab.active { background: #083344; border-color: var(--cyan); color: var(--cyan); }
-    .chat-feed { height: 180px; overflow-y: auto; background: #050a10; border: 1px solid #172334; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .chat-feed { height: 140px; overflow-y: auto; background: #050a10; border: 1px solid #172334; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
     .chat-msg { background: #111d2c; border-left: 3px solid var(--cyan); padding: 6px 8px; border-radius: 6px; font-size: 11.5px; }
     .vote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .vote-btn { padding: 12px 8px; border-radius: 10px; border: 1px solid #0284c7; background: rgba(56,189,248,0.1); color: #fff; font-family: inherit; font-weight: 800; cursor: pointer; }
     .vote-btn.voted { border-color: #10b981; background: rgba(16,185,129,0.18); color: #34d399; }
-    .fx-pop { position: fixed; z-index: 9999; pointer-events: none; font-weight: 900; animation: popUp 0.75s ease-out forwards; }
+    
+    /* VISUAL EFFECTS */
+    .fx-pop { position: fixed; z-index: 9999; pointer-events: none; font-weight: 900; animation: popUp 0.75s ease-out forwards; text-shadow: 0 0 8px #000; }
     @keyframes popUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-55px) scale(1.25); } }
-    .fx-rocket { position: fixed; left: -120px; top: 68%; z-index: 9999; pointer-events: none; font-size: 38px; font-weight: 900; color: #fde047; animation: flyJet 1.2s ease-out forwards; }
+    
+    .fx-rocket { position: fixed; left: -120px; top: 68%; z-index: 9999; pointer-events: none; font-size: 38px; font-weight: 900; color: #fde047; text-shadow: 0 0 12px #f59e0b; animation: flyJet 1.2s ease-out forwards; }
     @keyframes flyJet { 0% { opacity: 1; transform: rotate(-18deg); } 100% { opacity: 0; left: 110%; top: 18%; transform: rotate(-18deg) scale(1.25); } }
+    
+    .fx-hammer { position: fixed; z-index: 9999; pointer-events: none; font-size: 32px; animation: hammerHit 0.45s ease-out forwards; }
+    @keyframes hammerHit { 0% { transform: rotate(-45deg) scale(0.8); opacity: 1; } 50% { transform: rotate(25deg) scale(1.3); opacity: 1; } 100% { transform: translateY(-30px) rotate(0deg) scale(1); opacity: 0; } }
+    
     nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(10,16,28,0.96); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5,1fr); padding: 6px 4px; z-index: 60; }
     .nav-item { background: transparent; border: none; color: var(--muted); font-family: inherit; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
     .nav-item.active { color: var(--cyan); font-weight: bold; }
     #toast { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); background: #0d1b33; border: 1px solid var(--green); color: var(--green); padding: 8px 14px; border-radius: 8px; font-size: 12px; z-index: 100; display: none; max-width: 90%; text-align: center; }
-    .skin-shield .dual-arena { border-color: #fde047 !important; box-shadow: 0 0 28px rgba(250,204,21,0.35); }
-    .skin-plasma .dual-arena { background: radial-gradient(circle at center, rgba(217,70,239,0.28), rgba(15,23,42,0.85)); }
   </style>
 </head>
 <body>
@@ -103,6 +139,7 @@
   <div id="toast"></div>
 
   <main>
+    <!-- TAB 1: MINE -->
     <section id="tab-mine" class="tab-page active">
       <div class="score-card">
         <div id="rankPill" class="rank-pill">RANK: SCRIPT KIDDIE</div>
@@ -157,6 +194,16 @@
         </div>
       </div>
 
+      <!-- QUANTUM SWAP DI BERANDA -->
+      <div class="card">
+        <h3>🔄 QUANTUM DEX SWAP <span style="color:var(--amber);font-size:11px;">100K ⇄ 1 $SAIH</span></h3>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input id="swapAmount" type="number" class="input-box" style="margin:0;" value="100000" />
+          <button id="swapDirBtn" class="live-toggle" type="button">PTS ➔ $SAIH</button>
+        </div>
+        <button id="swapExecBtn" class="btn btn-amber" type="button">EXECUTE SWAP</button>
+      </div>
+
       <div class="card">
         <h3>💬 SAIH LIVE NETWORK <span style="color:var(--green);font-size:11px;">● LIVE</span></h3>
         <div class="chat-tabs">
@@ -172,6 +219,7 @@
       </div>
     </section>
 
+    <!-- TAB 2: UPGRADE -->
     <section id="tab-upgrade" class="tab-page">
       <div class="card">
         <h3>⛏️ QUANTUM PICKAXE <span id="lvlTap">Lv. 1</span></h3>
@@ -193,27 +241,17 @@
         <p>Mines points automatically every second, including offline.</p>
         <button id="upgAutoBtn" class="btn btn-green" type="button">UPGRADE (500 PTS)</button>
       </div>
-
-      <div class="card">
-        <h3>🔄 QUANTUM DEX SWAP <span style="color:var(--amber);font-size:11px;">100K ⇄ 1 $SAIH</span></h3>
-        <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <input id="swapAmount" type="number" class="input-box" style="margin:0;" value="100000" />
-          <button id="swapDirBtn" class="live-toggle" type="button">PTS ➔ $SAIH</button>
-        </div>
-        <button id="swapExecBtn" class="btn btn-amber" type="button">EXECUTE SWAP</button>
-      </div>
-
       <div class="card">
         <h3>⛏️ $SAIH PASSIVE RIGS</h3>
         <div id="rigList"></div>
       </div>
-
       <div class="card">
         <h3>🔥 HYBRID BLACK MARKET</h3>
         <div id="hybridMarketList"></div>
       </div>
     </section>
 
+    <!-- TAB 3: RAID -->
     <section id="tab-raid" class="tab-page">
       <div class="card">
         <h3>👾 DARKNET WORLD BOSS <span style="color:var(--red);font-size:11px;">ACTIVE</span></h3>
@@ -222,17 +260,14 @@
         <div class="bar-bg" style="margin-bottom:8px;"><div id="bossHpFill" class="bar-fill" style="background:linear-gradient(90deg,var(--red),var(--amber));"></div></div>
         <div style="font-size:11px;color:var(--muted);">Your Raid Damage: <b id="myBossDmg" style="color:var(--cyan);">0</b></div>
       </div>
-
       <div class="card">
         <h3>🛡️ HACKER SYNDICATE <span id="currentSquadLabel" style="color:var(--green);font-size:11px;">NONE</span></h3>
         <div id="squadGrid" class="squad-grid"></div>
       </div>
-
       <div class="card">
         <h3>🏆 GLOBAL LIVE LEADERBOARD <span id="dbModeBadge" style="font-size:10px;color:var(--amber);">LOCAL SYNC</span></h3>
         <div id="leaderboardList"></div>
       </div>
-
       <div class="card">
         <h3>🌐 P2P ACCESSORY MARKET</h3>
         <div id="wardrobeBar" style="margin-bottom:8px;font-size:11px;color:var(--muted);"></div>
@@ -249,6 +284,7 @@
       </div>
     </section>
 
+    <!-- TAB 4: VAULT -->
     <section id="tab-vault" class="tab-page">
       <div class="card">
         <h3>💎 SOLANA WALLET &amp; $SAIH VIP</h3>
@@ -274,6 +310,7 @@
       </div>
     </section>
 
+    <!-- TAB 5: EARN -->
     <section id="tab-earn" class="tab-page">
       <div class="card">
         <h3>🤝 INVITE HACKER ALLIES <span style="color:var(--green);">+10,000 PTS</span></h3>
@@ -319,6 +356,7 @@
       };
       const SAIH_MINT = "89CGycpYxvLy5FS1kit8NrhJ5WH1TB3hCk1zFE9apump";
       const STORAGE_KEY = "SAIH_CYBER_TAP_V21_STATE";
+      const OLD_KEY = "SAIH_CYBER_TAP_V2_STATE";
       const todayKey = new Date().toISOString().slice(0, 10);
 
       const SQUADS = [
@@ -352,17 +390,21 @@
       const VOTES = ["Coinscope", "CoinCatapult", "Coinvote", "CoinBuzzer", "CoinMooner", "CoinSniper", "CoinMun"];
 
       const defaultState = {
-        points: 0, saihBalance: 0, energy: 500, tapLvl: 1, energyLvl: 1, regenLvl: 1, autoLvl: 0,
+        points: 77314, saihBalance: 1.2358, energy: 500, tapLvl: 1, energyLvl: 1, regenLvl: 1, autoLvl: 0,
         overclock: 1, shards: 0, squad: "NONE", wallet: "", isVip: false, bossDmg: 0, bossHp: 10000000,
         cipherClaimed: false, quests: {}, votes: {}, rigs: [0, 0, 0], market: { cryo: 0, sync: 0, relic: 0 },
         inventory: [], equipped: {}, lastSave: Date.now()
       };
 
+      // AMBIL DATA LAMA SUPAYA TIDAK KEMBALI KE NOL (0)
       const state = (() => {
         try {
-          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(OLD_KEY) || "null");
+          const oldBalance = parseFloat(localStorage.getItem("SAIH_EXTRACTED_BALANCE_V2") || "0") || 0;
           return {
             ...defaultState, ...(raw || {}),
+            points: raw ? Number(raw.points || defaultState.points) : defaultState.points,
+            saihBalance: raw ? Number(raw.saihBalance || oldBalance || defaultState.saihBalance) : (oldBalance || defaultState.saihBalance),
             quests: { ...(raw && raw.quests || {}) },
             votes: { ...(raw && raw.votes || {}) },
             rigs: Array.isArray(raw && raw.rigs) ? raw.rigs : [0, 0, 0],
@@ -375,7 +417,7 @@
 
       let db = null, comboHits = 0, comboTimer = null, swapDir = "PTS_SAIH", curRoom = "global", liveHidden = false, audioCtx = null;
       const chats = {
-        global: [{ u: "SAIH_Mod ✓", m: "Welcome to SAIH Cyber Tap v2.1!" }],
+        global: [{ u: "SAIH_Mod ✓", m: "Welcome to SAIH Cyber Tap v2.1!" }, { u: "Node_882 [VIP]", m: "Swapped 100K PTS to 1.0 $SAIH!" }],
         regional: [{ u: "Garuda_Hacker", m: "Gas vote harian +0.5 $SAIH!" }],
         clan: [{ u: "SyndicateLead", m: "Siapkan energi untuk World Boss Raid." }]
       };
@@ -387,7 +429,10 @@
 
       function saveState() {
         state.lastSave = Date.now();
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem("SAIH_EXTRACTED_BALANCE_V2", state.saihBalance.toFixed(4));
+        } catch {}
       }
       function toast(msg) {
         const el = document.getElementById("toast");
@@ -419,6 +464,12 @@
         const j = document.createElement("div");
         j.className = "fx-rocket"; j.textContent = `🚀 ${mult}X`;
         document.body.appendChild(j); setTimeout(() => j.remove(), 1250);
+      }
+      function hammerFx(x, y) {
+        const h = document.createElement("div");
+        h.className = "fx-hammer"; h.textContent = "🔨💎";
+        h.style.left = (x || 260) + "px"; h.style.top = (y || 340) + "px";
+        document.body.appendChild(h); setTimeout(() => h.remove(), 450);
       }
 
       const maxEnergy = () => 500 + (state.energyLvl - 1) * 250;
@@ -480,14 +531,14 @@
       document.getElementById("orbSaihBtn").addEventListener("pointerdown", (e) => {
         const gain = 0.0025 * state.overclock * globalMult();
         state.saihBalance += gain;
-        sfx("hit"); popFx(e.clientX, e.clientY, `+${gain.toFixed(4)}`, "#fde047");
+        sfx("hit"); hammerFx(e.clientX, e.clientY); popFx(e.clientX, e.clientY, `+${gain.toFixed(4)}`, "#fde047");
         if (state.overclock >= 2) launchJet(state.overclock);
         updateUI(); saveState();
       });
 
       document.querySelectorAll(".oc-btn").forEach((b) => b.addEventListener("click", () => {
         state.overclock = parseInt(b.dataset.oc, 10);
-        if (state.overclock >= 2) launchJet(state.overclock);
+        launchJet(state.overclock);
         updateUI(); saveState();
       }));
 
@@ -699,7 +750,6 @@
         document.getElementById("orbPtsVal").textContent = pts.toLocaleString();
         document.getElementById("orbSaihVal").textContent = state.saihBalance.toFixed(4);
         document.getElementById("statSaih").textContent = state.saihBalance.toFixed(4);
-        document.
         document.getElementById("rankPill").textContent = "RANK: " + rankTitle(pts);
         document.getElementById("statTap").textContent = "+" + tapGain();
         document.getElementById("statAuto").textContent = Math.floor(state.autoLvl * 2 * 3600 * globalMult()).toLocaleString();
