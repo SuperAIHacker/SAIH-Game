@@ -3566,9 +3566,94 @@ window.SAIH_V15 = (function() {
   }, 1500);
 })();
 </script>
+<!-- SAIH v1.5 AUTO-FIX PATCH -->
+<script id="saih-v15-autofix-patch">
+(function() {
+  const TEXT_MAP = {
+    'Belum ada data peringkat.': 'No leaderboard data available yet.',
+    'Pecahkan 100 kristal tambang hari ini untuk klaim bonus': 'Mine 100 crystals today to claim a bonus of',
+    'Auto-mining menghasilkan': 'Auto-mining generates',
+    'setiap detik.': 'every second.',
+    'Tingkatkan level AI Node untuk mempercepat Hashrate & Tap Power Anda.': 'Upgrade your AI Node level to boost your Hashrate & Tap Power.'
+  };
 
-</body>
-</html>
+  function runAutoFix() {
+    // 1. Ubah sisa teks bahasa Indonesia ke bahasa Inggris
+    document.querySelectorAll('div, span, p, li, button').forEach(el => {
+      if (el.children.length === 0 && el.textContent) {
+        for (const [idStr, enStr] of Object.entries(TEXT_MAP)) {
+          if (el.textContent.includes(idStr)) {
+            el.textContent = el.textContent.replace(idStr, enStr);
+          }
+        }
+      }
+    });
+
+    // 2. Perbaiki tombol HIDE / OPEN pada panel SAIH v1.5 LIVE NETWORK
+    const toggleBtn = Array.from(document.querySelectorAll('button, div')).find(
+      el => el.children.length === 0 && /^(▼\s*HIDE|▲\s*OPEN)$/i.test(el.textContent.trim())
+    );
+
+    if (toggleBtn && toggleBtn.dataset.patched !== '1') {
+      toggleBtn.dataset.patched = '1';
+      toggleBtn.style.cursor = 'pointer';
+
+      // Hapus event listener lama dengan mengganti node tombol
+      const cleanBtn = toggleBtn.cloneNode(true);
+      cleanBtn.dataset.patched = '1';
+      toggleBtn.parentNode.replaceChild(cleanBtn, toggleBtn);
+
+      cleanBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const headerRow = cleanBtn.parentElement;
+        const panelBox = headerRow ? headerRow.parentElement : null;
+        if (!panelBox) return;
+
+        const isOpen = cleanBtn.textContent.toUpperCase().includes('HIDE');
+        Array.from(panelBox.children).forEach(child => {
+          if (child !== headerRow) {
+            child.style.display = isOpen ? 'none' : '';
+          }
+        });
+        cleanBtn.textContent = isOpen ? '▲ OPEN' : '▼ HIDE';
+      });
+    }
+
+    // 3. Pastikan fungsi Share Invite memakai bahasa Inggris & link bot yang benar
+    if (!window._saihInvitePatched) {
+      window._saihInvitePatched = true;
+      window.shareSAIHInvite = function() {
+        const tgApp = window.Telegram && window.Telegram.WebApp;
+        const uid = (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user && tgApp.initDataUnsafe.user.id) || 'agent';
+        const refLink = `https://t.me{uid}`;
+        const shareMsg = `🔥 Join SAIH Cyber Tap v1.5! Claim your starter bonus & defeat the World Boss together!`;
+        const shareUrl = `https://t.me{encodeURIComponent(refLink)}&text=${encodeURIComponent(shareMsg)}`;
+
+        if (tgApp && typeof tgApp.openTelegramLink === 'function') {
+          tgApp.openTelegramLink(shareUrl);
+        } else {
+          window.open(shareUrl, '_blank');
+        }
+
+        const claimedKey = 'saih_v15_invite_bonus_count';
+        const count = parseInt(localStorage.getItem(claimedKey) || '0', 10);
+        if (count < 5) {
+          localStorage.setItem(claimedKey, String(count + 1));
+          setTimeout(() => {
+            if (typeof window.grantGamePoints === 'function') {
+              window.grantGamePoints(25000);
+            }
+          }, 800);
+        }
+      };
+    }
+  }
+
+  runAutoFix();
+  setInterval(runAutoFix, 800);
+})();
+</script>
 
 </body>
 </html>
