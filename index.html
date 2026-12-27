@@ -1745,6 +1745,71 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
 })();
 </script>
 </body>
+<script id="saih-upgrade-persist-addon">
+(function () {
+  const UPG_LOCK_KEY = "SAIH_UPGRADE_LOCK_V2";
+
+  function getSavedUpg() {
+    try {
+      return JSON.parse(localStorage.getItem(UPG_LOCK_KEY) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function snapshotUpgrades() {
+    const btns = Array.from(document.querySelectorAll("#tab-upgrade button"));
+    if (!btns.length) return;
+    const levels = Array.from(document.querySelectorAll("#tab-upgrade")).map(sec => sec.innerText);
+    const matches = (levels[0] || "").match(/Lv\.\s*(\d+)/gi) || [];
+    const nums = matches.map(m => parseInt(m.replace(/\D/g, ""), 10) || 1);
+    if (nums.length >= 4) {
+      const prev = getSavedUpg() ||;
+      const merged = [
+        Math.max(nums[0], prev[0] || 1),
+        Math.max(nums[1], prev[1] || 1),
+        Math.max(nums[2], prev[2] || 1),
+        Math.max(nums[3], prev[3] || 0)
+      ];
+      localStorage.setItem(UPG_LOCK_KEY, JSON.stringify(merged));
+    }
+  }
+
+  function restoreUpgradesOnBoot() {
+    const saved = getSavedUpg();
+    if (!saved) return;
+
+    Object.keys(localStorage).forEach((k) => {
+      if (k.toLowerCase().includes("saih") && k !== UPG_LOCK_KEY && k !== "SAIH_EXTRACTED_BALANCE_V2") {
+        try {
+          const obj = JSON.parse(localStorage.getItem(k) || "null");
+          if (obj && typeof obj === "object") {
+            if ("tapLvl" in obj) obj.tapLvl = Math.max(obj.tapLvl || 1, saved[0]);
+            if ("pickaxe" in obj) obj.pickaxe = Math.max(obj.pickaxe || 1, saved[0]);
+            if ("battery" in obj) obj.battery = Math.max(obj.battery || 1, saved[1]);
+            if ("maxEnergy" in obj) obj.maxEnergy = Math.max(obj.maxEnergy || 1000, 1000 + (saved[1] - 1) * 250);
+            if ("regenLvl" in obj) obj.regenLvl = Math.max(obj.regenLvl || 1, saved[2]);
+            if ("cooling" in obj) obj.cooling = Math.max(obj.cooling || 1, saved[2]);
+            if ("autoLvl" in obj) obj.autoLvl = Math.max(obj.autoLvl || 0, saved[3]);
+            if ("autoMiner" in obj) obj.autoMiner = Math.max(obj.autoMiner || 0, saved[3]);
+            localStorage.setItem(k, JSON.stringify(obj));
+          }
+        } catch (e) {}
+      }
+    });
+  }
+
+  restoreUpgradesOnBoot();
+
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.closest("#tab-upgrade button")) {
+      setTimeout(snapshotUpgrades, 150);
+    }
+  });
+
+  setInterval(snapshotUpgrades, 1500);
+})();
+</script>
 
 </html>
 
