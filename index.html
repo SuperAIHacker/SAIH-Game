@@ -2220,6 +2220,234 @@ function convertPtsToSaih(pCost, sGain){
         }
       }, false);
     })();
+    (function initSAIHv15Expansion() {
+      const DB_BASE = "https://saih-cyber-tap-v14-default-rtdb." + "asia-southeast1.firebasedatabase.app";
+      const tgApp = window.Telegram && window.Telegram.WebApp;
+      const tgUser = tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
+      const uid = tgUser && tgUser.id ? "tg_" + tgUser.id : ("guest_" + (localStorage.getItem("saih_v14_gid") || (() => { const g = Math.random().toString(36).slice(2, 10); localStorage.setItem("saih_v14_gid", g); return g; })()));
+      const handleName = tgUser && tgUser.username ? "@" + tgUser.username : (tgUser && tgUser.first_name ? tgUser.first_name : "Hacker#" + uid.slice(-4));
+
+      // 1. CSS & Tampilan Overclock Bar + Tab Rank v1.5
+      const v15Style = document.createElement('style');
+      v15Style.textContent = `
+        #v15-overclock-wrap { width: 88%; max-width: 340px; margin: 10px auto 4px auto; text-align: center; font-family: monospace; }
+        #v15-oc-label { font-size: 12px; font-weight: 900; letter-spacing: 1.2px; color: #ffaa00; margin-bottom: 4px; display: flex; justify-content: space-between; }
+        #v15-oc-track { width: 100%; height: 10px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 170, 0, 0.45); border-radius: 99px; overflow: hidden; }
+        #v15-oc-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff8800, #ff0055); transition: width 0.08s linear; }
+        .v15-fever-active #v15-oc-fill { background: linear-gradient(90deg, #00ffaa, #00f0ff, #ff00cc) !important; box-shadow: 0 0 14px #00ffaa; }
+        .v15-fever-orb { box-shadow: 0 0 45px #ffaa00, inset 0 0 30px rgba(255, 170, 0, 0.7) !important; border-color: #ffaa00 !important; }
+      `;
+      document.head.appendChild(v15Style);
+
+      // 2. Sistem Overclock Fever (Combo Bar + 3X Tap)
+      let ocCharge = 0;
+      let feverActive = false;
+      let feverEnd = 0;
+
+      function ensureOverclockUI() {
+        if (document.getElementById('v15-overclock-wrap')) return;
+        const orb = document.querySelector('.v14-tap-orb');
+        if (!orb || !orb.parentElement) return;
+        const wrap = document.createElement('div');
+        wrap.id = 'v15-overclock-wrap';
+        wrap.innerHTML = `
+          <div id="v15-oc-label"><span>🔥 OVERCLOCK</span><span id="v15-oc-pct">0%</span></div>
+          <div id="v15-oc-track"><div id="v15-oc-fill"></div></div>
+        `;
+        orb.parentElement.insertAdjacentElement('afterend', wrap);
+      }
+
+      document.addEventListener('pointerdown', (e) => {
+        const orb = e.target.closest('.v14-tap-orb');
+        if (!orb) return;
+        const txt = orb.textContent || '';
+        if (!txt.includes('$SAIH') && !txt.includes('MINE')) return;
+
+        ensureOverclockUI();
+        const fill = document.getElementById('v15-oc-fill');
+        const pct = document.getElementById('v15-oc-pct');
+        const wrap = document.getElementById('v15-overclock-wrap');
+
+        if (feverActive) {
+          // Bonus ekstra +2X saat Fever aktif (total 3X bersama +1X bawaan)
+          const base = (typeof state !== 'undefined' && (state.tapPower || state.clickPower || state.mult)) || 1;
+          const bonus = base * 2;
+          if (typeof state !== 'undefined' && typeof state.score === 'number') {
+            state.score += bonus;
+            if (typeof updateUI === 'function') updateUI();
+          } else if (typeof window.syncV14BonusNow === 'function') {
+            window.syncV14BonusNow(bonus);
+          }
+          return;
+        }
+
+        ocCharge = Math.min(100, ocCharge + 1.8);
+        if (fill) fill.style.width = ocCharge + '%';
+        if (pct) pct.textContent = Math.floor(ocCharge) + '%';
+
+        if (ocCharge >= 100) {
+          feverActive = true;
+          feverEnd = Date.now() + 10000; // 10 detik Fever 3X
+          if (wrap) wrap.classList.add('v15-fever-active');
+          document.querySelectorAll('.v14-tap-orb').forEach(o => o.classList.add('v15-fever-orb'));
+        }
+      }, false);
+
+      setInterval(() => {
+        ensureOverclockUI();
+        const fill = document.getElementById('v15-oc-fill');
+        const pct = document.getElementById('v15-oc-pct');
+        const wrap = document.getElementById('v15-overclock-wrap');
+
+        if (feverActive) {
+          const left = Math.max(0, feverEnd - Date.now());
+          const ratio = (left / 10000) * 100;
+          if (fill) fill.style.width = ratio + '%';
+          if (pct) pct.textContent = `⚡ 3X FEVER (${(left / 1000).toFixed(1)}s)`;
+          if (left <= 0) {
+            feverActive = false;
+            ocCharge = 0;
+            if (wrap) wrap.classList.remove('v15-fever-active');
+            document.querySelectorAll('.v14-tap-orb').forEach(o => o.classList.remove('v15-fever-orb'));
+          }
+        } else if (ocCharge > 0) {
+          ocCharge = Math.max(0, ocCharge - 1.2);
+          if (fill) fill.style.width = ocCharge + '%';
+          if (pct) pct.textContent = Math.floor(ocCharge) + '%';
+        }
+      }, 150);
+
+      // 3. Upgrade Judul ke v1.5 & Tambah Tab RANK + INVITE di Dock
+      function getCurrentScore() {
+        if (typeof state !== 'undefined' && typeof state.score === 'number') return Math.floor(state.score);
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || k.includes('v14')) continue;
+          try {
+            const o = JSON.parse(localStorage.getItem(k));
+            if (o && typeof o.score === 'number') return Math.floor(o.score);
+          } catch (e) {}
+        }
+        return 0;
+      }
+
+      async function syncLeaderboard() {
+        const score = getCurrentScore();
+        if (score <= 0) return;
+        try {
+          await fetch(`${DB_BASE}/leaderboard/${uid}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: handleName, score: score, updatedAt: Date.now() })
+          });
+        } catch (e) {}
+      }
+
+      async function loadLeaderboardUI() {
+        const box = document.getElementById('v15-lb-list');
+        if (!box) return;
+        try {
+          const res = await fetch(`${DB_BASE}/leaderboard.json`);
+          const data = await res.json();
+          if (!data) { box.innerHTML = '<div style="opacity:0.7;">Belum ada data peringkat.</div>'; return; }
+          const sorted = Object.entries(data).sort((a, b) => (b[1].score || 0) - (a[1].score || 0)).slice(0, 10);
+          box.innerHTML = sorted.map(([id, item], idx) => {
+            const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+            const isMe = id === uid;
+            return `<div style="display:flex;justify-content:space-between;padding:5px 6px;margin-bottom:4px;border-radius:4px;background:${isMe ? 'rgba(0,240,255,0.16)' : 'rgba(255,255,255,0.04)'};border:1px solid ${isMe ? '#00f0ff' : 'transparent'};"><span><b>${medal}</b> ${item.name || 'Hacker'}</span><span style="color:#00ffaa;font-weight:bold;">${(item.score || 0).toLocaleString()}</span></div>`;
+          }).join('');
+        } catch (e) {}
+      }
+
+      window.shareSAIHInvite = function() {
+        const refLink = `https://t.me{uid}`;
+        const shareMsg = `🔥 Gabung di SAIH Cyber Tap v1.5! Klaim bonus awal & kalahkan World Boss bareng!`;
+        const shareUrl = `https://t.me{encodeURIComponent(refLink)}&text=${encodeURIComponent(shareMsg)}`;
+        if (tgApp && typeof tgApp.openTelegramLink === 'function') {
+          tgApp.openTelegramLink(shareUrl);
+        } else {
+          window.open(shareUrl, '_blank');
+        }
+        const claimedKey = "saih_v15_invite_bonus_count";
+        const count = parseInt(localStorage.getItem(claimedKey) || "0", 10);
+        if (count < 5) {
+          localStorage.setItem(claimedKey, String(count + 1));
+          setTimeout(() => {
+            if (typeof window.grantGamePoints === 'function') window.grantGamePoints(25000);
+            if (typeof window.syncV14BonusNow === 'function') window.syncV14BonusNow(25000);
+            alert(`🎁 INVITE SENT (${count + 1}/5): +25,000 PTS!`);
+          }, 1500);
+        }
+      };
+
+      function injectV15DockFeatures() {
+        const dock = document.getElementById('saih-v14-dock');
+        if (!dock) return;
+
+        // Perbarui label versi v1.4 -> v1.5
+        dock.querySelectorAll('span, div').forEach(el => {
+          if (el.children.length === 0 && el.textContent.includes('SAIH v1.4')) {
+            el.textContent = el.textContent.replace('SAIH v1.4', 'SAIH v1.5');
+          }
+        });
+
+        if (document.getElementById('v15-tab-rank')) return;
+        const firstTab = dock.querySelector('.v14-tab-btn');
+        if (!firstTab || !firstTab.parentElement) return;
+
+        // Tambah tombol tab RANK
+        const rankBtn = document.createElement('button');
+        rankBtn.id = 'v15-tab-rank';
+        rankBtn.className = 'v14-tab-btn';
+        rankBtn.textContent = '🏆 RANK';
+        firstTab.parentElement.appendChild(rankBtn);
+
+        // Tambah panel kontainer RANK & INVITE
+        const rankPanel = document.createElement('div');
+        rankPanel.id = 'v15-panel-rank';
+        rankPanel.style.cssText = 'display:none;margin-top:8px;';
+        rankPanel.innerHTML = `
+          <div style="padding:8px;margin-bottom:8px;background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.3);border-radius:6px;text-align:center;">
+            <div style="font-weight:bold;color:#00f0ff;margin-bottom:4px;">🎁 INVITE HACKER (+25,000 PTS)</div>
+            <button onclick="shareSAIHInvite()" style="width:100%;background:#00ffaa;color:#020617;border:none;border-radius:5px;padding:8px;font-weight:900;">📲 SHARE INVITE LINK</button>
+          </div>
+          <div style="font-weight:bold;color:#ffaa00;margin-bottom:5px;">🏆 TOP 10 GLOBAL HACKERS</div>
+          <div id="v15-lb-list" style="max-height:170px;overflow-y:auto;font-size:12.5px;">Memuat peringkat...</div>
+        `;
+        dock.appendChild(rankPanel);
+
+        dock.querySelectorAll('.v14-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.id === 'v15-tab-rank') {
+              Array.from(dock.children).forEach(ch => {
+                if (ch !== firstTab.parentElement && ch !== dock.firstElementChild && ch !== rankPanel) {
+                  ch.style.display = 'none';
+                }
+              });
+              rankPanel.style.display = 'block';
+              syncLeaderboard().then(loadLeaderboardUI);
+            } else {
+              rankPanel.style.display = 'none';
+            }
+          });
+        });
+      }
+
+      try {
+        const startParam = tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param;
+        if (startParam && startParam.startsWith('ref_') && !localStorage.getItem('saih_v15_ref_welcomed')) {
+          localStorage.setItem('saih_v15_ref_welcomed', '1');
+          setTimeout(() => {
+            if (typeof window.grantGamePoints === 'function') window.grantGamePoints(15000);
+            if (typeof window.syncV14BonusNow === 'function') window.syncV14BonusNow(15000);
+            alert('🎉 WELCOME REFERRAL BONUS: +15,000 PTS!');
+          }, 1200);
+        }
+      } catch (e) {}
+
+      setInterval(injectV15DockFeatures, 1000);
+      setInterval(syncLeaderboard, 12000);
+    })();
 
 </script>
 </body>
