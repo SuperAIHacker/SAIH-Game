@@ -4431,6 +4431,184 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
 })();
 </script>
 </body>
+<script id="saih-v2-permanent-dock">
+(function(){
+  const rooms = {
+    global: [
+      {u:'Node_882 [VIP]',m:'Vote reward upgraded to +0.5 $SAIH! 🚀',t:'05:10'},
+      {u:'CryptoViper',m:'Swapped 200,000 PTS to 2.0 $SAIH!',t:'05:11'},
+      {u:'ZeroCool_99',m:'10x OC rocket animation is fire 🔥',t:'05:12'},
+      {u:'AlphaMiner',m:'Mining Diamond on right orb with hammer 🔨💎',t:'05:13'},
+      {u:'SatoshiGhost',m:'Coinscope + Coinvote done, +1.0 $SAIH!',t:'05:14'},
+      {u:'NeonRider',m:'Anyone cracked today Quantum Cipher?',t:'05:15'},
+      {u:'SAIH_Mod ✓',m:'Use Quantum Swap below for PTS ⇄ $SAIH.',t:'05:16'},
+      {u:'CyberNinja',m:'Equipped AR Cyber Visor from shop!',t:'05:17'},
+      {u:'DarkNet_ID',m:'Pushing rank before tournament ends!',t:'05:18'},
+      {u:'LunaNode',m:'LFG $SAIH community! Keep mining 💎',t:'05:19'}
+    ],
+    regional: [
+      {u:'Garuda_Hacker',m:'Gas vote harian $SAIH biar makin naik!',t:'05:10'},
+      {u:'NusantaraNode',m:'Swap bolak-balik PTS ⇄ $SAIH sudah aktif.',t:'05:11'},
+      {u:'SumbawaCyber',m:'Ketuk bola kanan pakai palu buat Diamond 💎',t:'05:12'},
+      {u:'JakartaRoot',m:'Semua tombol vote sekarang +0.5 $SAIH!',t:'05:13'},
+      {u:'BandungDev',m:'Aktifkan 10x OC biar poin cepat naik.',t:'05:14'},
+      {u:'BaliValidator',m:'Jangan lupa klaim bonus harian di EARN.',t:'05:15'},
+      {u:'SurabayaOps',m:'Baru beli Quantum Gloves di shop, mantap!',t:'05:16'},
+      {u:'MakassarNode',m:'Siap tempur di turnamen mingguan!',t:'05:17'},
+      {u:'MedanCipher',m:'Sandi Quantum hari ini sudah terbuka?',t:'05:18'},
+      {u:'BorneoMiner',m:'Salam cuan squad Indonesia 🇮🇩🚀',t:'05:19'}
+    ],
+    clan: [
+      {u:'SyndicateLead',m:'Kumpulkan energi untuk Boss Raid malam ini!',t:'05:10'},
+      {u:'ShadowByte',m:'Energy 3750/3750 siap tempur!',t:'05:12'},
+      {u:'Valkyrie_X',m:'Equip Neural Exo-Arm, auto/hr +50%.',t:'05:13'},
+      {u:'GhostProtocol',m:'Target klan minggu ini tembus Top 3!',t:'05:14'},
+      {u:'RoninHacker',m:'Baru setor 50,000 PTS ke pool klan.',t:'05:15'},
+      {u:'CipherQueen',m:'Gunakan 5x OC saat bar energi penuh.',t:'05:16'},
+      {u:'ByteCrusher',m:'Diamond core makin cepat terkumpul 🔨💎',t:'05:17'},
+      {u:'NexusPrime',m:'Siap backup raid jam 8 malam!',t:'05:18'},
+      {u:'OmegaNode',m:'Vote semua tracker biar saldo $SAIH tebal.',t:'05:19'},
+      {u:'SyndicateLead',m:'Solid terus tim! Gas mining-nya 🛡️⚡',t:'05:20'}
+    ]
+  };
+  let cur = 'global', dir = 'PTS_SAIH';
+
+  // Pasang permanent container di luar <main> agar tidak terhapus render loop lama
+  const dock = document.createElement('div');
+  dock.id = 'saih-perm-dock';
+  dock.style.cssText = 'max-width:480px;width:100%;margin:0 auto;padding:0 14px 92px;font-family:monospace;';
+  dock.innerHTML = `
+    <div style="background:#09111a;border:1px solid #1e293b;border-radius:12px;padding:12px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:11px;">
+        <b style="color:#38bdf8;">💬 HACKER TELEGRAM COMMS (10 LIVE)</b><span style="color:#10b981;">● LIVE</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;">
+        <button class="p-tab" data-r="global" style="background:#083344;border:1px solid #06b6d4;color:#22d3ee;padding:7px;border-radius:7px;font-size:11px;font-weight:bold;">🌐 GLOBAL</button>
+        <button class="p-tab" data-r="regional" style="background:#131f30;border:1px solid #263849;color:#94a3b8;padding:7px;border-radius:7px;font-size:11px;font-weight:bold;">🇮🇩 REGIONAL</button>
+        <button class="p-tab" data-r="clan" style="background:#131f30;border:1px solid #263849;color:#94a3b8;padding:7px;border-radius:7px;font-size:11px;font-weight:bold;">🛡️ CLAN</button>
+      </div>
+      <div id="p-feed" style="height:230px;overflow-y:auto;background:#050a10;border:1px solid #172334;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
+      <div style="display:flex;gap:6px;">
+        <input id="p-in" style="flex:1;background:#0f1926;border:1px solid #283b52;color:#fff;padding:8px;border-radius:7px;font-size:12px;" placeholder="Ketik pesan..." />
+        <button id="p-send" style="background:#06b6d4;color:#000;border:none;padding:0 14px;border-radius:7px;font-weight:bold;">SEND</button>
+      </div>
+    </div>
+
+    <div style="background:#09111a;border:1px solid #1e293b;border-radius:12px;padding:12px;">
+      <div style="color:#fbbf24;font-weight:bold;font-size:12px;margin-bottom:4px;">🔄 QUANTUM SWAP (PTS ⇄ $SAIH)</div>
+      <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">Rate: <b style="color:#fff;">100,000 PTS = 1.0000 $SAIH</b></div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input id="p-amt" type="number" value="100000" style="flex:1;background:#0f1926;border:1px solid #283b52;color:#fff;padding:7px;border-radius:7px;font-size:12px;" />
+        <button id="p-dir" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;padding:0 10px;border-radius:7px;font-size:11px;font-weight:bold;">PTS ➔ $SAIH</button>
+      </div>
+      <button id="p-go" style="background:linear-gradient(90deg,#06b6d4,#3b82f6);color:#041019;border:none;padding:9px;border-radius:7px;font-weight:800;font-size:12px;width:100%;">EXECUTE SWAP</button>
+
+      <div style="color:#38bdf8;font-weight:bold;font-size:12px;margin:14px 0 8px;">🛒 CYBER ACCESSORIES SHOP</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="background:#0f1926;border:1px solid #263849;border-radius:9px;padding:9px;text-align:center;">
+          <div style="font-size:20px;">🥽</div><b style="font-size:11px;color:#fff;">AR Cyber Visor</b><div style="font-size:10px;color:#10b981;">+5 Tap Power</div>
+          <button class="p-buy" data-c="50000" data-t="PTS" style="background:#06b6d4;color:#000;border:none;padding:6px;border-radius:6px;font-weight:800;font-size:11px;width:100%;margin-top:6px;">50,000 PTS</button>
+        </div>
+        <div style="background:#0f1926;border:1px solid #263849;border-radius:9px;padding:9px;text-align:center;">
+          <div style="font-size:20px;">🧤</div><b style="font-size:11px;color:#fff;">Quantum Gloves</b><div style="font-size:10px;color:#10b981;">+15 Tap Power</div>
+          <button class="p-buy" data-c="150000" data-t="PTS" style="background:#06b6d4;color:#000;border:none;padding:6px;border-radius:6px;font-weight:800;font-size:11px;width:100%;margin-top:6px;">150,000 PTS</button>
+        </div>
+        <div style="background:#0f1926;border:1px solid #263849;border-radius:9px;padding:9px;text-align:center;">
+          <div style="font-size:20px;">🦾</div><b style="font-size:11px;color:#fff;">Neural Exo-Arm</b><div style="font-size:10px;color:#fbbf24;">+50% Auto/hr</div>
+          <button class="p-buy" data-c="2.5" data-t="SAIH" style="background:#f59e0b;color:#000;border:none;padding:6px;border-radius:6px;font-weight:800;font-size:11px;width:100%;margin-top:6px;">2.5 $SAIH</button>
+        </div>
+        <div style="background:#0f1926;border:1px solid #263849;border-radius:9px;padding:9px;text-align:center;">
+          <div style="font-size:20px;">🛸</div><b style="font-size:11px;color:#fff;">Diamond Drill</b><div style="font-size:10px;color:#fbbf24;">+2x Diamond</div>
+          <button class="p-buy" data-c="5.0" data-t="SAIH" style="background:#f59e0b;color:#000;border:none;padding:6px;border-radius:6px;font-weight:800;font-size:11px;width:100%;margin-top:6px;">5.0 $SAIH</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  function initDock() {
+    const mainEl = document.querySelector('main');
+    if (mainEl && !document.getElementById('saih-perm-dock')) {
+      mainEl.style.paddingBottom = '10px';
+      mainEl.parentNode.insertBefore(dock, mainEl.nextSibling);
+    }
+
+    const draw = () => {
+      const f = document.getElementById('p-feed');
+      if (f) { f.innerHTML = rooms[cur].map(x => `<div style="background:#111d2c;border-left:3px solid #06b6d4;padding:6px 8px;border-radius:6px;font-size:11.5px;color:#e2e8f0;"><div style="font-size:10px;color:#38bdf8;display:flex;justify-content:space-between;"><b>${x.u}</b><span>${x.t}</span></div><div>${x.m}</div></div>`).join(''); f.scrollTop = f.scrollHeight; }
+    };
+    dock.querySelectorAll('.p-tab').forEach(b => b.onclick = () => {
+      dock.querySelectorAll('.p-tab').forEach(x => { x.style.background='#131f30'; x.style.borderColor='#263849'; x.style.color='#94a3b8'; });
+      b.style.background='#083344'; b.style.borderColor='#06b6d4'; b.style.color='#22d3ee';
+      cur = b.dataset.r; draw();
+    });
+    document.getElementById('p-send').onclick = () => {
+      const i = document.getElementById('p-in');
+      if (!i.value.trim()) return;
+      rooms[cur].push({ u: window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name || 'Hacker_You', m: i.value.trim(), t: 'NOW' });
+      i.value = ''; draw();
+    };
+    draw();
+
+    document.getElementById('p-dir').onclick = function() {
+      dir = dir === 'PTS_SAIH' ? 'SAIH_PTS' : 'PTS_SAIH';
+      this.textContent = dir === 'PTS_SAIH' ? 'PTS ➔ $SAIH' : '$SAIH ➔ PTS';
+      document.getElementById('p-amt').value = dir === 'PTS_SAIH' ? '100000' : '1';
+    };
+    document.getElementById('p-go').onclick = () => {
+      const pN = Array.from(document.querySelectorAll('div,span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'TAP NODE');
+      const sN = Array.from(document.querySelectorAll('div,span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'EXTRACT');
+      if (!pN || !sN) return;
+      let pts = parseInt(pN.textContent.replace(/,/g, ''), 10) || 0, saih = parseFloat(sN.textContent.trim()) || 0;
+      const v = parseFloat(document.getElementById('p-amt').value) || 0;
+      if (v <= 0) return;
+      if (dir === 'PTS_SAIH') {
+        if (pts < v) return alert('PTS tidak cukup!');
+        pts -= Math.floor(v);
+        saih += v / 100000;
+      } else {
+        if (saih < v) return alert('Saldo $SAIH tidak cukup!');
+        saih -= v;
+        pts += Math.floor(v * 100000);
+      }
+      pN.textContent = pts.toLocaleString('en-US');
+      sN.textContent = saih.toFixed(4);
+      alert('Swap Berhasil!');
+    };
+
+    dock.querySelectorAll('.p-buy').forEach(b => b.onclick = () => {
+      const pN = Array.from(document.querySelectorAll('div,span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'TAP NODE');
+      const sN = Array.from(document.querySelectorAll('div,span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'EXTRACT');
+      const cost = parseFloat(b.dataset.c);
+      if (b.dataset.t === 'SAIH' && sN) {
+        let c = parseFloat(sN.textContent.trim()) || 0;
+        if (c < cost) return alert('$SAIH tidak cukup!');
+        sN.textContent = (c - cost).toFixed(4);
+      } else if (pN) {
+        let c = parseInt(pN.textContent.replace(/,/g, ''), 10) || 0;
+        if (c < cost) return alert('PTS tidak cukup!');
+        pN.textContent = (c - cost).toLocaleString('en-US');
+      }
+      b.textContent = 'EQUIPPED ✓';
+      b.disabled = true;
+      b.style.background = '#10b981';
+    });
+  }
+
+  setInterval(() => {
+    if (!document.getElementById('saih-perm-dock')) initDock();
+    const mineActive = document.getElementById('tab-mine')?.classList.contains('active');
+    dock.style.display = mineActive ? 'block' : 'none';
+    if (mineActive) {
+      document.querySelectorAll('#tab-mine *').forEach(el => {
+        if (el.children.length <= 2 && /Coinscope|Coinvote|CoinCatapult|CoinBuzzer|CoinMooner|CoinSniper|CoinMun/i.test(el.textContent)) {
+          el.style.display = 'none';
+        }
+      });
+    }
+  }, 400);
+})();
+</script>
+</body>
 
 </html>
 
