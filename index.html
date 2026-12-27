@@ -4201,8 +4201,238 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
 })();
 </script>
 </body>
-</html>
+<script id="saih-v2-override">
+(function() {
+  // 1. CEGAH SCRIPT LAMA MENGEMBALIKAN ANGKA 240.000
+  const _set = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(k, v) {
+    if (/pts|point|score|cyber/i.test(k) && Number(v) === 240000) return;
+    return _set(k, v);
+  };
+
+  // 2. CSS PENDARAN 2 BOLA, PALU DIAMOND, ROKET, SWAP & CHAT 10 PESAN
+  const st = document.createElement('style');
+  st.textContent = `
+    @keyframes glowB { 0%,100%{box-shadow:0 0 18px #06b6d4,inset 0 0 15px rgba(6,182,212,.5)} 50%{box-shadow:0 0 42px #22d3ee,inset 0 0 28px rgba(34,211,238,.85)} }
+    @keyframes glowG { 0%,100%{box-shadow:0 0 18px #f59e0b,inset 0 0 15px rgba(168,85,247,.5)} 50%{box-shadow:0 0 42px #fbbf24,inset 0 0 28px rgba(251,191,36,.85)} }
+    @keyframes tapB { 0%{transform:scale(.94)} 100%{transform:scale(1)} }
+    @keyframes hitD { 0%{transform:translate(-20%,-80%) rotate(-55deg) scale(.8);opacity:1} 50%{transform:translate(-50%,-45%) rotate(25deg) scale(1.35);opacity:1} 100%{transform:translate(-50%,-65%) rotate(0) scale(1);opacity:0} }
+    @keyframes flyR { 0%{transform:translate(-15vw,75vh) rotate(-25deg) scale(.9);opacity:1} 100%{transform:translate(110vw,-20vh) rotate(-25deg) scale(1.5);opacity:0} }
+    .v2-orb-l { animation: glowB 2s infinite ease-in-out !important; border: 2px solid #22d3ee !important; }
+    .v2-orb-r { animation: glowG 2s infinite ease-in-out !important; border: 2px solid #fbbf24 !important; }
+    .v2-tap { animation: tapB .15s ease-out; }
+    .v2-hammer { position:fixed; z-index:99999; pointer-events:none; font-size:36px; animation:hitD .45s ease-out forwards; }
+    .v2-rocket { position:fixed; z-index:99999; pointer-events:none; font-size:40px; font-weight:900; color:#fbbf24; text-shadow:0 0 16px #f59e0b; animation:flyR 1.4s cubic-bezier(.2,.8,.3,1) forwards; }
+    .v2-box { background:#09111a; border:1px solid #1e293b; border-radius:12px; padding:12px; margin-top:10px; font-family:monospace; }
+    .v2-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
+    .v2-tab { background:#131f30; border:1px solid #263849; color:#94a3b8; padding:8px 4px; border-radius:7px; font-size:11px; font-weight:bold; text-align:center; cursor:pointer; }
+    .v2-tab.on { background:#083344; border-color:#06b6d4; color:#22d3ee; }
+    #v2-feed { height:240px; overflow-y:auto; background:#050a10; border:1px solid #172334; border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:6px; margin-bottom:8px; }
+    .v2-msg { background:#111d2c; border-left:3px solid #06b6d4; padding:6px 8px; border-radius:6px; font-size:11.5px; color:#e2e8f0; }
+    .v2-btn { background:linear-gradient(90deg,#06b6d4,#3b82f6); color:#041019; border:none; padding:8px 10px; border-radius:7px; font-weight:800; font-size:11.5px; cursor:pointer; width:100%; margin-top:6px; }
+    .v2-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+    .v2-card { background:#0f1926; border:1px solid #263849; border-radius:9px; padding:9px; text-align:center; }
+  `;
+  document.head.appendChild(st);
+
+  // 3. SUARA SINTESIS (KETUKAN KIRI, PALU DIAMOND KANAN, ROKET)
+  let ac = null;
+  function sfx(m) {
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+      o.connect(g); g.connect(ac.destination);
+      if (m === 'tap') { o.type='sine'; o.frequency.setValueAtTime(520,t); o.frequency.exponentialRampToValueAtTime(780,t+.07); g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.01,t+.07); o.start(t); o.stop(t+.07); }
+      if (m === 'hit') { o.type='triangle'; o.frequency.setValueAtTime(190,t); o.frequency.exponentialRampToValueAtTime(48,t+.14); g.gain.setValueAtTime(.28,t); g.gain.exponentialRampToValueAtTime(.01,t+.14); o.start(t); o.stop(t+.14); }
+      if (m === 'fly') { o.type='sawtooth'; o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(720,t+.45); g.gain.setValueAtTime(.22,t); g.gain.exponentialRampToValueAtTime(.01,t+.45); o.start(t); o.stop(t+.45); }
+    } catch(e){}
+  }
+
+  // 4. ROKET TERBANG SAAT KLIK 2x / 5x / 10x OC
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button, div');
+    if (b && /^(2x|5x|10x)\s*OC$/i.test(b.textContent.trim())) {
+      sfx('fly');
+      const r = document.createElement('div');
+      r.className = 'v2-rocket';
+      r.innerHTML = '🚀 ' + b.textContent.trim().split(' ')[0];
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 1450);
+    }
+  }, true);
+
+  // 5. DATA 10 CHAT PER GRUP
+  const rooms = {
+    global: [
+      {u:'Node_882 [VIP]',m:'Vote reward upgraded to +0.5 $SAIH! 🚀',t:'01:05'},
+      {u:'CryptoViper',m:'Swapped 200,000 PTS to 2.0 $SAIH!',t:'01:09'},
+      {u:'ZeroCool_99',m:'10x OC rocket animation is fire 🔥',t:'01:12'},
+      {u:'AlphaMiner',m:'Mining Diamond on right orb with hammer 🔨💎',t:'01:15'},
+      {u:'SatoshiGhost',m:'Coinscope + Coinvote done, +1.0 $SAIH!',t:'01:18'},
+      {u:'NeonRider',m:'Anyone cracked today Quantum Cipher?',t:'01:21'},
+      {u:'SAIH_Mod ✓',m:'Use Quantum Swap below for PTS ⇄ $SAIH.',t:'01:25'},
+      {u:'CyberNinja',m:'Equipped AR Cyber Visor from shop!',t:'01:30'},
+      {u:'DarkNet_ID',m:'Pushing rank before tournament ends!',t:'01:36'},
+      {u:'LunaNode',m:'LFG $SAIH community! Keep mining 💎',t:'01:42'}
+    ],
+    regional: [
+      {u:'Garuda_Hacker',m:'Gas vote harian $SAIH biar makin naik!',t:'01:06'},
+      {u:'NusantaraNode',m:'Swap bolak-balik PTS ⇄ $SAIH sudah aktif.',t:'01:14'},
+      {u:'SumbawaCyber',m:'Ketuk bola kanan pakai palu buat Diamond 💎',t:'01:20'},
+      {u:'JakartaRoot',m:'Semua tombol vote sekarang +0.5 $SAIH!',t:'01:27'},
+      {u:'BandungDev',m:'Aktifkan 10x OC biar poin cepat naik.',t:'01:33'},
+      {u:'BaliValidator',m:'Jangan lupa klaim bonus harian di EARN.',t:'01:39'},
+      {u:'SurabayaOps',m:'Baru beli Quantum Gloves di shop, mantap!',t:'01:41'},
+      {u:'MakassarNode',m:'Siap tempur di turnamen mingguan!',t:'01:44'},
+      {u:'MedanCipher',m:'Sandi Quantum hari ini sudah terbuka?',t:'01:45'},
+      {u:'BorneoMiner',m:'Salam cuan squad Indonesia 🇮🇩🚀',t:'01:46'}
+    ],
+    clan: [
+      {u:'SyndicateLead',m:'Kumpulkan energi untuk Boss Raid malam ini!',t:'01:02'},
+      {u:'ShadowByte',m:'Energy 750/750 siap tempur!',t:'01:10'},
+      {u:'Valkyrie_X',m:'Equip Neural Exo-Arm, auto/hr +50%.',t:'01:17'},
+      {u:'GhostProtocol',m:'Target klan minggu ini tembus Top 3!',t:'01:24'},
+      {u:'RoninHacker',m:'Baru setor 50,000 PTS ke pool klan.',t:'01:29'},
+      {u:'CipherQueen',m:'Gunakan 5x OC saat bar energi penuh.',t:'01:35'},
+      {u:'ByteCrusher',m:'Diamond core makin cepat terkumpul 🔨💎',t:'01:38'},
+      {u:'NexusPrime',m:'Siap backup raid jam 8 malam!',t:'01:40'},
+      {u:'OmegaNode',m:'Vote semua tracker biar saldo $SAIH tebal.',t:'01:43'},
+      {u:'SyndicateLead',m:'Solid terus tim! Gas mining-nya 🛡️⚡',t:'01:46'}
+    ]
+  };
+  let tab = 'global', swDir = 'PTS_SAIH';
+
+  // 6. LOOP PENYELARAS BOLA, PALU DIAMOND, SWAP, SHOP & CHAT
+  setInterval(() => {
+    const pEl = Array.from(document.querySelectorAll('div,span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'TAP NODE');
+    const tEl = Array.from(document.querySelectorAll('div,h1,h2')).find(e => e.previousElementSibling && e.previousElementSibling.textContent.includes('RANK:'));
+    const cEl = Array.from(document.querySelectorAll('div,span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'EXTRACT');
+
+    // A. Kunci angka atas agar ikut bola kiri
+    if (pEl && tEl && tEl.textContent.trim() !== pEl.textContent.trim()) {
+      tEl.textContent = pEl.textContent.trim();
+    }
+
+    // B. Bola Kiri: Pendaran & Ketukan saja (tanpa palu)
+    if (pEl) {
+      const lOrb = pEl.closest('div[style*="border-radius"],div[class*="rounded"]') || pEl.parentElement;
+      if (lOrb && !lOrb.dataset.v2L) {
+        lOrb.dataset.v2L = '1';
+        lOrb.classList.add('v2-orb-l');
+        lOrb.addEventListener('pointerdown', () => {
+          sfx('tap'); lOrb.classList.remove('v2-tap'); void lOrb.offsetWidth; lOrb.classList.add('v2-tap');
+        });
+      }
+    }
+
+    // C. Bola Kanan: Palu 🔨 menggali Diamond 💎
+    if (cEl) {
+      const rOrb = cEl.closest('div[style*="border-radius"],div[class*="rounded"]') || cEl.parentElement;
+      if (rOrb && !rOrb.dataset.v2R) {
+        rOrb.dataset.v2R = '1';
+        rOrb.classList.add('v2-orb-r');
+        rOrb.addEventListener('pointerdown', (ev) => {
+          sfx('hit');
+          const h = document.createElement('div');
+          h.className = 'v2-hammer'; h.textContent = '🔨💎';
+          h.style.left = (ev.clientX || 260) + 'px'; h.style.top = (ev.clientY || 350) + 'px';
+          document.body.appendChild(h); setTimeout(() => h.remove(), 460);
+        });
+      }
+    }
+
+    // D. Pasang Chat 10 Pesan + Swap Bolak-Balik + Shop Accessories
+    const host = document.getElementById('saih-tg-chat') || document.getElementById('saih-cipher-btn') || (pEl && pEl.closest('div').parentElement);
+    if (host && !document.getElementById('v2-market')) {
+      const oldChat = document.getElementById('saih-tg-chat');
+      if (oldChat) oldChat.remove();
+
+      const ui = document.createElement('div');
+      ui.id = 'v2-market';
+      ui.innerHTML = `
+        <div class="v2-box">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:11px;">
+            <b style="color:#38bdf8;">💬 HACKER TELEGRAM COMMS (10 LIVE)</b><span style="color:#10b981;">● LIVE</span>
+          </div>
+          <div class="v2-tabs">
+            <div class="v2-tab on" data-r="global">🌐 GLOBAL</div>
+            <div class="v2-tab" data-r="regional">🇮🇩 REGIONAL</div>
+            <div class="v2-tab" data-r="clan">🛡️ CLAN</div>
+          </div>
+          <div id="v2-feed"></div>
+          <div style="display:flex;gap:6px;">
+            <input id="v2-in" style="flex:1;background:#0f1926;border:1px solid #283b52;color:#fff;padding:8px;border-radius:7px;font-size:12px;" placeholder="Ketik pesan..." />
+            <button id="v2-send" style="background:#06b6d4;color:#000;border:none;padding:0 14px;border-radius:7px;font-weight:bold;cursor:pointer;">SEND</button>
+          </div>
+        </div>
+        <div class="v2-box">
+          <div style="color:#fbbf24;font-weight:bold;font-size:12px;margin-bottom:6px;">🔄 QUANTUM SWAP (PTS ⇄ $SAIH)</div>
+          <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">Rate: <b style="color:#fff;">100,000 PTS = 1.0000 $SAIH</b></div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <input id="v2-sw-val" type="number" value="100000" style="flex:1;background:#0f1926;border:1px solid #283b52;color:#fff;padding:7px;border-radius:7px;font-size:12px;" />
+            <button id="v2-sw-dir" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;padding:0 10px;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer;">PTS ➔ $SAIH</button>
+          </div>
+          <button id="v2-sw-btn" class="v2-btn">EXECUTE SWAP</button>
+          <div style="color:#38bdf8;font-weight:bold;font-size:12px;margin:14px 0 6px;">🛒 CYBER ACCESSORIES SHOP</div>
+          <div class="v2-grid">
+            <div class="v2-card"><div style="font-size:20px;">🥽</div><b style="font-size:11px;color:#fff;">AR Cyber Visor</b><div style="font-size:10px;color:#10b981;">+5 Tap Power</div><button class="v2-btn v2-buy" data-c="50000" data-t="PTS">50,000 PTS</button></div>
+            <div class="v2-card"><div style="font-size:20px;">🧤</div><b style="font-size:11px;color:#fff;">Quantum Gloves</b><div style="font-size:10px;color:#10b981;">+15 Tap Power</div><button class="v2-btn v2-buy" data-c="150000" data-t="PTS">150,000 PTS</button></div>
+            <div class="v2-card"><div style="font-size:20px;">🦾</div><b style="font-size:11px;color:#fff;">Neural Exo-Arm</b><div style="font-size:10px;color:#fbbf24;">+50% Auto/hr</div><button class="v2-btn v2-buy" data-c="2.5" data-t="SAIH">2.5 $SAIH</button></div>
+            <div class="v2-card"><div style="font-size:20px;">🛸</div><b style="font-size:11px;color:#fff;">Diamond Drill</b><div style="font-size:10px;color:#fbbf24;">+2x Diamond</div><button class="v2-btn v2-buy" data-c="5.0" data-t="SAIH">5.0 $SAIH</button></div>
+          </div>
+        </div>
+      `;
+      host.parentNode.insertBefore(ui, host.nextSibling);
+
+      const draw = () => {
+        const f = document.getElementById('v2-feed');
+        if (f) { f.innerHTML = rooms[tab].map(x => `<div class="v2-msg"><div style="font-size:10px;color:#38bdf8;display:flex;justify-content:space-between;"><b>${x.u}</b><span>${x.t}</span></div><div>${x.m}</div></div>`).join(''); f.scrollTop = f.scrollHeight; }
+      };
+      ui.querySelectorAll('.v2-tab').forEach(b => b.onclick = () => {
+        ui.querySelectorAll('.v2-tab').forEach(x => x.classList.remove('on'));
+        b.classList.add('on'); tab = b.dataset.r; draw();
+      });
+      document.getElementById('v2-send').onclick = () => {
+        const i = document.getElementById('v2-in');
+        if (!i.value.trim()) return;
+        rooms[tab].push({ u: window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name || 'Hacker_You', m: i.value.trim(), t: 'NOW' });
+        i.value = ''; draw();
+      };
+      draw();
+
+      document.getElementById('v2-sw-dir').onclick = function() {
+        swDir = swDir === 'PTS_SAIH' ? 'SAIH_PTS' : 'PTS_SAIH';
+        this.textContent = swDir === 'PTS_SAIH' ? 'PTS ➔ $SAIH' : '$SAIH ➔ PTS';
+        document.getElementById('v2-sw-val').value = swDir === 'PTS_SAIH' ? '100000' : '1';
+      };
+      document.getElementById('v2-sw-btn').onclick = () => {
+        const pN = Array.from(document.querySelectorAll('div,span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'TAP NODE');
+        const sN = Array.from(document.querySelectorAll('div,span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'EXTRACT');
+        if (!pN || !sN) return;
+        let pts = parseInt(pN.textContent.replace(/,/g, ''), 10) || 0, saih = parseFloat(sN.textContent.trim()) || 0;
+        const v = parseFloat(document.getElementById('v2-sw-val').value) || 0;
+        if (v <= 0) return;
+        if (swDir === 'PTS_SAIH') { if (pts < v) return alert('PTS tidak cukup!'); pts -= Math.floor(v); saih += v / 100000; }
+        else { if (saih < v) return alert('Saldo $SAIH tidak cukup!'); saih -= v; pts += Math.floor(v * 100000); }
+        pN.textContent = pts.toLocaleString('en-US'); sN.textContent = saih.toFixed(4);
+        sfx('fly'); alert('Swap Berhasil!');
+      };
+
+      ui.querySelectorAll('.v2-buy').forEach(b => b.onclick = () => {
+        const pN = Array.from(document.querySelectorAll('div,span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'TAP NODE');
+        const sN = Array.from(document.querySelectorAll('div,span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'EXTRACT');
+        const cost = parseFloat(b.dataset.c);
+        if (b.dataset.t === 'SAIH' && sN) { let cur = parseFloat(sN.textContent.trim()) || 0; if (cur < cost) return alert('$SAIH tidak cukup!'); sN.textContent = (cur - cost).toFixed(4); }
+        else if (pN) { let cur = parseInt(pN.textContent.replace(/,/g, ''), 10) || 0; if (cur < cost) return alert('PTS tidak cukup!'); pN.textContent = (cur - cost).toLocaleString('en-US'); }
+        b.textContent = 'EQUIPPED ✓'; b.disabled = true; b.style.background = '#10b981'; sfx('hit');
+      });
+    }
+  }, 500);
+})();
+</script>
+</body>
 
 </html>
+
 
 
