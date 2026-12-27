@@ -3755,6 +3755,141 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
 </script>
 </body>
 </html>
+<script id="saih-v2-master-fix">
+(function() {
+  // 1. CSS TAMPILAN BARU (VOTE BESAR, CIPHER BUTTON, TELEGRAM CHAT)
+  const css = `
+    .saih-vote-big { padding: 14px 8px !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 4px !important; }
+    .saih-vote-big b { font-size: 15px !important; color: #fff !important; letter-spacing: 0.5px; }
+    .saih-vote-big span { font-size: 13px !important; font-weight: 800 !important; color: #fbbf24 !important; }
+    #saih-cipher-btn { width: 100%; background: linear-gradient(90deg, #064e3b, #0e7490); border: 1px solid #10b981; color: #6ee7b7; padding: 13px 15px; border-radius: 10px; font-family: monospace; font-size: 13px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin: 10px 0; }
+    #saih-tg-chat { background: #09111a; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-top: 10px; font-family: monospace; }
+    .saih-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .saih-tab { background: #131f30; border: 1px solid #263849; color: #94a3b8; padding: 8px 4px; border-radius: 7px; font-size: 11px; font-weight: bold; text-align: center; cursor: pointer; }
+    .saih-tab.active { background: #083344; border-color: #06b6d4; color: #22d3ee; }
+    #saih-feed { height: 140px; overflow-y: auto; background: #050a10; border: 1px solid #172334; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .saih-msg { background: #111d2c; border-left: 3px solid #06b6d4; padding: 6px 8px; border-radius: 6px; font-size: 11.5px; color: #e2e8f0; }
+    .saih-msg.clan { border-left-color: #a855f7; }
+    .saih-msg.regional { border-left-color: #10b981; }
+  `;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  // 2. DATA CHAT TELEGRAM HACKER
+  const chats = {
+    global: [
+      { u: 'Node_882 [VIP]', m: 'Vote reward upgraded to +0.5 $SAIH! 🚀', t: '01:05' },
+      { u: 'SAIH_Admin ✓', m: 'Welcome to Hacker Comms v2.0!', t: '01:08' }
+    ],
+    regional: [
+      { u: 'Garuda_Hacker', m: 'Gas vote harian $SAIH biar cepat cair!', t: '01:06' }
+    ],
+    clan: [
+      { u: 'SyndicateLead', m: 'Kumpulkan energi untuk Raid malam ini!', t: '01:02' }
+    ]
+  };
+  let curTab = 'global';
+
+  // 3. FUNGSI UTAMA (BERJALAN TIAP 500ms)
+  setInterval(() => {
+    // A. SINKRONKAN ANGKA PTS AGAR TIDAK LOMPAT-LOMPAT
+    const circlePtsEl = Array.from(document.querySelectorAll('div, span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'TAP NODE');
+    const topPtsEl = Array.from(document.querySelectorAll('div, h1, h2')).find(e => e.previousElementSibling && e.previousElementSibling.textContent.includes('RANK:'));
+    if (circlePtsEl && topPtsEl) {
+      const realPtsText = circlePtsEl.textContent.trim();
+      if (topPtsEl.textContent.trim() !== realPtsText) {
+        topPtsEl.textContent = realPtsText; // Paksa angka atas ikut angka asli di lingkaran
+      }
+      const cleanNum = parseInt(realPtsText.replace(/,/g, ''), 10);
+      if (!isNaN(cleanNum)) {
+        // Timpa key penyimpanan lama agar angka 240.000 tidak muncul lagi
+        ['saih_pts', 'cyberPts', 'points', 'score', 'saihPoints'].forEach(k => {
+          if (localStorage.getItem(k) !== null) localStorage.setItem(k, cleanNum);
+        });
+      }
+    }
+
+    // B. UBAH CIPHER JADI TOMBOL & MUNCULKAN TELEGRAM CHAT
+    const cipherInput = document.querySelector('input[placeholder*="cipher" i]');
+    if (cipherInput && !document.getElementById('saih-cipher-btn')) {
+      const box = cipherInput.closest('div').parentElement;
+      if (box) {
+        box.style.display = 'none';
+        const btn = document.createElement('button');
+        btn.id = 'saih-cipher-btn';
+        btn.innerHTML = `<span>🔐 DAILY QUANTUM CIPHER</span><span style="background:#022c22;padding:3px 8px;border-radius:6px;">+25,000 PTS ▼</span>`;
+        btn.onclick = () => {
+          const open = box.style.display === 'none';
+          box.style.display = open ? 'block' : 'none';
+          btn.lastElementChild.textContent = open ? 'TUTUP ▲' : '+25,000 PTS ▼';
+        };
+        box.parentNode.insertBefore(btn, box);
+
+        // Tambah Telegram Chat tepat di bawahnya
+        const chatDiv = document.createElement('div');
+        chatDiv.id = 'saih-tg-chat';
+        chatDiv.innerHTML = `
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:11px;">
+            <b style="color:#38bdf8;">💬 HACKER TELEGRAM COMMS</b>
+            <span style="color:#10b981;">● LIVE</span>
+          </div>
+          <div class="saih-tabs">
+            <div class="saih-tab active" data-c="global">🌐 GLOBAL</div>
+            <div class="saih-tab" data-c="regional">🇮🇩 REGIONAL</div>
+            <div class="saih-tab" data-c="clan">🛡️ CLAN</div>
+          </div>
+          <div id="saih-feed"></div>
+          <div style="display:flex;gap:6px;">
+            <input id="saih-cin" style="flex:1;background:#0f1926;border:1px solid #283b52;color:#fff;padding:8px;border-radius:7px;font-size:12px;" placeholder="Ketik pesan..." />
+            <button id="saih-csend" style="background:#06b6d4;color:#000;border:none;padding:0 14px;border-radius:7px;font-weight:bold;cursor:pointer;">SEND</button>
+          </div>
+        `;
+        box.parentNode.insertBefore(chatDiv, box.nextSibling);
+
+        const drawChat = () => {
+          const feed = document.getElementById('saih-feed');
+          feed.innerHTML = chats[curTab].map(x => `<div class="saih-msg ${curTab}"><div style="font-size:10px;color:#38bdf8;display:flex;justify-content:space-between;"><b>${x.u}</b><span>${x.t}</span></div><div>${x.m}</div></div>`).join('');
+          feed.scrollTop = feed.scrollHeight;
+        };
+        chatDiv.querySelectorAll('.saih-tab').forEach(t => t.onclick = () => {
+          chatDiv.querySelectorAll('.saih-tab').forEach(x => x.classList.remove('active'));
+          t.classList.add('active'); curTab = t.dataset.c; drawChat();
+        });
+        document.getElementById('saih-csend').onclick = () => {
+          const inp = document.getElementById('saih-cin');
+          if (!inp.value.trim()) return;
+          const u = window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name || 'Hacker_You';
+          chats[curTab].push({ u, m: inp.value.trim(), t: 'NOW' });
+          inp.value = ''; drawChat();
+        };
+        drawChat();
+      }
+    }
+
+    // C. BESARKAN TOMBOL VOTE & NAIKKAN HADIAH JADI +0.5 $SAIH
+    document.querySelectorAll('*').forEach(el => {
+      if (el.children.length === 0 && el.textContent.includes('0.02')) {
+        el.textContent = el.textContent.replace(/0\.02/g, '0.5');
+      }
+    });
+    const sites = ['Coinscope', 'CoinCatapult', 'Coinvote', 'CoinBuzzer', 'CoinMooner', 'CoinSniper', 'CoinMun'];
+    document.querySelectorAll('button, a, div').forEach(el => {
+      const found = sites.find(s => el.textContent.includes(s));
+      if (found && el.children.length <= 2 && !el.dataset.v2Done) {
+        el.dataset.v2Done = '1';
+        el.classList.add('saih-vote-big');
+        el.innerHTML = `<b>🔥 ${found}</b><span>+0.5 $SAIH</span>`;
+        el.addEventListener('click', () => {
+          const coreEl = Array.from(document.querySelectorAll('div, span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'EXTRACT');
+          if (coreEl) {
+            const cur = parseFloat(coreEl.textContent.trim()) || 0;
+            coreEl.textContent = (cur + 0.48).toFixed(4); // Tambah sisa 0.48 agar total naik +0.5000
+          }
+        });
+      }
+    });
+  }, 500);
+})();
+</script>
 
 </html>
 
