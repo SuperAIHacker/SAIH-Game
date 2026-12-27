@@ -1348,6 +1348,403 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
 })();
 </script>
 </body>
+<style id="saih-ultra-style">
+  #dualHeaderGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 8px 0 10px 0;
+    padding: 10px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .hdr-col { text-align: center; }
+  .hdr-col:first-child { border-right: 1px solid rgba(148, 163, 184, 0.25); }
+  #diffBar {
+    display: flex;
+    gap: 5px;
+    margin: 8px 0;
+    justify-content: space-between;
+  }
+  .diff-btn {
+    flex: 1;
+    padding: 6px 4px;
+    font-size: 9px;
+    font-weight: 800;
+    border-radius: 8px;
+    border: 1px solid rgba(148,163,184,0.3);
+    background: rgba(15,23,42,0.8);
+    color: #94a3b8;
+    cursor: pointer;
+  }
+  .diff-btn.active {
+    color: #fff;
+    border-color: #f43f5e;
+    background: linear-gradient(135deg, #be123c, #7e22ce);
+    box-shadow: 0 0 12px rgba(244, 63, 94, 0.5);
+  }
+  #dualOrbsArena {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin: 10px 0;
+    padding: 18px 6px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: radial-gradient(circle at center, rgba(14,165,233,0.16), rgba(15,23,42,0.55));
+  }
+  .cyber-orb {
+    position: relative;
+    width: 136px;
+    height: 136px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.06s ease, filter 0.08s ease;
+    z-index: 2;
+  }
+  .cyber-orb.orb-hit { transform: scale(0.9); filter: brightness(1.5); }
+  .orb-pts {
+    background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7 55%, #0f172a 90%);
+    border: 2.5px solid #7dd3fc;
+    box-shadow: 0 0 28px rgba(56,189,248,0.85), inset 0 0 20px rgba(186,230,253,0.75);
+    animation: glowBlue 2s infinite ease-in-out;
+  }
+  .orb-saih {
+    background: radial-gradient(circle at 30% 30%, #f59e0b, #9333ea 60%, #1e1b4b 92%);
+    border: 2.5px solid #fde047;
+    box-shadow: 0 0 28px rgba(245,158,11,0.85), inset 0 0 20px rgba(254,240,138,0.75);
+    animation: glowGold 2s infinite ease-in-out 1s;
+  }
+  @keyframes glowBlue {
+    0%, 100% { box-shadow: 0 0 22px rgba(56,189,248,0.75), inset 0 0 18px rgba(186,230,253,0.6); }
+    50% { box-shadow: 0 0 40px rgba(56,189,248,1), inset 0 0 28px rgba(224,242,254,0.95); }
+  }
+  @keyframes glowGold {
+    0%, 100% { box-shadow: 0 0 22px rgba(245,158,11,0.75), inset 0 0 18px rgba(254,240,138,0.6); }
+    50% { box-shadow: 0 0 40px rgba(245,158,11,1), inset 0 0 28px rgba(254,249,195,0.95); }
+  }
+  .pickaxe-swing { animation: swingAxe 0.18s ease-out; }
+  @keyframes swingAxe {
+    0% { transform: rotate(0deg) scale(1); }
+    45% { transform: rotate(-38deg) scale(1.25); }
+    100% { transform: rotate(0deg) scale(1); }
+  }
+  .orb-float-pop {
+    position: absolute;
+    font-size: 14px;
+    font-weight: 900;
+    pointer-events: none;
+    z-index: 6;
+    text-shadow: 0 0 8px #000;
+    animation: popFloat 0.7s ease-out forwards;
+  }
+  @keyframes popFloat {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-48px); opacity: 0; }
+  }
+  .flying-jet {
+    position: fixed;
+    width: 115px;
+    height: 115px;
+    pointer-events: none;
+    z-index: 9999;
+    filter: drop-shadow(0 0 18px #facc15);
+    animation: jetFly 1.2s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  }
+  @keyframes jetFly {
+    0% { left: -120px; top: 65%; transform: rotate(-18deg) scale(0.85); opacity: 0; }
+    15% { opacity: 1; }
+    100% { left: 108%; top: 16%; transform: rotate(-18deg) scale(1.3); opacity: 0; }
+  }
+  #firewallAlert {
+    display: none;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 12px;
+    background: rgba(159, 18, 57, 0.94);
+    border: 1.5px solid #fb7185;
+    color: #fff;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+  }
+</style>
+
+<script id="saih-ultra-addon">
+(function () {
+  const DIFF_MODES = {
+    BEGINNER: { label: "BEGINNER", mult: 1, heatRate: 1.5, coolRate: 14, breachChance: 0.015 },
+    HACKER:   { label: "HACKER",   mult: 1.8, heatRate: 3.5, coolRate: 11, breachChance: 0.04 },
+    QUANTUM:  { label: "QUANTUM",  mult: 3.2, heatRate: 6.5, coolRate: 8, breachChance: 0.07 },
+    ULTRA:    { label: "ULTRA HELL", mult: 6.0, heatRate: 10, coolRate: 6, breachChance: 0.11 }
+  };
+  let curDiff = localStorage.getItem("SAIH_DIFF_MODE") || "HACKER";
+  let coreHeat = 0;
+  let isJammed = false;
+  let breachTimer = null;
+  let audioCtx = null;
+
+  function playPickaxeSound(isSaih) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc1.type = isSaih ? "triangle" : "sawtooth";
+      osc1.frequency.setValueAtTime(isSaih ? 920 : 280, now);
+      osc1.frequency.exponentialRampToValueAtTime(isSaih ? 1850 : 95, now + 0.08);
+
+      osc2.type = "square";
+      osc2.frequency.setValueAtTime(isSaih ? 1480 : 410, now);
+      osc2.frequency.exponentialRampToValueAtTime(120, now + 0.06);
+
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc1.start(now); osc2.start(now);
+      osc1.stop(now + 0.09); osc2.stop(now + 0.09);
+    } catch (e) {}
+  }
+
+  function launchJet(mult) {
+    const old = document.querySelector(".flying-jet");
+    if (old) old.remove();
+    const jet = document.createElement("div");
+    jet.className = "flying-jet";
+    jet.innerHTML = `<svg viewBox="0 0 120 120" width="115" height="115">
+      <polygon points="10,65 55,48 110,58 55,72" fill="#38bdf8" stroke="#fff" stroke-width="2"/>
+      <polygon points="35,52 22,22 58,50" fill="#f59e0b" stroke="#fde047" stroke-width="1.5"/>
+      <polygon points="35,68 22,98 58,70" fill="#9333ea" stroke="#f0abfc" stroke-width="1.5"/>
+      <text x="45" y="34" fill="#fde047" font-size="22" font-weight="900" font-family="monospace">${mult}X</text>
+    </svg>`;
+    document.body.appendChild(jet);
+    setTimeout(() => jet.remove(), 1250);
+  }
+
+  function popText(parent, txt, col) {
+    const el = document.createElement("div");
+    el.className = "orb-float-pop";
+    el.textContent = txt;
+    el.style.color = col;
+    el.style.left = (25 + Math.random() * 55) + "px";
+    el.style.top = (20 + Math.random() * 25) + "px";
+    parent.appendChild(el);
+    setTimeout(() => el.remove(), 710);
+  }
+
+  function triggerFirewallBreach() {
+    if (isJammed) return;
+    isJammed = true;
+    let timeLeft = 5;
+    const alertBox = document.getElementById("firewallAlert");
+    if (!alertBox) return;
+    alertBox.style.display = "block";
+    alertBox.innerHTML = `
+      🚨 CORE OVERHEAT (<span id="breachSec">${timeLeft}</span>s)! Tap 1-Click Override for Bonus:
+      <div style="margin-top:6px;">
+        <button id="breachSolveBtn" type="button" style="padding:7px 16px;border-radius:8px;border:none;background:#fde047;color:#000;font-weight:900;font-size:12px;cursor:pointer;">⚡ OVERRIDE & COOL (+500 PTS)</button>
+      </div>
+    `;
+
+    clearInterval(breachTimer);
+    breachTimer = setInterval(() => {
+      timeLeft--;
+      const secEl = document.getElementById("breachSec");
+      if (secEl) secEl.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        clearInterval(breachTimer);
+        isJammed = false;
+        coreHeat = 35;
+        alertBox.style.display = "none";
+      }
+    }, 1000);
+
+    document.getElementById("breachSolveBtn").onclick = () => {
+      clearInterval(breachTimer);
+      isJammed = false;
+      coreHeat = 0;
+      alertBox.style.display = "none";
+      playPickaxeSound(true);
+      try {
+        const raw = JSON.parse(localStorage.getItem("SAIH_CYBER_TAP_V2_STATE") || "{}");
+        raw.points = (raw.points || 0) + 500;
+        localStorage.setItem("SAIH_CYBER_TAP_V2_STATE", JSON.stringify(raw));
+      } catch (e) {}
+    };
+  }
+
+  function initUltraGame() {
+    const ptsEl = document.getElementById("pointsVal");
+    const tapZone = document.getElementById("tapZone");
+    if (!ptsEl || !tapZone || document.getElementById("dualOrbsArena")) return;
+
+    const cardBox = ptsEl.parentElement;
+    const grid = document.createElement("div");
+    grid.id = "dualHeaderGrid";
+    grid.innerHTML = `
+      <div class="hdr-col">
+        <div style="font-size:10px;color:#38bdf8;font-weight:800;">⚡ CYBER PTS</div>
+        <div id="hdrPtsMirror" style="font-size:22px;font-weight:900;color:#fff;margin-top:2px;">0</div>
+        <div style="font-size:9px;color:#7dd3fc;">PASSIVE: <span id="ptsPassRate">0</span>/s</div>
+      </div>
+      <div class="hdr-col">
+        <div style="font-size:10px;color:#fde047;font-weight:800;">⛏️ $SAIH MINED</div>
+        <div id="hdrSaihMirror" style="font-size:22px;font-weight:900;color:#fde047;margin-top:2px;">0.0000</div>
+        <div style="font-size:9px;color:#fcd34d;">PASSIVE: +<span id="saihPassRate">0.0000</span>/s</div>
+      </div>
+    `;
+    ptsEl.style.display = "none";
+    cardBox.insertBefore(grid, ptsEl);
+
+    const diffBar = document.createElement("div");
+    diffBar.id = "diffBar";
+    Object.keys(DIFF_MODES).forEach((k) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "diff-btn" + (k === curDiff ? " active" : "");
+      b.textContent = DIFF_MODES[k].label;
+      b.onclick = () => {
+        curDiff = k;
+        localStorage.setItem("SAIH_DIFF_MODE", k);
+        document.querySelectorAll(".diff-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        playPickaxeSound(true);
+      };
+      diffBar.appendChild(b);
+    });
+    cardBox.appendChild(diffBar);
+
+    const alertBox = document.createElement("div");
+    alertBox.id = "firewallAlert";
+    tapZone.parentNode.insertBefore(alertBox, tapZone);
+
+    tapZone.style.display = "none";
+    const oldP = document.getElementById("dualTapPanel");
+    if (oldP) oldP.style.display = "none";
+
+    const arena = document.createElement("div");
+    arena.id = "dualOrbsArena";
+    arena.innerHTML = `<div id="orbPtsBtn" class="cyber-orb orb-pts"><div style="font-size:28px;">⚡</div><div style="font-size:11px;font-weight:800;color:#e0f2fe;margin-top:3px;">CYBER PTS</div><div id="orbPtsVal" style="font-size:14px;font-weight:900;color:#fff;">0</div><div style="font-size:9px;color:#bae6fd;">HACK CORE</div></div><div id="orbSaihBtn" class="cyber-orb orb-saih"><div id="pickaxeIcon" style="font-size:30px;">⛏️</div><div style="font-size:11px;font-weight:800;color:#fef08a;margin-top:3px;">MINE $SAIH</div><div id="orbSaihVal" style="font-size:14px;font-weight:900;color:#fff;">0.0000</div><div style="font-size:9px;color:#fde047;">HEAT: <span id="heatPct">0%</span></div></div>`;
+    tapZone.parentNode.insertBefore(arena, tapZone);
+
+    const orbPts = document.getElementById("orbPtsBtn");
+    const orbSaih = document.getElementById("orbSaihBtn");
+    const axeIcon = document.getElementById("pickaxeIcon");
+
+    function getOc() {
+      const a = document.querySelector(".oc-btn.active");
+      return a ? (parseInt(a.dataset.oc, 10) || 1) : 1;
+    }
+
+    function handleHeatAndBreach() {
+      const cfg = DIFF_MODES[curDiff];
+      coreHeat = Math.min(100, coreHeat + cfg.heatRate);
+      if (coreHeat >= 100 || Math.random() < cfg.breachChance) {
+        triggerFirewallBreach();
+      }
+    }
+
+    orbPts.addEventListener("pointerdown", (e) => {
+      if (isJammed) return playPickaxeSound(false);
+      playPickaxeSound(false);
+      orbPts.classList.add("orb-hit");
+      setTimeout(() => orbPts.classList.remove("orb-hit"), 80);
+      tapZone.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: e.clientX, clientY: e.clientY }));
+      const oc = getOc();
+      popText(orbPts, `+${Math.floor(oc * DIFF_MODES[curDiff].mult)} PTS`, "#7dd3fc");
+      if (oc >= 2) launchJet(oc);
+      handleHeatAndBreach();
+    });
+
+    orbSaih.addEventListener("pointerdown", () => {
+      if (isJammed) return playPickaxeSound(false);
+      playPickaxeSound(true);
+      orbSaih.classList.add("orb-hit");
+      axeIcon.classList.remove("pickaxe-swing");
+      void axeIcon.offsetWidth;
+      axeIcon.classList.add("pickaxe-swing");
+      setTimeout(() => orbSaih.classList.remove("orb-hit"), 80);
+
+      const oc = getOc();
+      const isVip = (document.body.innerText || "").includes("VIP NODE");
+      const gain = 0.0025 * oc * DIFF_MODES[curDiff].mult * (isVip ? 1.25 : 1);
+      let bal = parseFloat(localStorage.getItem("SAIH_EXTRACTED_BALANCE_V2") || "0") || 0;
+      bal += gain;
+      localStorage.setItem("SAIH_EXTRACTED_BALANCE_V2", bal.toFixed(4));
+      popText(orbSaih, `+${gain.toFixed(4)} $SAIH`, "#fde047");
+      if (oc >= 2) launchJet(oc);
+      handleHeatAndBreach();
+    });
+
+    document.querySelectorAll(".oc-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        const oc = parseInt(b.dataset.oc, 10) || 1;
+        playPickaxeSound(true);
+        if (oc >= 2) launchJet(oc);
+      });
+    });
+
+    setInterval(() => {
+      const raw = JSON.parse(localStorage.getItem("SAIH_CYBER_TAP_V2_STATE") || "{}");
+      const isVip = (document.body.innerText || "").includes("VIP NODE");
+      const autoLvl = raw.autoLvl || 0;
+      const shards = raw.shards || 0;
+      const mult = (1 + shards * 0.25 + (isVip ? 0.25 : 0)) * DIFF_MODES[curDiff].mult;
+
+      const passiveSaihPerSec = (0.0005 + autoLvl * 0.0008) * mult;
+      let bal = parseFloat(localStorage.getItem("SAIH_EXTRACTED_BALANCE_V2") || "0") || 0;
+      if (!isJammed) {
+        bal += passiveSaihPerSec;
+        localStorage.setItem("SAIH_EXTRACTED_BALANCE_V2", bal.toFixed(4));
+        coreHeat = Math.max(0, coreHeat - DIFF_MODES[curDiff].coolRate);
+      }
+
+      const pts = Math.floor(raw.points || 0);
+      const ptsPass = Math.floor(autoLvl * 2 * mult);
+
+      const elHdrPts = document.getElementById("hdrPtsMirror");
+      const elHdrSaih = document.getElementById("hdrSaihMirror");
+      const elOrbPts = document.getElementById("orbPtsVal");
+      const elOrbSaih = document.getElementById("orbSaihVal");
+      const elPtsRate = document.getElementById("ptsPassRate");
+      const elSaihRate = document.getElementById("saihPassRate");
+      const elHeat = document.getElementById("heatPct");
+
+      if (elHdrPts) elHdrPts.textContent = pts.toLocaleString();
+      if (elOrbPts) elOrbPts.textContent = pts.toLocaleString();
+      if (elHdrSaih) elHdrSaih.textContent = bal.toFixed(4);
+      if (elOrbSaih) elOrbSaih.textContent = bal.toFixed(4);
+      if (elPtsRate) elPtsRate.textContent = ptsPass.toLocaleString();
+      if (elSaihRate) elSaihRate.textContent = passiveSaihPerSec.toFixed(4);
+      if (elHeat) elHeat.textContent = Math.floor(coreHeat) + "%";
+    }, 1000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initUltraGame);
+  } else {
+    initUltraGame();
+  }
+})();
+</script>
+</body>
 
 </html>
 
