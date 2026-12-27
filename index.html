@@ -3890,6 +3890,318 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
   }, 500);
 })();
 </script>
+<script id="saih-v2-ultimate-pack">
+(function() {
+  // 1. INJECT CSS PENDARAN BOLA, ROKET, PALU, SHOP & SWAP
+  const css = `
+    @keyframes saihGlowBlue { 0%,100% { box-shadow: 0 0 18px #06b6d4, inset 0 0 15px rgba(6,182,212,0.5); } 50% { box-shadow: 0 0 38px #22d3ee, inset 0 0 28px rgba(34,211,238,0.8); } }
+    @keyframes saihGlowGold { 0%,100% { box-shadow: 0 0 18px #f59e0b, inset 0 0 15px rgba(168,85,247,0.5); } 50% { box-shadow: 0 0 38px #fbbf24, inset 0 0 28px rgba(251,191,36,0.8); } }
+    @keyframes rocketFly { 0% { transform: translate(-20vw, 70vh) rotate(-25deg) scale(0.8); opacity: 1; } 100% { transform: translate(110vw, -20vh) rotate(-25deg) scale(1.4); opacity: 0; } }
+    @keyframes hammerHit { 0% { transform: translate(-50%, -50%) rotate(-45deg) scale(0.7); opacity: 1; } 50% { transform: translate(-50%, -50%) rotate(25deg) scale(1.3); opacity: 1; } 100% { transform: translate(-50%, -90%) rotate(0deg) scale(1); opacity: 0; } }
+    .saih-orb-blue { animation: saihGlowBlue 2.2s infinite ease-in-out !important; border: 2px solid #22d3ee !important; }
+    .saih-orb-gold { animation: saihGlowGold 2.2s infinite ease-in-out !important; border: 2px solid #fbbf24 !important; }
+    .saih-rocket-fx { position: fixed; z-index: 99999; pointer-events: none; font-size: 38px; font-weight: 900; color: #fbbf24; text-shadow: 0 0 15px #f59e0b; animation: rocketFly 1.3s cubic-bezier(.2,.8,.3,1) forwards; }
+    .saih-hammer-fx { position: fixed; z-index: 99999; pointer-events: none; font-size: 32px; animation: hammerHit 0.45s ease-out forwards; }
+    .saih-vote-big { padding: 14px 8px !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 4px !important; }
+    .saih-vote-big b { font-size: 15px !important; color: #fff !important; }
+    .saih-vote-big span { font-size: 13px !important; font-weight: 800 !important; color: #fbbf24 !important; }
+    #saih-cipher-btn { width: 100%; background: linear-gradient(90deg, #064e3b, #0e7490); border: 1px solid #10b981; color: #6ee7b7; padding: 13px 15px; border-radius: 10px; font-family: monospace; font-size: 13px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin: 10px 0; }
+    #saih-tg-chat, .saih-v2-card { background: #09111a; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-top: 10px; font-family: monospace; }
+    .saih-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .saih-tab { background: #131f30; border: 1px solid #263849; color: #94a3b8; padding: 8px 4px; border-radius: 7px; font-size: 11px; font-weight: bold; text-align: center; cursor: pointer; }
+    .saih-tab.active { background: #083344; border-color: #06b6d4; color: #22d3ee; }
+    #saih-feed { height: 125px; overflow-y: auto; background: #050a10; border: 1px solid #172334; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .saih-msg { background: #111d2c; border-left: 3px solid #06b6d4; padding: 6px 8px; border-radius: 6px; font-size: 11.5px; color: #e2e8f0; }
+    .saih-shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .saih-item-box { background: #0f1926; border: 1px solid #263849; border-radius: 9px; padding: 9px; text-align: center; }
+    .saih-btn-action { background: linear-gradient(90deg, #06b6d4, #3b82f6); color: #041019; border: none; padding: 7px 10px; border-radius: 6px; font-weight: 800; font-size: 11px; cursor: pointer; width: 100%; margin-top: 6px; }
+  `;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  // 2. SOUND ENGINE (SUARA PALU TAMBANG & ROKET TANPA FILE MP3)
+  let audioCtx = null;
+  function playCyberSound(type) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      if (type === 'hammer') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.12);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+        osc.start(now); osc.stop(now + 0.12);
+      } else if (type === 'rocket') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.45);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+        osc.start(now); osc.stop(now + 0.45);
+      }
+    } catch (e) {}
+  }
+
+  // 3. DATA CHAT & STATE
+  const chats = {
+    global: [{ u: 'Node_882 [VIP]', m: 'Vote reward +0.5 $SAIH & Swap active! 🚀', t: '01:20' }],
+    regional: [{ u: 'Garuda_Hacker', m: 'Gunakan Swap PTS ke $SAIH di menu VAULT!', t: '01:22' }],
+    clan: [{ u: 'SyndicateLead', m: 'Aktifkan 10x OC & palu tambang!', t: '01:18' }]
+  };
+  let curTab = 'global';
+  let swapDirection = 'PTS_TO_SAIH';
+
+  // 4. LOOP SINKRONISASI & INJEKSI FITUR
+  setInterval(() => {
+    // A. KUNCI ANGKA PTS AGAR TIDAK LOMPAT KE 240.000
+    const circlePtsEl = Array.from(document.querySelectorAll('div, span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'TAP NODE');
+    const topPtsEl = Array.from(document.querySelectorAll('div, h1, h2')).find(e => e.previousElementSibling && e.previousElementSibling.textContent.includes('RANK:'));
+    if (circlePtsEl && topPtsEl) {
+      const realText = circlePtsEl.textContent.trim();
+      if (topPtsEl.textContent.trim() !== realText) topPtsEl.textContent = realText;
+      const numVal = parseInt(realText.replace(/,/g, ''), 10);
+      if (!isNaN(numVal)) {
+        Object.keys(localStorage).forEach(k => {
+          if (/pts|point|score|cyber/i.test(k) && !isNaN(Number(localStorage.getItem(k)))) {
+            localStorage.setItem(k, String(numVal));
+          }
+        });
+      }
+    }
+
+    // B. PENDARAN 2 BOLA + ANIMASI & SUARA PALU TAMBANG
+    if (circlePtsEl) {
+      const blueOrb = circlePtsEl.closest('div[style*="border-radius"], div[class*="rounded"]') || circlePtsEl.parentElement;
+      if (blueOrb && !blueOrb.dataset.orbFx) {
+        blueOrb.dataset.orbFx = '1';
+        blueOrb.classList.add('saih-orb-blue');
+        blueOrb.addEventListener('pointerdown', (ev) => {
+          playCyberSound('hammer');
+          const hm = document.createElement('div');
+          hm.className = 'saih-hammer-fx';
+          hm.textContent = '⛏️';
+          hm.style.left = (ev.clientX || 150) + 'px';
+          hm.style.top = (ev.clientY || 350) + 'px';
+          document.body.appendChild(hm);
+          setTimeout(() => hm.remove(), 460);
+        });
+      }
+    }
+    const coreEl = Array.from(document.querySelectorAll('div, span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'EXTRACT');
+    if (coreEl) {
+      const goldOrb = coreEl.closest('div[style*="border-radius"], div[class*="rounded"]') || coreEl.parentElement;
+      if (goldOrb && !goldOrb.dataset.orbFx) {
+        goldOrb.dataset.orbFx = '1';
+        goldOrb.classList.add('saih-orb-gold');
+        goldOrb.addEventListener('pointerdown', (ev) => {
+          playCyberSound('hammer');
+          const hm = document.createElement('div');
+          hm.className = 'saih-hammer-fx';
+          hm.textContent = '💎';
+          hm.style.left = (ev.clientX || 260) + 'px';
+          hm.style.top = (ev.clientY || 350) + 'px';
+          document.body.appendChild(hm);
+          setTimeout(() => hm.remove(), 460);
+        });
+      }
+    }
+
+    // C. ROKET TERBANG 🚀 2x / 5x / 10x
+    document.querySelectorAll('button, div').forEach(btn => {
+      const t = btn.textContent.trim();
+      if ((t === '2x OC' || t === '5x OC' || t === '10x OC') && !btn.dataset.rocketBound) {
+        btn.dataset.rocketBound = '1';
+        btn.addEventListener('click', () => {
+          playCyberSound('rocket');
+          const mult = t.split(' ')[0];
+          const rk = document.createElement('div');
+          rk.className = 'saih-rocket-fx';
+          rk.innerHTML = `🚀 ${mult}`;
+          document.body.appendChild(rk);
+          setTimeout(() => rk.remove(), 1350);
+        });
+      }
+    });
+
+    // D. CIPHER JADI TOMBOL + TELEGRAM CHAT + SHORTCUT SHOP/SWAP
+    const cipherInput = document.querySelector('input[placeholder*="cipher" i]');
+    if (cipherInput && !document.getElementById('saih-cipher-btn')) {
+      const box = cipherInput.closest('div').parentElement;
+      if (box) {
+        box.style.display = 'none';
+        const btn = document.createElement('button');
+        btn.id = 'saih-cipher-btn';
+        btn.innerHTML = `<span>🔐 DAILY QUANTUM CIPHER</span><span style="background:#022c22;padding:3px 8px;border-radius:6px;">+25,000 PTS ▼</span>`;
+        btn.onclick = () => {
+          const open = box.style.display === 'none';
+          box.style.display = open ? 'block' : 'none';
+          btn.lastElementChild.textContent = open ? 'TUTUP ▲' : '+25,000 PTS ▼';
+        };
+        box.parentNode.insertBefore(btn, box);
+
+        // Chat Telegram
+        const chatDiv = document.createElement('div');
+        chatDiv.id = 'saih-tg-chat';
+        chatDiv.innerHTML = `
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:11px;">
+            <b style="color:#38bdf8;">💬 HACKER TELEGRAM COMMS</b><span style="color:#10b981;">● LIVE</span>
+          </div>
+          <div class="saih-tabs">
+            <div class="saih-tab active" data-c="global">🌐 GLOBAL</div>
+            <div class="saih-tab" data-c="regional">🇮🇩 REGIONAL</div>
+            <div class="saih-tab" data-c="clan">🛡️ CLAN</div>
+          </div>
+          <div id="saih-feed"></div>
+          <div style="display:flex;gap:6px;">
+            <input id="saih-cin" style="flex:1;background:#0f1926;border:1px solid #283b52;color:#fff;padding:8px;border-radius:7px;font-size:12px;" placeholder="Ketik pesan..." />
+            <button id="saih-csend" style="background:#06b6d4;color:#000;border:none;padding:0 14px;border-radius:7px;font-weight:bold;cursor:pointer;">SEND</button>
+          </div>
+        `;
+        box.parentNode.insertBefore(chatDiv, box.nextSibling);
+
+        const drawChat = () => {
+          const feed = document.getElementById('saih-feed');
+          if (!feed) return;
+          feed.innerHTML = chats[curTab].map(x => `<div class="saih-msg"><div style="font-size:10px;color:#38bdf8;display:flex;justify-content:space-between;"><b>${x.u}</b><span>${x.t}</span></div><div>${x.m}</div></div>`).join('');
+          feed.scrollTop = feed.scrollHeight;
+        };
+        chatDiv.querySelectorAll('.saih-tab').forEach(t => t.onclick = () => {
+          chatDiv.querySelectorAll('.saih-tab').forEach(x => x.classList.remove('active'));
+          t.classList.add('active'); curTab = t.dataset.c; drawChat();
+        });
+        document.getElementById('saih-csend').onclick = () => {
+          const inp = document.getElementById('saih-cin');
+          if (!inp.value.trim()) return;
+          const u = window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name || 'Hacker_You';
+          chats[curTab].push({ u, m: inp.value.trim(), t: 'NOW' });
+          inp.value = ''; drawChat();
+        };
+        drawChat();
+
+        // E. PANEL SWAP BOLAK-BALIK (PTS <-> $SAIH) & JUALAN ACCESSORIES
+        const marketDiv = document.createElement('div');
+        marketDiv.className = 'saih-v2-card';
+        marketDiv.innerHTML = `
+          <div style="color:#fbbf24;font-weight:bold;font-size:12px;margin-bottom:6px;">🔄 QUANTUM SWAP (PTS ⇄ $SAIH)</div>
+          <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">Rate: <b style="color:#fff;">100,000 PTS = 1.0000 $SAIH</b></div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <input id="saih-swap-amt" type="number" value="100000" style="flex:1;background:#0f1926;border:1px solid #283b52;color:#fff;padding:7px;border-radius:7px;font-size:12px;" />
+            <button id="saih-swap-dir" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;padding:0 10px;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer;">PTS ➔ $SAIH</button>
+          </div>
+          <button id="saih-swap-exec" class="saih-btn-action">EXECUTE SWAP</button>
+
+          <div style="color:#38bdf8;font-weight:bold;font-size:12px;margin:14px 0 6px;">🛒 CYBER ACCESSORIES SHOP</div>
+          <div class="saih-shop-grid">
+            <div class="saih-item-box">
+              <div style="font-size:20px;">🥽</div>
+              <div style="font-size:11px;font-weight:bold;color:#fff;">AR Cyber Visor</div>
+              <div style="font-size:10px;color:#10b981;">+5 Tap Power</div>
+              <button class="saih-btn-action saih-buy-acc" data-cost="50000" data-curr="PTS">50,000 PTS</button>
+            </div>
+            <div class="saih-item-box">
+              <div style="font-size:20px;">🧤</div>
+              <div style="font-size:11px;font-weight:bold;color:#fff;">Quantum Gloves</div>
+              <div style="font-size:10px;color:#10b981;">+15 Tap Power</div>
+              <button class="saih-btn-action saih-buy-acc" data-cost="150000" data-curr="PTS">150,000 PTS</button>
+            </div>
+            <div class="saih-item-box">
+              <div style="font-size:20px;">🦾</div>
+              <div style="font-size:11px;font-weight:bold;color:#fff;">Neural Exo-Arm</div>
+              <div style="font-size:10px;color:#fbbf24;">+50% Auto/hr</div>
+              <button class="saih-btn-action saih-buy-acc" data-cost="2.5" data-curr="SAIH">2.5 $SAIH</button>
+            </div>
+            <div class="saih-item-box">
+              <div style="font-size:20px;">🛸</div>
+              <div style="font-size:11px;font-weight:bold;color:#fff;">Darknet Drone</div>
+              <div style="font-size:10px;color:#fbbf24;">Auto-Mine VIP</div>
+              <button class="saih-btn-action saih-buy-acc" data-cost="5.0" data-curr="SAIH">5.0 $SAIH</button>
+            </div>
+          </div>
+        `;
+        chatDiv.parentNode.insertBefore(marketDiv, chatDiv.nextSibling);
+
+        // Logika Tombol Swap Bolak-Balik
+        const dirBtn = document.getElementById('saih-swap-dir');
+        const amtInp = document.getElementById('saih-swap-amt');
+        dirBtn.onclick = () => {
+          swapDirection = swapDirection === 'PTS_TO_SAIH' ? 'SAIH_TO_PTS' : 'PTS_TO_SAIH';
+          dirBtn.textContent = swapDirection === 'PTS_TO_SAIH' ? 'PTS ➔ $SAIH' : '$SAIH ➔ PTS';
+          amtInp.value = swapDirection === 'PTS_TO_SAIH' ? '100000' : '1';
+        };
+        document.getElementById('saih-swap-exec').onclick = () => {
+          const ptsNode = Array.from(document.querySelectorAll('div, span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'TAP NODE');
+          const saihNode = Array.from(document.querySelectorAll('div, span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'EXTRACT');
+          if (!ptsNode || !saihNode) return;
+          let curPts = parseInt(ptsNode.textContent.replace(/,/g, ''), 10) || 0;
+          let curSaih = parseFloat(saihNode.textContent.trim()) || 0;
+          const val = parseFloat(amtInp.value) || 0;
+          if (val <= 0) return;
+
+          if (swapDirection === 'PTS_TO_SAIH') {
+            if (curPts < val) return alert('PTS tidak cukup!');
+            curPts -= Math.floor(val);
+            curSaih += (val / 100000);
+          } else {
+            if (curSaih < val) return alert('Saldo $SAIH tidak cukup!');
+            curSaih -= val;
+            curPts += Math.floor(val * 100000);
+          }
+          ptsNode.textContent = curPts.toLocaleString('en-US');
+          saihNode.textContent = curSaih.toFixed(4);
+          playCyberSound('rocket');
+          alert('Swap Berhasil!');
+        };
+
+        // Logika Beli Accessories
+        marketDiv.querySelectorAll('.saih-buy-acc').forEach(b => {
+          b.onclick = () => {
+            const ptsNode = Array.from(document.querySelectorAll('div, span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'TAP NODE');
+            const saihNode = Array.from(document.querySelectorAll('div, span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'EXTRACT');
+            const cost = parseFloat(b.dataset.cost);
+            const isSaih = b.dataset.curr === 'SAIH';
+            if (isSaih && saihNode) {
+              let cur = parseFloat(saihNode.textContent.trim()) || 0;
+              if (cur < cost) return alert('Saldo $SAIH belum cukup!');
+              saihNode.textContent = (cur - cost).toFixed(4);
+            } else if (ptsNode) {
+              let cur = parseInt(ptsNode.textContent.replace(/,/g, ''), 10) || 0;
+              if (cur < cost) return alert('CYBER PTS belum cukup!');
+              ptsNode.textContent = (cur - cost).toLocaleString('en-US');
+            }
+            b.textContent = 'EQUIPPED ✓'; b.disabled = true; b.style.background = '#10b981';
+            playCyberSound('hammer');
+          };
+        });
+      }
+    }
+
+    // F. BESARKAN TOMBOL VOTE & HADIAH +0.5 $SAIH
+    document.querySelectorAll('*').forEach(el => {
+      if (el.children.length === 0 && el.textContent.includes('0.02')) {
+        el.textContent = el.textContent.replace(/0\.02/g, '0.5');
+      }
+    });
+    const sites = ['Coinscope', 'CoinCatapult', 'Coinvote', 'CoinBuzzer', 'CoinMooner', 'CoinSniper', 'CoinMun'];
+    document.querySelectorAll('button, a, div').forEach(el => {
+      const found = sites.find(s => el.textContent.includes(s));
+      if (found && el.children.length <= 2 && !el.dataset.v2Done) {
+        el.dataset.v2Done = '1';
+        el.classList.add('saih-vote-big');
+        el.innerHTML = `<b>🔥 ${found}</b><span>+0.5 $SAIH</span>`;
+        el.addEventListener('click', () => {
+          const core = Array.from(document.querySelectorAll('div, span')).find(e => e.nextElementSibling && e.nextElementSibling.textContent.trim() === 'EXTRACT');
+          if (core) core.textContent = ((parseFloat(core.textContent.trim()) || 0) + 0.48).toFixed(4);
+        });
+      }
+    });
+  }, 500);
+})();
+</script>
+</body>
+</html>
 
 </html>
 
