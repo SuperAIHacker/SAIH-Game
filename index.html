@@ -699,9 +699,9 @@
       });
 
       window.shareSAIHInvite = function () {
-        const botUrl = "https://t.me";
+        const botUrl = "https://t.me/SAIHGame_bot";
         const text = "Join me on SAIH Cyber Tap v2.0! Mine points, raid the Darknet World Boss & earn $SAIH rewards!";
-        const shareUrl = `https://t.me{encodeURIComponent(botUrl)}&text=${encodeURIComponent(text)}`;
+        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(botUrl)}&text=${encodeURIComponent(text)}`;
         if (tg && tg.openTelegramLink) {
           tg.openTelegramLink(shareUrl);
         } else {
