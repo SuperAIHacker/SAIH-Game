@@ -716,26 +716,44 @@
       };
       document.getElementById("inviteBtn").addEventListener("click", window.shareSAIHInvite);
 
-      document.querySelectorAll(".quest-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const qid = btn.dataset.qid;
-          const reward = parseInt(btn.dataset.reward, 10);
-          window.open(btn.dataset.url, "_blank");
-          if (!state.quests[qid]) {
-            state.quests[qid] = true;
-            state.points += reward;
-            showToast(`✅ Mission Complete! +${reward.toLocaleString()} PTS`);
-            updateUI(); saveState();
-          }
-        });
-      });
+              const questLinks = {
+      tg: "https://t.me/SuperAI_Hacker",
+      x: "https://x.com/SuperAIHacker",
+      web: "https://superaihacker.netlify.app"
+    };
+ document.querySelectorAll(".quest-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const qid = btn.dataset.qid;
+        const reward = parseInt(btn.dataset.reward || "10000", 10);
+        const url = questLinks[qid] || btn.dataset.url;
 
-      document.getElementById("copyCaBtn").addEventListener("click", () => {
+        if (url) {
+          if (url.startsWith("https://t.me") && tg && tg.openTelegramLink) {
+            tg.openTelegramLink(url);
+          } else if (tg && tg.openLink) {
+            tg.openLink(url);
+          } else {
+            window.open(url, "_blank");
+          }
+        }
+
+        if (!state.quests[qid]) {
+          state.quests[qid] = true;
+          state.points += reward;
+          showToast(`🎯 Mission Verified! +${reward.toLocaleString()} PTS`);
+          updateUI();
+          saveState();
+          syncFirebase();
+        }
+      });
+    });
+
+document.getElementById("copyCaBtn").addEventListener("click", () => {
         navigator.clipboard && navigator.clipboard.writeText(SAIH_MINT);
         showToast("📋 $SAIH Contract Address Copied!");
       });
 
-      document.querySelectorAll(".nav-item").forEach((btn) => {
+document.querySelectorAll(".nav-item").forEach((btn) => {
         btn.addEventListener("click", () => {
           const target = btn.dataset.tab;
           document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
