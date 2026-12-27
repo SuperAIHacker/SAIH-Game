@@ -12,7 +12,7 @@
       --bg: #05080f; --panel: #0c1322; --panel-2: #121c33;
       --cyan: #00f3ff; --purple: #9d4edd; --green: #00ff88;
       --amber: #ffb703; --red: #ff2a5f; --text: #e6f1ff;
-      --muted: #7f92b0; --border: rgba(0, 243, 255, 0.22);
+      --muted: #8ea0c2; --border: rgba(0, 243, 255, 0.35);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     body {
@@ -20,109 +20,120 @@
       background: radial-gradient(circle at top, #0d182e 0%, var(--bg) 65%);
       color: var(--text); font-family: 'Courier New', Courier, monospace;
       min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
+      font-size: 16px;
     }
     header {
-      padding: 10px 14px; background: rgba(12, 19, 34, 0.94);
-      border-bottom: 1px solid var(--border); display: flex;
+      padding: 14px 16px; background: rgba(12, 19, 34, 0.94);
+      border-bottom: 2px solid var(--border); display: flex;
       justify-content: space-between; align-items: center;
       position: sticky; top: 0; z-index: 50; backdrop-filter: blur(8px);
     }
-    .brand { font-weight: bold; font-size: 14px; color: var(--cyan); letter-spacing: 1px; }
-    .brand span { color: var(--green); font-size: 11px; border: 1px solid var(--green); padding: 1px 5px; border-radius: 4px; margin-left: 4px; }
-    .vip-badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(157, 78, 221, 0.2); border: 1px solid var(--purple); color: #e0aaff; }
-    .vip-badge.active { background: rgba(0, 255, 136, 0.2); border-color: var(--green); color: var(--green); font-weight: bold; box-shadow: 0 0 10px rgba(0,255,136,0.35); }
+    .brand { font-weight: 900; font-size: 18px; color: var(--cyan); letter-spacing: 1px; text-shadow: 0 0 8px var(--cyan); }
+    .brand span { color: var(--green); font-size: 13px; border: 1.5px solid var(--green); padding: 2px 7px; border-radius: 6px; margin-left: 6px; text-shadow: 0 0 6px var(--green); }
+    .vip-badge { font-size: 13px; padding: 5px 12px; border-radius: 999px; background: rgba(157, 78, 221, 0.25); border: 1.5px solid var(--purple); color: #e0aaff; font-weight: 900; text-shadow: 0 0 8px var(--purple); }
+    .vip-badge.active { background: rgba(0, 255, 136, 0.22); border-color: var(--green); color: var(--green); box-shadow: 0 0 14px rgba(0,255,136,0.5); }
     
-    .live-bar { background: #080d18; border-bottom: 1px solid rgba(0,243,255,0.15); padding: 6px 12px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; }
-    .live-text { color: var(--green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 78%; }
-    .live-toggle { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); font-size: 10px; padding: 2px 7px; border-radius: 4px; cursor: pointer; font-family: inherit; }
+    .live-bar { background: #080d18; border-bottom: 1.5px solid rgba(0,243,255,0.22); padding: 8px 14px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+    .live-text { color: var(--green); font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 76%; text-shadow: 0 0 6px var(--green); }
+    .live-toggle { background: transparent; border: 1.5px solid var(--cyan); color: var(--cyan); font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 6px; cursor: pointer; font-family: inherit; text-shadow: 0 0 5px var(--cyan); }
     
-    main { flex: 1; padding: 12px 14px 90px; max-width: 480px; width: 100%; margin: 0 auto; }
+    main { flex: 1; padding: 14px 16px 100px; max-width: 480px; width: 100%; margin: 0 auto; }
     .tab-page { display: none; }
     .tab-page.active { display: block; }
     
-    .score-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 12px; box-shadow: 0 0 15px rgba(0,243,255,0.08); }
-    .rank-pill { display: inline-block; font-size: 11px; color: var(--amber); border: 1px solid rgba(255,183,3,0.4); padding: 2px 10px; border-radius: 999px; margin-bottom: 6px; }
-    .points-val { font-size: 36px; font-weight: bold; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(0,243,255,0.4); }
-    .sub-stats { display: flex; justify-content: space-around; margin-top: 8px; font-size: 11px; color: var(--muted); border-top: 1px solid rgba(255,255,255,0.06); padding-top: 8px; }
-    .sub-stats b { color: var(--cyan); }
+    /* BIG SCORE CARD */
+    .score-card { background: var(--panel); border: 1.5px solid var(--border); border-radius: 16px; padding: 18px; text-align: center; margin-bottom: 14px; box-shadow: 0 0 20px rgba(0,243,255,0.12); }
+    .rank-pill { display: inline-block; font-size: 13px; font-weight: 900; color: var(--amber); border: 1.5px solid rgba(255,183,3,0.5); padding: 3px 14px; border-radius: 999px; margin-bottom: 8px; text-shadow: 0 0 8px rgba(255,183,3,0.5); }
+    .points-val { font-size: 46px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 16px rgba(0,243,255,0.65); letter-spacing: 0.5px; }
+    .sub-stats { display: flex; justify-content: space-around; margin-top: 10px; font-size: 13px; font-weight: bold; color: var(--muted); border-top: 1.5px solid rgba(255,255,255,0.08); padding-top: 10px; }
+    .sub-stats b { color: var(--cyan); font-size: 14px; }
     
-    .oc-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; position: relative; }
-    .oc-btn { background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 8px 4px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
-    .oc-btn.active { background: rgba(0, 243, 255, 0.18); border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 10px rgba(0,243,255,0.25); }
-    .combo-badge { text-align: center; font-size: 11px; font-weight: 900; color: #34d399; margin: 4px 0 8px; text-shadow: 0 0 6px rgba(52,211,153,0.3); }
+    /* BIG OVERCLOCK & COMBO */
+    .oc-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .oc-btn { background: var(--panel); border: 1.5px solid var(--border); color: var(--muted); padding: 10px 4px; border-radius: 10px; font-weight: 900; font-size: 13px; cursor: pointer; font-family: inherit; transition: all 0.12s; }
+    .oc-btn.active { background: rgba(0, 243, 255, 0.22); border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 14px rgba(0,243,255,0.35); text-shadow: 0 0 6px var(--cyan); }
+    .combo-badge { text-align: center; font-size: 13px; font-weight: 900; color: #34d399; margin: 6px 0 10px; text-shadow: 0 0 8px rgba(52,211,153,0.4); }
     
-    /* DUAL ORBS WITH INTENSE GLOW */
-    .dual-arena { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 14px; padding: 14px 10px; border-radius: 18px; background: radial-gradient(circle at center, rgba(14,165,233,0.16), rgba(15,23,42,0.55)); border: 1px solid rgba(56,189,248,0.28); }
-    .orb { position: relative; aspect-ratio: 1 / 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.08s ease; overflow: hidden; }
-    .orb:active { transform: scale(0.91); }
+    /* 2X LARGER ORBS & ELECTRIC NEON */
+    .dual-arena { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0 16px; padding: 16px 12px; border-radius: 20px; background: radial-gradient(circle at center, rgba(14,165,233,0.22), rgba(15,23,42,0.6)); border: 1.5px solid rgba(56,189,248,0.38); }
+    .orb { position: relative; aspect-ratio: 1 / 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.07s cubic-bezier(0.175, 0.885, 0.32, 1.275); overflow: hidden; }
+    .orb:active { transform: scale(0.88); }
     
     .orb-pts {
       background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7 55%, #0f172a 92%);
-      border: 2.5px solid #7dd3fc;
-      box-shadow: 0 0 32px rgba(56,189,248,0.7), inset 0 0 18px rgba(186,230,253,0.5);
-      animation: glowCyan 2s infinite ease-in-out;
+      border: 3px solid #7dd3fc;
+      box-shadow: 0 0 38px rgba(56,189,248,0.75), inset 0 0 22px rgba(186,230,253,0.5);
+      animation: glowCyan 1.8s infinite ease-in-out;
     }
     .orb-saih {
       background: radial-gradient(circle at 30% 30%, #f59e0b, #9333ea 60%, #1e1b4b 92%);
-      border: 2.5px solid #fde047;
-      box-shadow: 0 0 32px rgba(245,158,11,0.7), inset 0 0 18px rgba(254,240,138,0.5);
-      animation: glowGold 2s infinite ease-in-out 1s;
+      border: 3px solid #fde047;
+      box-shadow: 0 0 38px rgba(245,158,11,0.75), inset 0 0 22px rgba(254,240,138,0.5);
+      animation: glowGold 1.8s infinite ease-in-out 0.9s;
     }
     @keyframes glowCyan {
-      0%, 100% { box-shadow: 0 0 24px rgba(56,189,248,0.6), inset 0 0 15px rgba(186,230,253,0.4); }
-      50% { box-shadow: 0 0 42px rgba(56,189,248,0.95), inset 0 0 24px rgba(186,230,253,0.7); }
+      0%, 100% { box-shadow: 0 0 28px rgba(56,189,248,0.65), inset 0 0 18px rgba(186,230,253,0.45); }
+      50% { box-shadow: 0 0 46px rgba(56,189,248,1), inset 0 0 28px rgba(186,230,253,0.75); }
     }
     @keyframes glowGold {
-      0%, 100% { box-shadow: 0 0 24px rgba(245,158,11,0.6), inset 0 0 15px rgba(254,240,138,0.4); }
-      50% { box-shadow: 0 0 42px rgba(245,158,11,0.95), inset 0 0 24px rgba(254,240,138,0.7); }
+      0%, 100% { box-shadow: 0 0 28px rgba(245,158,11,0.65), inset 0 0 18px rgba(254,240,138,0.45); }
+      50% { box-shadow: 0 0 46px rgba(245,158,11,1), inset 0 0 28px rgba(254,240,138,0.75); }
     }
+    .orb-ico-big { font-size: 42px; filter: drop-shadow(0 0 12px currentColor); margin-bottom: 2px; }
+    .orb-val { font-size: 18px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; margin-top: 3px; text-shadow: 0 0 6px #000; }
     
-    .orb-val { font-size: 15px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    /* 2 METERS: HEAT & BLAZZ OVERDRIVE */
+    .meter-row { margin-bottom: 10px; }
+    .meter-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 900; margin-bottom: 4px; }
+    .meter-bar-bg { width: 100%; height: 12px; background: #060a12; border-radius: 999px; overflow: hidden; border: 1.5px solid rgba(255,255,255,0.08); }
+    .meter-fill-heat { height: 100%; background: linear-gradient(90deg, #f97316, #ef4444); width: 0%; transition: width 0.15s ease; box-shadow: 0 0 10px #ef4444; }
+    .meter-fill-blazz { height: 100%; background: linear-gradient(90deg, #a855f7, var(--cyan)); width: 0%; transition: width 0.15s ease; box-shadow: 0 0 10px var(--cyan); }
+    .blazz-active { animation: blinkBlazz 0.6s infinite alternate; }
+    @keyframes blinkBlazz { from { opacity: 0.8; } to { opacity: 1; filter: brightness(1.2); } }
     
-    .energy-box, .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .energy-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
-    .bar-bg { width: 100%; height: 10px; background: #060a12; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--green)); width: 100%; }
+    .energy-box, .card { background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 0 14px rgba(0,0,0,0.3); }
+    .card h3 { margin: 0 0 8px; font-size: 14px; font-weight: 900; color: var(--cyan); display: flex; justify-content: space-between; align-items: center; text-shadow: 0 0 6px var(--cyan); }
+    .card p { margin: 0 0 10px; font-size: 13px; color: var(--muted); line-height: 1.4; }
     
-    .card h3 { margin: 0 0 6px; font-size: 13px; color: var(--cyan); display: flex; justify-content: space-between; align-items: center; }
-    .card p { margin: 0 0 10px; font-size: 12px; color: var(--muted); line-height: 1.4; }
-    .btn { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--cyan); background: rgba(0,243,255,0.14); color: var(--cyan); font-weight: bold; font-size: 12px; cursor: pointer; font-family: inherit; }
+    .btn { width: 100%; padding: 12px; border-radius: 10px; border: 1.5px solid var(--cyan); background: rgba(0,243,255,0.16); color: var(--cyan); font-weight: 900; font-size: 14px; cursor: pointer; font-family: inherit; text-shadow: 0 0 6px var(--cyan); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-green { border-color: var(--green); background: rgba(0,255,136,0.15); color: var(--green); }
-    .btn-purple { border-color: var(--purple); background: rgba(157,78,221,0.18); color: #e0aaff; }
-    .btn-amber { border-color: var(--amber); background: rgba(255,183,3,0.15); color: var(--amber); }
+    .btn-green { border-color: var(--green); background: rgba(0,255,136,0.16); color: var(--green); text-shadow: 0 0 6px var(--green); }
+    .btn-purple { border-color: var(--purple); background: rgba(157,78,221,0.2); color: #e0aaff; text-shadow: 0 0 6px var(--purple); }
+    .btn-amber { border-color: var(--amber); background: rgba(255,183,3,0.18); color: var(--amber); text-shadow: 0 0 6px var(--amber); }
     .btn-done { background: #10b981 !important; color: #022c22 !important; border-color: #a7f3d0 !important; }
+    .input-box { width: 100%; padding: 11px; border-radius: 10px; border: 1.5px solid var(--border); background: #060b14; color: var(--text); font-family: inherit; font-size: 14px; margin-bottom: 8px; }
     
-    .input-box { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid var(--border); background: #060b14; color: var(--text); font-family: inherit; font-size: 12px; margin-bottom: 8px; }
-    .squad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
-    .squad-btn { padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 11px; cursor: pointer; font-family: inherit; }
-    .squad-btn.selected { border-color: var(--green); color: var(--green); background: rgba(0,255,136,0.12); font-weight: bold; }
-    .lb-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px; }
+    /* EXPANDABLE CHAT */
+    .chat-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 10px; }
+    .chat-tab { background: #131f30; border: 1.5px solid #263849; color: #94a3b8; padding: 9px; border-radius: 8px; font-size: 13px; font-weight: 900; cursor: pointer; }
+    .chat-tab.active { background: #083344; border-color: var(--cyan); color: var(--cyan); text-shadow: 0 0 5px var(--cyan); }
+    .chat-feed { height: 130px; transition: height 0.25s ease-in-out; overflow-y: auto; background: #050a10; border: 1.5px solid #172334; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+    .chat-feed.expanded { height: 340px; }
+    .chat-msg { background: #111d2c; border-left: 3.5px solid var(--cyan); padding: 7px 10px; border-radius: 6px; font-size: 13px; line-height: 1.4; }
     
-    /* CHAT & VOTE */
-    .chat-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-bottom: 8px; }
-    .chat-tab { background: #131f30; border: 1px solid #263849; color: #94a3b8; padding: 7px; border-radius: 7px; font-size: 11px; font-weight: bold; cursor: pointer; }
-    .chat-tab.active { background: #083344; border-color: var(--cyan); color: var(--cyan); }
-    .chat-feed { height: 140px; overflow-y: auto; background: #050a10; border: 1px solid #172334; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
-    .chat-msg { background: #111d2c; border-left: 3px solid var(--cyan); padding: 6px 8px; border-radius: 6px; font-size: 11.5px; }
-    .vote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .vote-btn { padding: 12px 8px; border-radius: 10px; border: 1px solid #0284c7; background: rgba(56,189,248,0.1); color: #fff; font-family: inherit; font-weight: 800; cursor: pointer; }
-    .vote-btn.voted { border-color: #10b981; background: rgba(16,185,129,0.18); color: #34d399; }
+    /* VOTE GRID */
+    .vote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .vote-btn { padding: 14px 10px; border-radius: 12px; border: 1.5px solid #0284c7; background: rgba(56,189,248,0.12); color: #fff; font-family: inherit; font-weight: 900; font-size: 13px; cursor: pointer; text-shadow: 0 0 5px #0284c7; }
+    .vote-btn.voted { border-color: #10b981; background: rgba(16,185,129,0.22); color: #34d399; text-shadow: 0 0 6px #10b981; }
     
-    /* VISUAL EFFECTS */
-    .fx-pop { position: fixed; z-index: 9999; pointer-events: none; font-weight: 900; animation: popUp 0.75s ease-out forwards; text-shadow: 0 0 8px #000; }
-    @keyframes popUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-55px) scale(1.25); } }
+    /* FX EFFECTS */
+    .fx-pop { position: fixed; z-index: 9999; pointer-events: none; font-weight: 900; font-size: 20px; animation: popUp 0.75s ease-out forwards; text-shadow: 0 0 8px #000; }
+    @keyframes popUp { 0% { opacity: 1; transform: translateY(0) scale(0.95); } 100% { opacity: 0; transform: translateY(-60px) scale(1.35); } }
     
-    .fx-rocket { position: fixed; left: -120px; top: 68%; z-index: 9999; pointer-events: none; font-size: 38px; font-weight: 900; color: #fde047; text-shadow: 0 0 12px #f59e0b; animation: flyJet 1.2s ease-out forwards; }
-    @keyframes flyJet { 0% { opacity: 1; transform: rotate(-18deg); } 100% { opacity: 0; left: 110%; top: 18%; transform: rotate(-18deg) scale(1.25); } }
+    .fx-rocket { position: fixed; left: -120px; top: 68%; z-index: 9999; pointer-events: none; font-size: 42px; font-weight: 900; color: #fde047; text-shadow: 0 0 14px #f59e0b; animation: flyJet 1.2s ease-out forwards; }
+    @keyframes flyJet { 0% { opacity: 1; transform: rotate(-18deg); } 100% { opacity: 0; left: 110%; top: 18%; transform: rotate(-18deg) scale(1.35); } }
     
-    .fx-hammer { position: fixed; z-index: 9999; pointer-events: none; font-size: 32px; animation: hammerHit 0.45s ease-out forwards; }
-    @keyframes hammerHit { 0% { transform: rotate(-45deg) scale(0.8); opacity: 1; } 50% { transform: rotate(25deg) scale(1.3); opacity: 1; } 100% { transform: translateY(-30px) rotate(0deg) scale(1); opacity: 0; } }
+    .fx-hammer { position: fixed; z-index: 9999; pointer-events: none; font-size: 38px; animation: hammerHit 0.45s ease-out forwards; }
+    @keyframes hammerHit { 0% { transform: rotate(-45deg) scale(0.8); opacity: 1; } 50% { transform: rotate(25deg) scale(1.4); opacity: 1; } 100% { transform: translateY(-35px) rotate(0deg) scale(1); opacity: 0; } }
     
-    nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(10,16,28,0.96); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5,1fr); padding: 6px 4px; z-index: 60; }
-    .nav-item { background: transparent; border: none; color: var(--muted); font-family: inherit; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
-    .nav-item.active { color: var(--cyan); font-weight: bold; }
-    #toast { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); background: #0d1b33; border: 1px solid var(--green); color: var(--green); padding: 8px 14px; border-radius: 8px; font-size: 12px; z-index: 100; display: none; max-width: 90%; text-align: center; }
+    /* GIANT BOTTOM NAV BAR */
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(10,16,28,0.96); border-top: 2px solid var(--border); display: grid; grid-template-columns: repeat(5,1fr); padding: 8px 4px; z-index: 60; backdrop-filter: blur(10px); }
+    .nav-item { background: transparent; border: none; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 900; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+    .nav-item span.ico-nav { font-size: 26px; filter: drop-shadow(0 0 4px var(--muted)); transition: transform 0.15s; }
+    .nav-item.active { color: var(--cyan); }
+    .nav-item.active span.ico-nav { filter: drop-shadow(0 0 10px var(--cyan)); transform: scale(1.15); }
+    
+    #toast { position: fixed; top: 65px; left: 50%; transform: translateX(-50%); background: #0d1b33; border: 2px solid var(--green); color: var(--green); padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 900; z-index: 100; display: none; max-width: 90%; text-align: center; box-shadow: 0 0 15px rgba(0,255,136,0.4); }
   </style>
 </head>
 <body>
@@ -158,20 +169,32 @@
         <button class="oc-btn" data-oc="10" type="button">10x OC</button>
       </div>
 
+      <!-- 2 BARS: HEAT & BLAZZ OVERDRIVE -->
+      <div class="card" style="padding:10px 12px;margin-bottom:10px;">
+        <div class="meter-row">
+          <div class="meter-head"><span style="color:#f97316;">🔥 CORE HEAT <span id="heatStatus">NORMAL</span></span><span id="heatVal">0%</span></div>
+          <div class="meter-bar-bg"><div id="heatFill" class="meter-fill-heat"></div></div>
+        </div>
+        <div class="meter-row" style="margin-bottom:0;">
+          <div class="meter-head"><span style="color:var(--cyan);">⚡ BLAZZ OVERDRIVE <span id="blazzStatus">OFF</span></span><span id="blazzVal">0%</span></div>
+          <div class="meter-bar-bg"><div id="blazzFill" class="meter-fill-blazz"></div></div>
+        </div>
+      </div>
+
       <div id="comboBadge" class="combo-badge">🔥 RHYTHM COMBO: 1.00x</div>
 
       <div class="dual-arena">
         <div id="orbPtsBtn" class="orb orb-pts">
-          <div style="font-size:28px;">⚡</div>
-          <div style="font-size:11px;font-weight:800;">CYBER PTS</div>
+          <div class="orb-ico-big">⚡</div>
+          <div style="font-size:12px;font-weight:900;">CYBER PTS</div>
           <div id="orbPtsVal" class="orb-val">0</div>
-          <div style="font-size:9px;opacity:.85;">TAP NODE</div>
+          <div style="font-size:10px;opacity:.85;font-weight:bold;">TAP NODE</div>
         </div>
         <div id="orbSaihBtn" class="orb orb-saih">
-          <div id="pickaxeIcon" style="font-size:28px;">⛏️</div>
-          <div style="font-size:11px;font-weight:800;">$SAIH CORE</div>
+          <div id="pickaxeIcon" class="orb-ico-big">⛏️</div>
+          <div style="font-size:12px;font-weight:900;">$SAIH CORE</div>
           <div id="orbSaihVal" class="orb-val">0.0000</div>
-          <div style="font-size:9px;opacity:.85;">EXTRACT</div>
+          <div style="font-size:10px;opacity:.85;font-weight:bold;">EXTRACT</div>
         </div>
       </div>
 
@@ -182,7 +205,7 @@
 
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <b style="color:var(--amber);font-size:12px;">🔐 DAILY QUANTUM CIPHER</b>
+          <b style="color:var(--amber);font-size:14px;">🔐 DAILY QUANTUM CIPHER</b>
           <button id="toggleCipherBtn" class="live-toggle" type="button">+25K ▼</button>
         </div>
         <div id="cipherBody" style="display:none;margin-top:10px;">
@@ -194,9 +217,9 @@
         </div>
       </div>
 
-      <!-- QUANTUM SWAP DI BERANDA -->
+      <!-- QUANTUM SWAP -->
       <div class="card">
-        <h3>🔄 QUANTUM DEX SWAP <span style="color:var(--amber);font-size:11px;">100K ⇄ 1 $SAIH</span></h3>
+        <h3>🔄 QUANTUM DEX SWAP <span style="color:var(--amber);font-size:12px;">100K ⇄ 1 $SAIH</span></h3>
         <div style="display:flex;gap:6px;margin-bottom:8px;">
           <input id="swapAmount" type="number" class="input-box" style="margin:0;" value="100000" />
           <button id="swapDirBtn" class="live-toggle" type="button">PTS ➔ $SAIH</button>
@@ -204,8 +227,13 @@
         <button id="swapExecBtn" class="btn btn-amber" type="button">EXECUTE SWAP</button>
       </div>
 
+      <!-- EXPANDABLE CHAT -->
       <div class="card">
-        <h3>💬 SAIH LIVE NETWORK <span style="color:var(--green);font-size:11px;">● LIVE</span></h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3>💬 SAIH LIVE NETWORK</h3>
+          <span style="color:var(--green);font-size:12px;font-weight:bold;">● 28 ONLINE</span>
+        </div>
+        <button id="expandChatBtn" class="btn btn-purple" style="padding:6px;font-size:12px;margin-bottom:8px;" type="button">↕ EXPAND VIEW (20+ CHATS)</button>
         <div class="chat-tabs">
           <button class="chat-tab active" data-room="global" type="button">🌐 GLOBAL</button>
           <button class="chat-tab" data-room="regional" type="button">🇮🇩 REGIONAL</button>
@@ -214,7 +242,7 @@
         <div id="chatFeed" class="chat-feed"></div>
         <div style="display:flex;gap:6px;">
           <input id="chatInput" class="input-box" style="margin:0;" maxlength="160" placeholder="Write a message..." />
-          <button id="chatSendBtn" class="btn" style="width:74px;" type="button">SEND</button>
+          <button id="chatSendBtn" class="btn" style="width:84px;" type="button">SEND</button>
         </div>
       </div>
     </section>
@@ -268,19 +296,21 @@
         <h3>🏆 GLOBAL LIVE LEADERBOARD <span id="dbModeBadge" style="font-size:10px;color:var(--amber);">LOCAL SYNC</span></h3>
         <div id="leaderboardList"></div>
       </div>
+      
+      <!-- 10 P2P PREMIUM ACCESSORIES -->
       <div class="card">
-        <h3>🌐 P2P ACCESSORY MARKET</h3>
-        <div id="wardrobeBar" style="margin-bottom:8px;font-size:11px;color:var(--muted);"></div>
-        <select id="p2pGearSelect" class="input-box"></select>
+        <h3>🌐 P2P ACCESSORY BLACK MARKET (10 PREMIUM ITEMS)</h3>
+        <div id="wardrobeBar" style="margin-bottom:8px;font-size:11px;color:var(--muted);font-weight:bold;"></div>
+        <select id="p2pGearSelect" class="input-box" style="font-size:13px;"></select>
         <div style="display:flex;gap:6px;">
           <input id="p2pPriceInput" type="number" step="0.01" class="input-box" placeholder="Price" />
-          <select id="p2pCurrSelect" class="input-box" style="width:95px;">
+          <select id="p2pCurrSelect" class="input-box" style="width:105px;">
             <option value="SAIH">$SAIH</option>
             <option value="PTS">PTS</option>
           </select>
         </div>
         <button id="p2pListBtn" class="btn btn-purple" type="button">LIST ACCESSORY</button>
-        <div id="p2pFeed" style="margin-top:8px;"></div>
+        <div id="p2pFeed" style="margin-top:10px;"></div>
       </div>
     </section>
 
@@ -333,11 +363,11 @@
   </main>
 
   <nav>
-    <button class="nav-item active" data-tab="mine" type="button"><span>⛏️</span>MINE</button>
-    <button class="nav-item" data-tab="upgrade" type="button"><span>⚡</span>UPGRADE</button>
-    <button class="nav-item" data-tab="raid" type="button"><span>👾</span>RAID</button>
-    <button class="nav-item" data-tab="vault" type="button"><span>💎</span>VAULT</button>
-    <button class="nav-item" data-tab="earn" type="button"><span>📡</span>EARN</button>
+    <button class="nav-item active" data-tab="mine" type="button"><span class="ico-nav">⛏️</span>MINE</button>
+    <button class="nav-item" data-tab="upgrade" type="button"><span class="ico-nav">⚡</span>UPGRADE</button>
+    <button class="nav-item" data-tab="raid" type="button"><span class="ico-nav">👾</span>RAID</button>
+    <button class="nav-item" data-tab="vault" type="button"><span class="ico-nav">💎</span>VAULT</button>
+    <button class="nav-item" data-tab="earn" type="button"><span class="ico-nav">📡</span>EARN</button>
   </nav>
   <script>
     (() => {
@@ -375,10 +405,19 @@
         { id: "sync", name: "⚡ Dual-Sync", pts: 5000, saih: 0.35, max: 10 },
         { id: "relic", name: "👑 Genesis Relic", pts: 50000, saih: 2.5, max: 5 }
       ];
+      
+      // 10 HIGH-VALUE P2P ACCESSORIES
       const GEAR = [
-        { id: "key", name: "💠 Cyber Key" },
-        { id: "shield", name: "🛡️ Firewall Shield" },
-        { id: "plasma", name: "🚀 Plasma Arena" }
+        { id: "visor", name: "🥽 Quantum Neon Visor (1.2M PTS)" },
+        { id: "gloves", name: "🧤 Plasma Matrix Gloves (1.5M PTS)" },
+        { id: "aegis", name: "🛡️ Void Aegis Shield (1.8M PTS)" },
+        { id: "blade", name: "🗡️ Crystal Cyber Blade (2.5M PTS)" },
+        { id: "booster", name: "🚀 Hyper-Jet Booster (3.5M PTS)" },
+        { id: "exo", name: "🦾 Chrono Mech Exo-Arm (4.0M PTS)" },
+        { id: "drone", name: "🛸 Darknet Orbital Drone (5.0M PTS)" },
+        { id: "key", name: "💠 Genesis Cyber Key (6.5M PTS)" },
+        { id: "core", name: "🌌 Singularity Core (8.0M PTS)" },
+        { id: "crown", name: "👑 Sovereign Gold Crown (10M PTS)" }
       ];
       const MISSIONS = [
         { id: "tg", label: "JOIN TELEGRAM (+15,000)", reward: 15000, url: "https://t.me/SuperAI_Hacker" },
@@ -390,13 +429,12 @@
       const VOTES = ["Coinscope", "CoinCatapult", "Coinvote", "CoinBuzzer", "CoinMooner", "CoinSniper", "CoinMun"];
 
       const defaultState = {
-        points: 77314, saihBalance: 1.2358, energy: 500, tapLvl: 1, energyLvl: 1, regenLvl: 1, autoLvl: 0,
+        points: 33894, saihBalance: 15.9958, energy: 500, tapLvl: 1, energyLvl: 1, regenLvl: 1, autoLvl: 0,
         overclock: 1, shards: 0, squad: "NONE", wallet: "", isVip: false, bossDmg: 0, bossHp: 10000000,
         cipherClaimed: false, quests: {}, votes: {}, rigs: [0, 0, 0], market: { cryo: 0, sync: 0, relic: 0 },
         inventory: [], equipped: {}, lastSave: Date.now()
       };
 
-      // AMBIL DATA LAMA SUPAYA TIDAK KEMBALI KE NOL (0)
       const state = (() => {
         try {
           const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(OLD_KEY) || "null");
@@ -416,8 +454,18 @@
       })();
 
       let db = null, comboHits = 0, comboTimer = null, swapDir = "PTS_SAIH", curRoom = "global", liveHidden = false, audioCtx = null;
+      let coreHeat = 0, blazzOverdrive = 0, isBlazzActive = false;
+
       const chats = {
-        global: [{ u: "SAIH_Mod ✓", m: "Welcome to SAIH Cyber Tap v2.1!" }, { u: "Node_882 [VIP]", m: "Swapped 100K PTS to 1.0 $SAIH!" }],
+        global: [
+          { u: "SAIH_Mod ✓", m: "Welcome to SAIH Cyber Tap v2.1!" },
+          { u: "Node_882 [VIP]", m: "Swapped 100K PTS to 1.0 $SAIH!" },
+          { u: "Garuda_Hacker", m: "Raid boss HP down 2M, let's go!" },
+          { u: "CryptoK1ng", m: "Just unlocked Sovereign Crown!" },
+          { u: "IndoNinja", m: "Siap raid malam ini klan!" },
+          { u: "ZeroCool", m: "Heat bar at 95%, ready for BLAST mode!" },
+          { u: "CyberQueen", m: "Trading Genesis Key on P2P market..." }
+        ],
         regional: [{ u: "Garuda_Hacker", m: "Gas vote harian +0.5 $SAIH!" }],
         clan: [{ u: "SyndicateLead", m: "Siapkan energi untuk World Boss Raid." }]
       };
@@ -475,7 +523,7 @@
       const maxEnergy = () => 500 + (state.energyLvl - 1) * 250;
       const regenRate = () => 1 + (state.regenLvl - 1);
       const relicMult = () => 1 + (state.market.relic || 0) * 0.5;
-      const globalMult = () => (1 + state.shards * 0.25) * (state.isVip ? 1.25 : 1) * relicMult();
+      const globalMult = () => (1 + state.shards * 0.25) * (state.isVip ? 1.25 : 1) * relicMult() * (isBlazzActive ? 2.0 : 1.0);
       const comboMult = () => Math.min(3, 1 + Math.floor(comboHits / 8) * 0.25);
       const tapGain = () => Math.max(1, Math.floor(state.tapLvl * state.overclock * globalMult() * comboMult()));
       const rigRate = () => RIGS.reduce((s, r, i) => s + (state.rigs[i] || 0) * r.rate, 0) * relicMult();
@@ -512,6 +560,18 @@
         state.energy = Math.min(maxEnergy(), state.energy + elapsed * regenRate());
       }
 
+      function handleTappingHeat() {
+        const heatInc = state.overclock >= 5 ? 4 : (state.overclock >= 2 ? 2 : 0.5);
+        coreHeat = Math.min(100, coreHeat + heatInc);
+        if (coreHeat >= 100) {
+          if (!isBlazzActive) {
+            isBlazzActive = true;
+            blazzOverdrive = 100;
+            toast("🔥 BLAST OVERDRIVE ACTIVE! 2X TAP SPEED!");
+          }
+        }
+      }
+
       document.getElementById("orbPtsBtn").addEventListener("pointerdown", (e) => {
         const cost = state.overclock;
         if (state.energy < cost) return toast(`⚡ Need ${cost} Energy!`);
@@ -520,6 +580,7 @@
         const g = tapGain();
         state.energy -= cost; state.points += g; state.bossDmg += g;
         state.bossHp = Math.max(0, state.bossHp - g);
+        handleTappingHeat();
         if (state.market.sync > 0) state.saihBalance += 0.0004 * state.market.sync * comboMult() * relicMult();
         if (db) db.ref("worldBoss/hp").transaction((curr) => Math.max(0, (curr || 1e7) - g)).catch(() => {});
         if (state.bossHp === 0) { state.points += 50000; state.bossHp = 10000000; toast("🎉 BOSS DEFEATED +50,000 PTS!"); }
@@ -531,6 +592,7 @@
       document.getElementById("orbSaihBtn").addEventListener("pointerdown", (e) => {
         const gain = 0.0025 * state.overclock * globalMult();
         state.saihBalance += gain;
+        handleTappingHeat();
         sfx("hit"); hammerFx(e.clientX, e.clientY); popFx(e.clientX, e.clientY, `+${gain.toFixed(4)}`, "#fde047");
         if (state.overclock >= 2) launchJet(state.overclock);
         updateUI(); saveState();
@@ -555,13 +617,18 @@
 
       const renderChat = () => {
         const f = document.getElementById("chatFeed");
-        f.innerHTML = (chats[curRoom] || []).map((m) => `<div class="chat-msg"><b style="color:var(--cyan);font-size:10px;">${m.u}</b><div>${m.m}</div></div>`).join("");
+        f.innerHTML = (chats[curRoom] || []).map((m) => `<div class="chat-msg"><b style="color:var(--cyan);font-size:11px;">${m.u}</b><div>${m.m}</div></div>`).join("");
         f.scrollTop = f.scrollHeight;
       };
       document.querySelectorAll(".chat-tab").forEach((t) => t.addEventListener("click", () => {
         document.querySelectorAll(".chat-tab").forEach((x) => x.classList.remove("active"));
         t.classList.add("active"); curRoom = t.dataset.room; renderChat();
       }));
+      document.getElementById("expandChatBtn").addEventListener("click", function() {
+        const f = document.getElementById("chatFeed");
+        f.classList.toggle("expanded");
+        this.textContent = f.classList.contains("expanded") ? "↕ COLLAPSE VIEW" : "↕ EXPAND VIEW (20+ CHATS)";
+      });
       document.getElementById("chatSendBtn").addEventListener("click", () => {
         const inp = document.getElementById("chatInput"), val = inp.value.trim();
         if (!val) return;
@@ -776,9 +843,21 @@
         document.querySelectorAll(".oc-btn").forEach((b) => b.classList.toggle("active", +b.dataset.oc === state.overclock));
         document.querySelectorAll(".quest-btn").forEach((b) => b.classList.toggle("btn-done", !!state.quests[b.dataset.id]));
         document.querySelectorAll(".vote-btn").forEach((b) => b.classList.toggle("voted", !!state.votes[b.dataset.v + "_" + todayKey]));
-        document.body.classList.toggle("skin-shield", !!state.equipped.shield);
-        document.body.classList.toggle("skin-plasma", !!state.equipped.plasma);
-        document.getElementById("pickaxeIcon").textContent = state.equipped.key ? "🗡️" : "⛏️";
+        
+        // 2 BARS UPDATE
+        document.getElementById("heatFill").style.width = coreHeat + "%";
+        document.getElementById("heatVal").textContent = Math.floor(coreHeat) + "%";
+        document.getElementById("heatStatus").textContent = coreHeat >= 80 ? "OVERHEAT" : "NORMAL";
+        document.getElementById("heatStatus").style.color = coreHeat >= 80 ? "var(--red)" : "#f97316";
+
+        document.getElementById("blazzFill").style.width = blazzOverdrive + "%";
+        document.getElementById("blazzVal").textContent = Math.floor(blazzOverdrive) + "%";
+        document.getElementById("blazzStatus").textContent = isBlazzActive ? "ACTIVE (2X)" : "OFF";
+        document.getElementById("blazzStatus").style.color = isBlazzActive ? "var(--cyan)" : "#7f92b0";
+
+        document.body.classList.toggle("skin-shield", !!state.equipped.shield || !!state.equipped.aegis);
+        document.body.classList.toggle("skin-plasma", !!state.equipped.plasma || !!state.equipped.booster);
+        document.getElementById("pickaxeIcon").textContent = (state.equipped.key || state.equipped.blade) ? "🗡️" : "⛏️";
         document.getElementById("wardrobeBar").textContent = state.inventory.length ? "Owned: " + state.inventory.join(", ") : "No accessories yet.";
         renderRigsAndMarket();
       }
@@ -787,6 +866,17 @@
         state.energy = Math.min(maxEnergy(), state.energy + regenRate());
         state.points += state.autoLvl * 2 * globalMult();
         state.saihBalance += rigRate();
+
+        // HEAT COOLING & BLAZZ DECAY
+        if (coreHeat > 0 && !isBlazzActive) coreHeat = Math.max(0, coreHeat - 1.5);
+        if (isBlazzActive) {
+          blazzOverdrive = Math.max(0, blazzOverdrive - 4);
+          if (blazzOverdrive <= 0) {
+            isBlazzActive = false;
+            coreHeat = 0;
+            toast("❄️ BLAST OVERDRIVE ENDED — COOLING CORE...");
+          }
+        }
         updateUI(); saveState();
       }, 1000);
       setInterval(syncToCloud, 15000);
