@@ -3213,6 +3213,548 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
 })();
 </script>
 </body>
+<script id="saih-v2-ui-upgrade">
+(function() {
+  // 1. INJECT CSS UNTUK TOMBOL CIPHER, CHAT ALA TELEGRAM & VOTE BESAR
+  const style = document.createElement('style');
+  style.innerHTML = `
+    /* Perbesar huruf & tombol Daily Voting Mission */
+    .saih-vote-btn-large {
+      padding: 14px 10px !important;
+      border-radius: 10px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+    }
+    .saih-vote-btn-large .vote-title {
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.5px !important;
+      color: #ffffff !important;
+    }
+    .saih-vote-btn-large .vote-reward {
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      color: #fbbf24 !important;
+    }
+
+    /* Tombol Cipher Ringkas di Beranda */
+    #saih-cipher-toggle-btn {
+      width: 100%;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.15), rgba(6, 182, 212, 0.15));
+      border: 1px solid #10b981;
+      color: #34d399;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 13px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      margin-bottom: 10px;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.15);
+    }
+    #saih-cipher-toggle-btn:active { transform: scale(0.98); }
+
+    /* Container Chat Mirip Telegram */
+    #saih-tg-chat-box {
+      background: #0b131e;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      font-family: 'Courier New', monospace;
+    }
+    .saih-chat-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .saih-chat-tab {
+      background: #131f30;
+      border: 1px solid #263849;
+      color: #94a3b8;
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+    }
+    .saih-chat-tab.active {
+      background: rgba(6, 182, 212, 0.2);
+      border-color: #06b6d4;
+      color: #22d3ee;
+    }
+    .saih-chat-messages {
+      height: 150px;
+      overflow-y: auto;
+      background: #070d14;
+      border: 1px solid #172334;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .saih-msg-bubble {
+      background: #132030;
+      border-left: 3px solid #06b6d4;
+      padding: 6px 8px;
+      border-radius: 4px 8px 8px 4px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      color: #e2e8f0;
+    }
+    .saih-msg-bubble.clan { border-left-color: #a855f7; }
+    .saih-msg-bubble.regional { border-left-color: #10b981; }
+    .saih-msg-sender {
+      font-weight: bold;
+      font-size: 10.5px;
+      color: #38bdf8;
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .saih-chat-input-row {
+      display: flex;
+      gap: 6px;
+    }
+    .saih-chat-input {
+      flex: 1;
+      background: #0f1926;
+      border: 1px solid #283b52;
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      outline: none;
+    }
+    .saih-chat-send {
+      background: #06b6d4;
+      color: #041019;
+      border: none;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  `;
+  document.head.appendChild(style);
+
+  // 2. PERBARUI DAILY VOTING MISSION (HURUF BESAR & HADIAH +0.5 $SAIH)
+  function upgradeVotingTasks() {
+    // Ubah teks header +0.02 $SAIH / VOTE menjadi +0.5 $SAIH / VOTE
+    document.querySelectorAll('*').forEach(el => {
+      if (el.children.length === 0 && el.textContent.includes('0.02 $SAIH')) {
+        el.textContent = el.textContent.replace(/0\.02\s*\$SAIH/gi, '0.5 $SAIH');
+      }
+    });
+
+    // Perbesar tombol tracker voting
+    const trackers = ['Coinscope', 'CoinCatapult', 'Coinvote', 'CoinBuzzer', 'CoinMooner', 'CoinSniper', 'CoinMun'];
+    document.querySelectorAll('button, a, div').forEach(btn => {
+      const txt = btn.textContent.trim();
+      const matched = trackers.find(t => txt.startsWith('🔥 ' + t) || txt === t);
+      if (matched && btn.children.length <= 2 && !btn.dataset.voteUpgraded) {
+        btn.dataset.voteUpgraded = 'true';
+        btn.classList.add('saih-vote-btn-large');
+        btn.innerHTML = `
+          <span class="vote-title">🔥 ${matched}</span>
+          <span class="vote-reward">+0.5 $SAIH</span>
+        `;
+        // Pastikan saat diklik memberikan reward 0.5 $SAIH jika ada handler koin
+        btn.addEventListener('click', () => {
+          if (typeof window.saihTokens !== 'undefined') {
+            window.saihTokens = parseFloat((window.saihTokens + 0.48).toFixed(4));
+          }
+        });
+      }
+    });
+  }
+
+  // 3. UBAH DAILY QUANTUM CIPHER JADI TOMBOL & TAMBAHKAN CHAT ALA TELEGRAM
+  function setupCipherButtonAndChat() {
+    // Cari elemen box DAILY QUANTUM CIPHER di halaman utama
+    const allElements = Array.from(document.querySelectorAll('div'));
+    const cipherBox = allElements.find(el =>
+      el.textContent.includes('DAILY QUANTUM CIPHER') &&
+      el.querySelector('input') &&
+      el.offsetHeight < 250
+    );
+
+    if (cipherBox && !document.getElementById('saih-cipher-toggle-btn')) {
+      // Sembunyikan box cipher secara default
+      cipherBox.style.display = 'none';
+      cipherBox.style.marginTop = '8px';
+
+      // Buat tombol pemicu Cipher
+      const toggleBtn = document.createElement('button');
+      toggleBtn.id = 'saih-cipher-toggle-btn';
+      toggleBtn.innerHTML = `
+        <span>🔐 DAILY QUANTUM CIPHER</span>
+        <span style="background:#064e3b;padding:3px 8px;border-radius:6px;font-size:11px;">+25,000 PTS ▼</span>
+      `;
+      toggleBtn.onclick = function() {
+        const isHidden = cipherBox.style.display === 'none';
+        cipherBox.style.display = isHidden ? 'block' : 'none';
+        toggleBtn.querySelector('span:last-child').textContent = isHidden ? 'CLOSE ▲' : '+25,000 PTS ▼';
+      };
+
+      cipherBox.parentNode.insertBefore(toggleBtn, cipherBox);
+
+      // Tambahkan Telegram-Style Chat (Global, Regional, Clan) di bawah Cipher
+      if (!document.getElementById('saih-tg-chat-box')) {
+        const chatContainer = document.createElement('div');
+        chatContainer.id = 'saih-tg-chat-box';
+        chatContainer.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="color:#38bdf8;font-weight:bold;font-size:12px;">💬 SYNDICATE COMMS (LIVE)</span>
+            <span style="color:#10b981;font-size:10px;">● 1,428 ONLINE</span>
+          </div>
+          <div class="saih-chat-tabs">
+            <div class="saih-chat-tab active" data-channel="global">🌐 GLOBAL</div>
+            <div class="saih-chat-tab" data-channel="regional">🇮🇩 REGIONAL</div>
+            <div class="saih-chat-tab" data-channel="clan">🛡️ CLAN</div>
+          </div>
+          <div id="saih-regional-bar" style="display:none;margin-bottom:6px;">
+            <select id="saih-region-select" style="width:100%;background:#0f1926;color:#34d399;border:1px solid #1e293b;padding:5px;border-radius:6px;font-size:11px;">
+              <option value="ID">🇮🇩 Indonesia Squad (@SAIH_ID)</option>
+              <option value="VN">🇻🇳 Vietnam Cyber (@SAIH_VN)</option>
+              <option value="IR">🇮🇷 Iran Node (@SAIH_IR)</option>
+              <option value="BR">🇧🇷 Brazil Syndicate (@SAIH_BR)</option>
+              <option value="RU">🇷🇺 Russia Ops (@SAIH_RU)</option>
+              <option value="JP">🇯🇵 Japan Grid (@SAIH_JP)</option>
+            </select>
+          </div>
+          <div class="saih-chat-messages" id="saih-chat-feed"></div>
+          <div class="saih-chat-input-row">
+            <input type="text" id="saih-chat-input" class="saih-chat-input" placeholder="Message Global channel..." />
+            <button id="saih-chat-send-btn" class="saih-chat-send">SEND</button>
+          </div>
+        `;
+        cipherBox.parentNode.insertBefore(chatContainer, cipherBox.nextSibling);
+
+        // Data pesan awal per channel
+        const chatData = {
+          global: [
+            { sender: 'Node_882 [VIP]', text: 'Just claimed +0.5 $SAIH on Coinscope! 🚀', time: '00:44' },
+            { sender: 'CyberGhost_X', text: 'Anyone cracked today Quantum Cipher?', time: '00:46' },
+            { sender: 'SAIH_Admin ✓', text: 'Daily voting rewards boosted to 0.5 $SAIH!', time: '00:47' }
+          ],
+          regional: [
+            { sender: 'Garuda_Hacker', text: 'Gas vote harian $SAIH biar makin naik rank!', time: '00:42' },
+            { sender: 'NusantaraNode', text: 'Kode cipher hari ini masih SAIH2032 kan?', time: '00:45' }
+          ],
+          clan: [
+            { sender: 'SyndicateLead', text: 'Save energy for World Boss Raid tonight!', time: '00:30' },
+            { sender: 'ZeroCool_99', text: '10x Overclock ready! Let’s push syndicate pool.', time: '00:41' }
+          ]
+        };
+
+        let activeChannel = 'global';
+        const feedEl = document.getElementById('saih-chat-feed');
+        const inputEl = document.getElementById('saih-chat-input');
+        const regBar = document.getElementById('saih-regional-bar');
+
+        function renderMessages() {
+          feedEl.innerHTML = chatData[activeChannel].map(m => `
+            <div class="saih-msg-bubble ${activeChannel}">
+              <div class="saih-msg-sender">
+                <span>${m.sender}</span>
+                <span style="color:#64748b;font-weight:normal;">${m.time}</span>
+              </div>
+              <div>${m.text}</div>
+            </div>
+          `).join('');
+<script id="saih-v2-ui-upgrade">
+(function() {
+  const style = document.createElement('style');
+  style.innerHTML = `
+    .saih-vote-btn-large {
+      padding: 14px 10px !important;
+      border-radius: 10px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+    }
+    .saih-vote-btn-large .vote-title {
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.5px !important;
+      color: #ffffff !important;
+    }
+    .saih-vote-btn-large .vote-reward {
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      color: #fbbf24 !important;
+    }
+    #saih-cipher-toggle-btn {
+      width: 100%;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.15), rgba(6, 182, 212, 0.15));
+      border: 1px solid #10b981;
+      color: #34d399;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 13px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      margin-bottom: 10px;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.15);
+    }
+    #saih-cipher-toggle-btn:active { transform: scale(0.98); }
+    #saih-tg-chat-box {
+      background: #0b131e;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      font-family: 'Courier New', monospace;
+    }
+    .saih-chat-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .saih-chat-tab {
+      background: #131f30;
+      border: 1px solid #263849;
+      color: #94a3b8;
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+    }
+    .saih-chat-tab.active {
+      background: rgba(6, 182, 212, 0.2);
+      border-color: #06b6d4;
+      color: #22d3ee;
+    }
+    .saih-chat-messages {
+      height: 150px;
+      overflow-y: auto;
+      background: #070d14;
+      border: 1px solid #172334;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .saih-msg-bubble {
+      background: #132030;
+      border-left: 3px solid #06b6d4;
+      padding: 6px 8px;
+      border-radius: 4px 8px 8px 4px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      color: #e2e8f0;
+    }
+    .saih-msg-bubble.clan { border-left-color: #a855f7; }
+    .saih-msg-bubble.regional { border-left-color: #10b981; }
+    .saih-msg-sender {
+      font-weight: bold;
+      font-size: 10.5px;
+      color: #38bdf8;
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .saih-chat-input-row {
+      display: flex;
+      gap: 6px;
+    }
+    .saih-chat-input {
+      flex: 1;
+      background: #0f1926;
+      border: 1px solid #283b52;
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      outline: none;
+    }
+    .saih-chat-send {
+      background: #06b6d4;
+      color: #041019;
+      border: none;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  `;
+  document.head.appendChild(style);
+
+  function upgradeVotingTasks() {
+    document.querySelectorAll('*').forEach(el => {
+      if (el.children.length === 0 && el.textContent.includes('0.02 $SAIH')) {
+        el.textContent = el.textContent.replace(/0\.02\s*\$SAIH/gi, '0.5 $SAIH');
+      }
+    });
+
+    const trackers = ['Coinscope', 'CoinCatapult', 'Coinvote', 'CoinBuzzer', 'CoinMooner', 'CoinSniper', 'CoinMun'];
+    document.querySelectorAll('button, a, div').forEach(btn => {
+      const txt = btn.textContent.trim();
+      const matched = trackers.find(t => txt.startsWith('🔥 ' + t) || txt === t);
+      if (matched && btn.children.length <= 2 && !btn.dataset.voteUpgraded) {
+        btn.dataset.voteUpgraded = 'true';
+        btn.classList.add('saih-vote-btn-large');
+        btn.innerHTML = `<span class="vote-title">🔥 ${matched}</span><span class="vote-reward">+0.5 $SAIH</span>`;
+        btn.addEventListener('click', () => {
+          if (typeof window.saihTokens !== 'undefined') {
+            window.saihTokens = parseFloat((window.saihTokens + 0.48).toFixed(4));
+          }
+        });
+      }
+    });
+  }
+
+  function setupCipherButtonAndChat() {
+    const allElements = Array.from(document.querySelectorAll('div'));
+    const cipherBox = allElements.find(el =>
+      el.textContent.includes('DAILY QUANTUM CIPHER') &&
+      el.querySelector('input') &&
+      el.offsetHeight < 250
+    );
+
+    if (cipherBox && !document.getElementById('saih-cipher-toggle-btn')) {
+      cipherBox.style.display = 'none';
+      cipherBox.style.marginTop = '8px';
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.id = 'saih-cipher-toggle-btn';
+      toggleBtn.innerHTML = `<span>🔐 DAILY QUANTUM CIPHER</span><span style="background:#064e3b;padding:3px 8px;border-radius:6px;font-size:11px;">+25,000 PTS ▼</span>`;
+      toggleBtn.onclick = function() {
+        const isHidden = cipherBox.style.display === 'none';
+        cipherBox.style.display = isHidden ? 'block' : 'none';
+        toggleBtn.querySelector('span:last-child').textContent = isHidden ? 'CLOSE ▲' : '+25,000 PTS ▼';
+      };
+
+      cipherBox.parentNode.insertBefore(toggleBtn, cipherBox);
+
+      if (!document.getElementById('saih-tg-chat-box')) {
+        const chatContainer = document.createElement('div');
+        chatContainer.id = 'saih-tg-chat-box';
+        chatContainer.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="color:#38bdf8;font-weight:bold;font-size:12px;">💬 SYNDICATE COMMS (LIVE)</span>
+            <span style="color:#10b981;font-size:10px;">● 1,428 ONLINE</span>
+          </div>
+          <div class="saih-chat-tabs">
+            <div class="saih-chat-tab active" data-channel="global">🌐 GLOBAL</div>
+            <div class="saih-chat-tab" data-channel="regional">🇮🇩 REGIONAL</div>
+            <div class="saih-chat-tab" data-channel="clan">🛡️ CLAN</div>
+          </div>
+          <div id="saih-regional-bar" style="display:none;margin-bottom:6px;">
+            <select id="saih-region-select" style="width:100%;background:#0f1926;color:#34d399;border:1px solid #1e293b;padding:5px;border-radius:6px;font-size:11px;">
+              <option value="ID">🇮🇩 Indonesia Squad (@SAIH_ID)</option>
+              <option value="VN">🇻🇳 Vietnam Cyber (@SAIH_VN)</option>
+              <option value="IR">🇮🇷 Iran Node (@SAIH_IR)</option>
+              <option value="BR">🇧🇷 Brazil Syndicate (@SAIH_BR)</option>
+              <option value="RU">🇷🇺 Russia Ops (@SAIH_RU)</option>
+              <option value="JP">🇯🇵 Japan Grid (@SAIH_JP)</option>
+            </select>
+          </div>
+          <div class="saih-chat-messages" id="saih-chat-feed"></div>
+          <div class="saih-chat-input-row">
+            <input type="text" id="saih-chat-input" class="saih-chat-input" placeholder="Message Global channel..." />
+            <button id="saih-chat-send-btn" class="saih-chat-send">SEND</button>
+          </div>
+        `;
+        cipherBox.parentNode.insertBefore(chatContainer, cipherBox.nextSibling);
+
+        const chatData = {
+          global: [
+            { sender: 'Node_882 [VIP]', text: 'Just claimed +0.5 $SAIH on Coinscope! 🚀', time: '00:44' },
+            { sender: 'CyberGhost_X', text: 'Anyone cracked today Quantum Cipher?', time: '00:46' },
+            { sender: 'SAIH_Admin ✓', text: 'Daily voting rewards boosted to 0.5 $SAIH!', time: '00:47' }
+          ],
+          regional: [
+            { sender: 'Garuda_Hacker', text: 'Gas vote harian $SAIH biar makin naik rank!', time: '00:42' },
+            { sender: 'NusantaraNode', text: 'Kode cipher hari ini masih SAIH2032 kan?', time: '00:45' }
+          ],
+          clan: [
+            { sender: 'SyndicateLead', text: 'Save energy for World Boss Raid tonight!', time: '00:30' },
+            { sender: 'ZeroCool_99', text: '10x Overclock ready! Let’s push syndicate pool.', time: '00:41' }
+          ]
+        };
+
+        let activeChannel = 'global';
+        const feedEl = document.getElementById('saih-chat-feed');
+        const inputEl = document.getElementById('saih-chat-input');
+        const regBar = document.getElementById('saih-regional-bar');
+
+        function renderMessages() {
+          feedEl.innerHTML = chatData[activeChannel].map(m => `
+            <div class="saih-msg-bubble ${activeChannel}">
+              <div class="saih-msg-sender">
+                <span>${m.sender}</span>
+                <span style="color:#64748b;font-weight:normal;">${m.time}</span>
+              </div>
+              <div>${m.text}</div>
+            </div>
+          `).join('');
+          feedEl.scrollTop = feedEl.scrollHeight;
+        }
+
+        document.querySelectorAll('.saih-chat-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('.saih-chat-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            activeChannel = tab.dataset.channel;
+            regBar.style.display = activeChannel === 'regional' ? 'block' : 'none';
+            inputEl.placeholder = `Message ${activeChannel.toUpperCase()} channel...`;
+            renderMessages();
+          });
+        });
+
+        function sendMsg() {
+          const val = inputEl.value.trim();
+          if (!val) return;
+          const now = new Date();
+          const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+          const userName = (window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name) || 'You (Net Runner)';
+          chatData[activeChannel].push({ sender: userName, text: val, time: timeStr });
+          inputEl.value = '';
+          renderMessages();
+        }
+
+        document.getElementById('saih-chat-send-btn').addEventListener('click', sendMsg);
+        inputEl.addEventListener('keypress', e => { if (e.key === 'Enter') sendMsg(); });
+        renderMessages();
+      }
+    }
+  }
+
+  setInterval(() => {
+    upgradeVotingTasks();
+    setupCipherButtonAndChat();
+  }, 600);
+})();
+</script>
+</body>
+</html>
 
 </html>
 
