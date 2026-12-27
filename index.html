@@ -3577,17 +3577,19 @@ window.SAIH_V15 = (function() {
     'Tingkatkan level AI Node untuk mempercepat Hashrate & Tap Power Anda.': 'Upgrade your AI Node level to boost your Hashrate & Tap Power.'
   };
 
-  function runAutoFix() {
+    function runAutoFix() {
     // 1. Ubah sisa teks bahasa Indonesia ke bahasa Inggris
     document.querySelectorAll('div, span, p, li, button').forEach(el => {
-      if (el.children.length === 0 && el.textContent) {
+      if (el.children.length <= 1 && el.innerHTML) {
         for (const [idStr, enStr] of Object.entries(TEXT_MAP)) {
-          if (el.textContent.includes(idStr)) {
-            el.textContent = el.textContent.replace(idStr, enStr);
+          if (el.innerHTML.includes(idStr)) {
+            el.innerHTML = el.innerHTML.replace(idStr, enStr);
+
           }
         }
       }
     });
+
 
     // 2. Perbaiki tombol HIDE / OPEN pada panel SAIH v1.5 LIVE NETWORK
     const toggleBtn = Array.from(document.querySelectorAll('button, div')).find(
