@@ -1092,5 +1092,123 @@
   setInterval(updateHardcorePanel, 1000);
 })();
 </script>
+<!-- SAIH CYBER TAP v2.1: MODERN QUANTUM AI THEME + ENERGY FORMATTER -->
+<style id="saih-quantum-ai-theme">
+  /* 1. Latar Belakang Neural Grid Futuristik */
+  body {
+    background-color: #040711 !important;
+    background-image: 
+      radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.14) 0%, transparent 48%),
+      radial-gradient(circle at 82% 65%, rgba(168, 85, 247, 0.12) 0%, transparent 45%),
+      linear-gradient(rgba(14, 165, 233, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(14, 165, 233, 0.04) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    letter-spacing: 0.2px;
+  }
+
+  /* 2. Efek Glassmorphism Modern pada Semua Kartu / Kotak Panel */
+  div[class*="card"], div[class*="panel"], div[class*="box"], section {
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+    transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
+  }
+
+  /* 3. Tampilan Angka Skor & Saldo Lebih Tajam (AI Telemetry Look) */
+  h1, h2, .score, [class*="balance"], [class*="pts"] {
+    font-variant-numeric: tabular-nums !important;
+    text-shadow: 0 0 18px rgba(56, 189, 248, 0.45) !important;
+  }
+
+  /* 4. Tombol Modern dengan Efek Hover & Tekan Responsif */
+  button {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.4px !important;
+    transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  button:active {
+    transform: scale(0.96) !important;
+  }
+
+  /* 5. Animasi Aura AI pada Bola Tap Node & Extract */
+  @keyframes aiCorePulse {
+    0%, 100% { filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.45)); }
+    50% { filter: drop-shadow(0 0 24px rgba(168, 85, 247, 0.65)); }
+  }
+  canvas, [class*="node"], [class*="orb"], [class*="core"] {
+    animation: aiCorePulse 3.5s infinite ease-in-out;
+  }
+
+  /* 6. Bilah Navigasi Bawah Floating Glass */
+  nav, [class*="bottom-nav"], [class*="tab-bar"] {
+    background: rgba(6, 11, 25, 0.86) !important;
+    backdrop-filter: blur(16px) !important;
+    border-top: 1px solid rgba(56, 189, 248, 0.25) !important;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.5) !important;
+  }
+</style>
+
+<script id="saih-v21-ai-ui-and-formatter">
+(function() {
+  // A. Perbaikan Otomatis Teks "CYBER ENERGY3750 / 3750" -> "CYBER ENERGY: 3,750 / 3,750"
+  function formatEnergyAndUI() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const text = node.nodeValue;
+      if (text && /CYBER ENERGY\s*:?\s*\d+\s*\/\s*\d+/i.test(text)) {
+        const formatted = text.replace(
+          /CYBER ENERGY\s*:?\s*(\d+)\s*\/\s*(\d+)/i,
+          (_, current, max) => {
+            const curNum = Number(current).toLocaleString('en-US');
+            const maxNum = Number(max).toLocaleString('en-US');
+            return `CYBER ENERGY: ${curNum} / ${maxNum}`;
+          }
+        );
+        if (node.nodeValue !== formatted) {
+          node.nodeValue = formatted;
+        }
+      }
+    }
+  }
+
+  // B. Tambahkan Status Header Kecil "QUANTUM AI CORE v2.1 // NEURAL SYNC"
+  function injectAITelemetryBadge() {
+    if (document.getElementById('saih-ai-telemetry')) return;
+    const header = document.querySelector('header') || document.body.firstElementChild;
+    if (!header) return;
+
+    const badge = document.createElement('div');
+    badge.id = 'saih-ai-telemetry';
+    badge.style.cssText = `
+      width: 100%;
+      text-align: center;
+      font-family: monospace;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      color: #38bdf8;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.12), transparent);
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+      text-transform: uppercase;
+    `;
+    badge.innerHTML = `◈ QUANTUM AI ENGINE v2.1 • NEURAL CORE ACTIVE ◈`;
+    header.parentNode.insertBefore(badge, header);
+  }
+
+  // Jalankan langsung & pantau perubahan layar secara real-time
+  formatEnergyAndUI();
+  injectAITelemetryBadge();
+
+  const observer = new MutationObserver(() => {
+    formatEnergyAndUI();
+    injectAITelemetryBadge();
+  });
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
 
 </html>
