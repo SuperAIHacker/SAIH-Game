@@ -902,5 +902,166 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
   }
 })();
 </script>
+<style id="saih-dual-orbs-style">
+  #dualOrbsArena {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    margin: 14px 0;
+    padding: 18px 8px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: radial-gradient(circle at center, rgba(14,165,233,0.12), rgba(15,23,42,0.4));
+  }
+  .cyber-orb {
+    position: relative;
+    width: 136px;
+    height: 136px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.08s ease;
+    z-index: 2;
+  }
+  .cyber-orb:active {
+    transform: scale(0.92);
+  }
+  .orb-pts {
+    background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7 55%, #0f172a 90%);
+    border: 2px solid #7dd3fc;
+    box-shadow: 0 0 24px rgba(56,189,248,0.65), inset 0 0 18px rgba(186,230,253,0.6);
+    animation: pulseBlue 2.4s infinite ease-in-out;
+  }
+  .orb-saih {
+    background: radial-gradient(circle at 30% 30%, #e879f9, #9333ea 55%, #1e1b4b 90%);
+    border: 2px solid #f0abfc;
+    box-shadow: 0 0 24px rgba(192,132,252,0.65), inset 0 0 18px rgba(245,208,254,0.6);
+    animation: pulsePurple 2.4s infinite ease-in-out 1.2s;
+  }
+  @keyframes pulseBlue {
+    0%, 100% { box-shadow: 0 0 20px rgba(56,189,248,0.6), inset 0 0 15px rgba(186,230,253,0.5); }
+    50% { box-shadow: 0 0 36px rgba(56,189,248,0.95), inset 0 0 24px rgba(186,230,253,0.85); }
+  }
+  @keyframes pulsePurple {
+    0%, 100% { box-shadow: 0 0 20px rgba(192,132,252,0.6), inset 0 0 15px rgba(245,208,254,0.5); }
+    50% { box-shadow: 0 0 36px rgba(192,132,252,0.95), inset 0 0 24px rgba(245,208,254,0.85); }
+  }
+  .flying-rocket {
+    position: absolute;
+    font-size: 38px;
+    font-weight: 900;
+    pointer-events: none;
+    z-index: 5;
+    filter: drop-shadow(0 0 12px #facc15);
+    animation: rocketFly 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes rocketFly {
+    0% { transform: translate(-120px, 90px) rotate(-25deg) scale(0.7); opacity: 0; }
+    20% { opacity: 1; }
+    100% { transform: translate(150px, -130px) rotate(-25deg) scale(1.35); opacity: 0; }
+  }
+</style>
+
+<script id="saih-dual-orbs-rocket-addon">
+(function () {
+  function launchRocket(mult) {
+    const arena = document.getElementById("dualOrbsArena");
+    if (!arena) return;
+    const rocket = document.createElement("div");
+    rocket.className = "flying-rocket";
+    rocket.innerHTML = `🚀<span style="font-size:16px;color:#fde047;background:rgba(0,0,0,0.65);padding:2px 6px;border-radius:8px;margin-left:2px;">${mult}X</span>`;
+    rocket.style.left = (25 + Math.random() * 40) + "%";
+    rocket.style.top = "55%";
+    arena.appendChild(rocket);
+    setTimeout(() => rocket.remove(), 1200);
+  }
+
+  function setupDualOrbs() {
+    const tapZone = document.getElementById("tapZone");
+    if (!tapZone || document.getElementById("dualOrbsArena")) return;
+
+    tapZone.style.display = "none";
+    const oldPanel = document.getElementById("dualTapPanel");
+    if (oldPanel) oldPanel.style.display = "none";
+
+    const arena = document.createElement("div");
+    arena.id = "dualOrbsArena";
+    arena.innerHTML = `
+      <div id="orbPtsBtn" class="cyber-orb orb-pts">
+        <div style="font-size:26px;">⚡</div>
+        <div style="font-size:11px;font-weight:800;color:#e0f2fe;letter-spacing:1px;margin-top:4px;">CYBER PTS</div>
+        <div id="orbPtsVal" style="font-size:15px;font-weight:900;color:#ffffff;margin-top:2px;">0</div>
+        <div style="font-size:9px;color:#bae6fd;margin-top:2px;">TAP NODE</div>
+      </div>
+      <div id="orbSaihBtn" class="cyber-orb orb-saih">
+        <div style="font-size:26px;">💎</div>
+        <div style="font-size:11px;font-weight:800;color:#fae8ff;letter-spacing:1px;margin-top:4px;">$SAIH CORE</div>
+        <div id="orbSaihVal" style="font-size:15px;font-weight:900;color:#ffffff;margin-top:2px;">0.0000</div>
+        <div style="font-size:9px;color:#f5d0fe;margin-top:2px;">EXTRACT</div>
+      </div>
+    `;
+    tapZone.parentNode.insertBefore(arena, tapZone);
+
+    const orbPts = document.getElementById("orbPtsBtn");
+    const orbSaih = document.getElementById("orbSaihBtn");
+
+    function getActiveOc() {
+      const btn = document.querySelector(".oc-btn.active");
+      return btn ? (parseInt(btn.dataset.oc, 10) || 1) : 1;
+    }
+
+    orbPts.addEventListener("pointerdown", (e) => {
+      tapZone.dispatchEvent(new PointerEvent("pointerdown", {
+        bubbles: true,
+        clientX: e.clientX,
+        clientY: e.clientY
+      }));
+      const oc = getActiveOc();
+      if (oc >= 2) launchRocket(oc);
+    });
+
+    orbSaih.addEventListener("pointerdown", () => {
+      const oldBtn = document.getElementById("extractSaihBtn");
+      if (oldBtn) {
+        oldBtn.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      }
+      const oc = getActiveOc();
+      if (oc >= 2) launchRocket(oc);
+    });
+
+    document.querySelectorAll(".oc-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        const oc = parseInt(b.dataset.oc, 10) || 1;
+        if (oc >= 2) launchRocket(oc);
+      });
+    });
+
+    setInterval(() => {
+      const raw = JSON.parse(localStorage.getItem("SAIH_CYBER_TAP_V2_STATE") || "{}");
+      const ptsEl = document.getElementById("orbPtsVal");
+      const saihEl = document.getElementById("orbSaihVal");
+      if (ptsEl) ptsEl.textContent = Math.floor(raw.points || 0).toLocaleString();
+      if (saihEl) {
+        const val = parseFloat(localStorage.getItem("SAIH_EXTRACTED_BALANCE_V2") || "0") || 0;
+        saihEl.textContent = val.toFixed(4);
+      }
+    }, 250);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupDualOrbs);
+  } else {
+    setupDualOrbs();
+  }
+})();
+</script>
+</body>
+</html>
 
 </html>
