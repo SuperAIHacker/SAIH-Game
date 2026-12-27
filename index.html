@@ -3626,16 +3626,16 @@ window.SAIH_V15 = (function() {
       window.shareSAIHInvite = function() {
         const tgApp = window.Telegram && window.Telegram.WebApp;
         const uid = (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user && tgApp.initDataUnsafe.user.id) || 'agent';
-        const refLink = `https://t.me{uid}`;
-        const shareMsg = `🔥 Join SAIH Cyber Tap v1.5! Claim your starter bonus & defeat the World Boss together!`;
-        const shareUrl = `https://t.me{encodeURIComponent(refLink)}&text=${encodeURIComponent(shareMsg)}`;
+        const refLink = 'https://t.me/SAIHGame_bot?start=' + uid;
+const shareMsg = '🔥 Join SAIH Cyber Tap v1.5! Claim your starter bonus & defeat the World Boss together!';
+const shareUrl = 'https://t.me' + '/share/url?url='+ encodeURIComponent(refLink) + '&text='         + encodeURIComponent(shareMsg);
 
         if (tgApp && typeof tgApp.openTelegramLink === 'function') {
           tgApp.openTelegramLink(shareUrl);
         } else {
           window.open(shareUrl, '_blank');
         }
-
+          
         const claimedKey = 'saih_v15_invite_bonus_count';
         const count = parseInt(localStorage.getItem(claimedKey) || '0', 10);
         if (count < 5) {
