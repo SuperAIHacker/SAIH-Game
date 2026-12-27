@@ -3253,8 +3253,7 @@ window.SAIH_V15 = (function() {
 <!-- ===================================================================== -->
 <script id="saih-v15-features-script">
 (function() {
-  const core = window.SAIH_V15;
-  if (!core) return;
+  const core = window.SAIH_V15 || {};
 
   const CIPHER_CODES = {
     'SAIH2032': 5.0,
@@ -3263,6 +3262,91 @@ window.SAIH_V15 = (function() {
     'SUPERAI': 25.0
   };
 
+  function getActiveOverclockMultiplier() {
+    let mult = 1;
+    const allEls = document.querySelectorAll('div, span, p, button');
+    for (let el of allEls) {
+      if (el.children.length === 0) {
+        const txt = el.textContent.trim().toUpperCase();
+        if (txt === '10X' || txt.includes('10X OVERCLOCK')) return 10;
+        if (txt === '5X' || txt.includes('5X OVERCLOCK')) mult = Math.max(mult, 5);
+        if (txt === '2X' || txt.includes('2X OVERCLOCK')) mult = Math.max(mult, 2);
+      }
+    }
+    if (mult > 1) return mult;
+
+    for (let el of allEls) {
+      if (el.children.length === 0 && /^\d+%$/.test(el.textContent.trim())) {
+        const pct = parseInt(el.textContent.trim(), 10);
+        if (pct >= 100) return 10;
+        if (pct >= 50) return 5;
+        if (pct >= 25) return 2;
+      }
+    }
+    return 1;
+  }
+
+  function syncOverclockTapLogic() {
+    let tapBtn = null;
+    for (let el of document.querySelectorAll('button, div')) {
+      if (el.textContent && el.textContent.includes('TAP TO HACK') && el.offsetHeight > 100) {
+        tapBtn = el;
+        break;
+      }
+    }
+    if (!tapBtn || tapBtn.dataset.ocFixed === '1') return;
+    tapBtn.dataset.ocFixed = '1';
+
+    tapBtn.addEventListener('pointerdown', () => {
+      const mult = getActiveOverclockMultiplier();
+      if (mult <= 1) return;
+
+      const extraFactor = mult - 1;
+      let energyEl = null;
+      let currentEnergy = 0;
+      let maxEnergy = 500;
+
+      for (let el of document.querySelectorAll('div, span')) {
+        if (el.children.length === 0 && /^\d+\s*\/\s*\d+$/.test(el.textContent.trim())) {
+          const parts = el.textContent.trim().split('/');
+          currentEnergy = parseInt(parts[0].trim(), 10);
+          maxEnergy = parseInt(parts[1].trim(), 10);
+          energyEl = el;
+          break;
+        }
+      }
+
+      if (energyEl && currentEnergy > 0) {
+        setTimeout(() => {
+          const postParts = energyEl.textContent.trim().split('/');
+          const postEnergy = parseInt(postParts[0].trim(), 10);
+          const actualDeducted = Math.min(postEnergy, extraFactor);
+          const finalEnergy = Math.max(0, postEnergy - actualDeducted);
+          energyEl.textContent = `${finalEnergy} / ${maxEnergy}`;
+
+          const barFill = energyEl.parentElement ? energyEl.parentElement.querySelector('div[style*="width"]') : null;
+          if (barFill) {
+            barFill.style.width = `${(finalEnergy / maxEnergy) * 100}%`;
+          }
+
+          const pointsToAdd = actualDeducted;
+          if (pointsToAdd > 0) {
+            if (typeof window.grantGamePoints === 'function') {
+              window.grantGamePoints(pointsToAdd);
+            } else {
+              for (let el of document.querySelectorAll('div, span, h1, h2')) {
+                if (el.children.length === 0 && /^[\d,]+$/.test(el.textContent.trim()) && parseInt(el.textContent.replace(/,/g, ''), 10) >= 0) {
+                  const prev = parseInt(el.textContent.replace(/,/g, ''), 10);
+                  el.textContent = (prev + pointsToAdd).toLocaleString('en-US');
+                  break;
+                }
+              }
+            }
+          }
+        }, 15);
+      }
+    }, true);
+  }
   function grantSaihReward(amount, reasonText) {
     const allEls = document.querySelectorAll('div, span, h1, h2, p');
     for (let el of allEls) {
@@ -3284,7 +3368,9 @@ window.SAIH_V15 = (function() {
       }
     });
 
-    core.spawnEffects(window.innerWidth / 2, window.innerHeight / 2, `+${amount.toFixed(4)} SAIH (${reasonText})`);
+    if (core.spawnEffects) {
+      core.spawnEffects(window.innerWidth / 2, window.innerHeight / 2, `+${amount.toFixed(4)} SAIH (${reasonText})`);
+    }
   }
 
   function injectV15Panels() {
@@ -3297,28 +3383,27 @@ window.SAIH_V15 = (function() {
     const todayKey = new Date().toISOString().slice(0, 10);
     const contractClaimed = localStorage.getItem(`saih_contract_${todayKey}`) === '1';
     const muted = core.isMuted ? core.isMuted() : false;
+    const currentTaps = core.getTaps ? core.getTaps() : 0;
 
     hub.innerHTML = `
-      <!-- Panel 1: Daily Mining Contract + Tombol Mute -->
       <div class="v15-panel">
         <div class="v15-panel-title">
           <span>⛏️ DAILY CONTRACT</span>
           <div style="display:flex; align-items:center; gap:8px;">
-            <span id="v15-contract-count" style="font-size:11px; color:#94a3b8;">${Math.min(core.getTaps(), 100)}/100</span>
+            <span id="v15-contract-count" style="font-size:11px; color:#94a3b8;">${Math.min(currentTaps, 100)}/100</span>
             <button id="v15-sound-toggle" class="v15-mute-btn ${muted ? 'muted' : ''}">
               ${muted ? '🔇 SFX: OFF' : '🔊 SFX: ON'}
             </button>
           </div>
         </div>
         <div style="font-size: 11px; color: #94a3b8; margin-bottom: 10px;">
-          Pecahkan 100 kristal tambang hari ini untuk klaim bonus <strong style="color:#00ff88;">+2.5000 SAIH</strong>.
+          Mine 100 crystals today to claim a <strong style="color:#00ff88;">+2.5000 SAIH</strong> bonus reward.
         </div>
-        <button id="v15-claim-contract" class="v15-action-btn" style="width:100%;" ${contractClaimed || core.getTaps() < 100 ? 'disabled' : ''}>
-          ${contractClaimed ? '✓ CONTRACT CLAIMED TODAY' : (core.getTaps() >= 100 ? 'CLAIM +2.5000 SAIH' : 'MINE MORE TO UNLOCK')}
+        <button id="v15-claim-contract" class="v15-action-btn" style="width:100%;" ${contractClaimed || currentTaps < 100 ? 'disabled' : ''}>
+          ${contractClaimed ? '✓ CONTRACT CLAIMED TODAY' : (currentTaps >= 100 ? 'CLAIM +2.5000 SAIH' : 'MINE MORE TO UNLOCK')}
         </button>
       </div>
 
-      <!-- Panel 2: Secret Cipher Code -->
       <div class="v15-panel">
         <div class="v15-panel-title">
           <span>🔐 QUANTUM CIPHER TERMINAL</span>
@@ -3332,7 +3417,6 @@ window.SAIH_V15 = (function() {
       </div>
     `;
 
-    // PERBAIKAN POSISI: Sisipkan di bawah tombol hijau UPGRADE AI NODE agar tidak menekan lingkaran MINE
     let upgradeBtn = null;
     for (let el of document.querySelectorAll('button, div')) {
       if (el.textContent && el.textContent.includes('UPGRADE AI NODE') && el.offsetHeight > 30 && el.offsetHeight < 100) {
@@ -3344,7 +3428,6 @@ window.SAIH_V15 = (function() {
     if (upgradeBtn && upgradeBtn.parentElement) {
       upgradeBtn.insertAdjacentElement('afterend', hub);
     } else {
-      // Cadangan: taruh tepat sebelum panel SAIH v1.5 LIVE NETWORK
       const liveNet = Array.from(document.querySelectorAll('div')).find(el => el.textContent.includes('LIVE NETWORK') && el.offsetHeight < 120);
       if (liveNet && liveNet.parentElement) {
         liveNet.parentElement.insertBefore(hub, liveNet);
@@ -3353,7 +3436,6 @@ window.SAIH_V15 = (function() {
       }
     }
 
-    // Event Tombol Mute / Unmute Suara
     const soundBtn = document.getElementById('v15-sound-toggle');
     if (soundBtn && core.toggleMute) {
       soundBtn.addEventListener('click', () => {
@@ -3363,11 +3445,10 @@ window.SAIH_V15 = (function() {
       });
     }
 
-    // Event Klaim Daily Contract
     const claimBtn = document.getElementById('v15-claim-contract');
     claimBtn.addEventListener('click', () => {
       if (localStorage.getItem(`saih_contract_${todayKey}`) === '1') return;
-      if (core.getTaps() >= 100) {
+      if (core.getTaps && core.getTaps() >= 100) {
         localStorage.setItem(`saih_contract_${todayKey}`, '1');
         claimBtn.disabled = true;
         claimBtn.textContent = '✓ CONTRACT CLAIMED TODAY';
@@ -3375,7 +3456,6 @@ window.SAIH_V15 = (function() {
       }
     });
 
-    // Event Klaim Secret Cipher
     const cipherBtn = document.getElementById('v15-cipher-btn');
     const cipherInput = document.getElementById('v15-cipher-input');
     const cipherMsg = document.getElementById('v15-cipher-msg');
@@ -3387,7 +3467,7 @@ window.SAIH_V15 = (function() {
       const claimedList = JSON.parse(localStorage.getItem('saih_claimed_ciphers') || '[]');
       if (claimedList.includes(code)) {
         cipherMsg.style.color = '#f59e0b';
-        cipherMsg.textContent = '⚠️ Kode ini sudah pernah diklaim.';
+        cipherMsg.textContent = '⚠️ This cipher code has already been claimed.';
         return;
       }
 
@@ -3397,19 +3477,21 @@ window.SAIH_V15 = (function() {
         localStorage.setItem('saih_claimed_ciphers', JSON.stringify(claimedList));
         cipherInput.value = '';
         cipherMsg.style.color = '#00ff88';
-        cipherMsg.textContent = `✓ Berhasil! +${reward.toFixed(4)} SAIH ditambahkan.`;
+        cipherMsg.textContent = `✓ Success! +${reward.toFixed(4)} SAIH added.`;
         grantSaihReward(reward, 'CIPHER');
       } else {
         cipherMsg.style.color = '#ef4444';
-        cipherMsg.textContent = '✕ Kode tidak valid atau kadaluarsa.';
+        cipherMsg.textContent = '✕ Invalid or expired cipher code.';
       }
     });
   }
 
   function bootV15() {
+    syncOverclockTapLogic();
+
     document.querySelectorAll('*').forEach(el => {
       if (el.children.length === 0 && el.textContent.includes('QUANTUM MINING RIG')) {
-        el.textContent = el.textContent.replace(/v1\.[0-9]+/i, `v${core.VERSION}`);
+        el.textContent = el.textContent.replace(/v1\.[0-9]+/i, `v${core.VERSION || '1.5'}`);
       }
     });
 
@@ -3423,9 +3505,9 @@ window.SAIH_V15 = (function() {
       }
     }
 
-    if (mineBtn) {
+    if (mineBtn && mineBtn.dataset.v15Bound !== '1') {
+      mineBtn.dataset.v15Bound = '1';
       mineBtn.classList.add('saih-v15-btn');
-      // Pastikan pembungkus lingkaran MINE tetap center dan tidak tertekan
       if (mineBtn.parentElement) {
         mineBtn.parentElement.style.display = 'flex';
         mineBtn.parentElement.style.flexDirection = 'column';
@@ -3433,7 +3515,7 @@ window.SAIH_V15 = (function() {
         mineBtn.parentElement.style.justifyContent = 'center';
       }
 
-      if (!mineBtn.querySelector('.saih-v15-pickaxe')) {
+      if (!mineBtn.querySelector('.saih-v15-pickaxe') && core.COAL_PICKAXE_SVG) {
         const oldSvg = mineBtn.querySelector('svg');
         if (oldSvg) {
           oldSvg.outerHTML = core.COAL_PICKAXE_SVG;
@@ -3452,17 +3534,19 @@ window.SAIH_V15 = (function() {
         mineBtn.classList.add('v15-hit');
         setTimeout(() => mineBtn.classList.remove('v15-hit'), 115);
 
-        core.spawnEffects(e.clientX, e.clientY);
+        if (core.spawnEffects) core.spawnEffects(e.clientX, e.clientY);
 
-        const taps = core.addTap();
-        const countEl = document.getElementById('v15-contract-count');
-        const claimBtn = document.getElementById('v15-claim-contract');
-        const todayKey = new Date().toISOString().slice(0, 10);
+        if (core.addTap) {
+          const taps = core.addTap();
+          const countEl = document.getElementById('v15-contract-count');
+          const claimBtn = document.getElementById('v15-claim-contract');
+          const todayKey = new Date().toISOString().slice(0, 10);
 
-        if (countEl) countEl.textContent = `${Math.min(taps, 100)}/100`;
-        if (claimBtn && taps >= 100 && localStorage.getItem(`saih_contract_${todayKey}`) !== '1') {
-          claimBtn.disabled = false;
-          claimBtn.textContent = 'CLAIM +2.5000 SAIH';
+          if (countEl) countEl.textContent = `${Math.min(taps, 100)}/100`;
+          if (claimBtn && taps >= 100 && localStorage.getItem(`saih_contract_${todayKey}`) !== '1') {
+            claimBtn.disabled = false;
+            claimBtn.textContent = 'CLAIM +2.5000 SAIH';
+          }
         }
       });
     }
@@ -3475,8 +3559,16 @@ window.SAIH_V15 = (function() {
   } else {
     bootV15();
   }
+
+  setInterval(() => {
+    syncOverclockTapLogic();
+    injectV15Panels();
+  }, 1500);
 })();
 </script>
+
+</body>
+</html>
 
 </body>
 </html>
