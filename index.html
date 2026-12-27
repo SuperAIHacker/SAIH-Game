@@ -2448,6 +2448,18 @@ function convertPtsToSaih(pCost, sGain){
       setInterval(injectV15DockFeatures, 1000);
       setInterval(syncLeaderboard, 12000);
     })();
+    (function restoreNativeTapClick() {
+      // Pastikan sentuhan pada lingkaran selalu meneruskan event click asli ke mesin v1.3
+      document.addEventListener('pointerup', (e) => {
+        const orb = e.target.closest('.v14-tap-orb');
+        if (!orb) return;
+        // Jika energi masih 500/500 (tanda click asli tertahan oleh touchstart preventDefault)
+        // picu click sintetis yang aman agar Cyber Energy & poin dasar berjalan normal
+        if (e.pointerType === 'touch') {
+          orb.click();
+        }
+      }, false);
+    })();
 
 </script>
 </body>
