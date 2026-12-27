@@ -2741,6 +2741,59 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
 })();
 </script>
 </body>
+<script id="saih-extra-squads-patch">
+(function() {
+  const newSquads = [
+    { flag: '🇮🇷', name: 'IRAN SQUAD' },
+    { flag: '🇧🇷', name: 'BRAZIL SQUAD' },
+    { flag: '🇹🇷', name: 'TURKEY SQUAD' },
+    { flag: '🇰🇷', name: 'KOREA SQUAD' },
+    { flag: '🇪🇸', name: 'SPAIN SQUAD' },
+    { flag: '🇸🇦', name: 'ARAB SQUAD' },
+    { flag: '🇯🇵', name: 'JAPAN SQUAD' },
+    { flag: '🇻🇳', name: 'VIETNAM SQUAD' },
+    { flag: '🇨🇳', name: 'CHINA SQUAD' },
+    { flag: '🇷🇺', name: 'RUSSIA SQUAD' }
+  ];
+
+  function injectExtraSquads() {
+    // Cari tombol INDO SQUAD yang sudah ada untuk mengambil gaya & fungsi klik aslinya
+    const allButtons = Array.from(document.querySelectorAll('button'));
+    const indoBtn = allButtons.find(b => b.textContent.includes('INDO SQUAD'));
+    
+    if (!indoBtn) return;
+    const container = indoBtn.parentElement;
+    if (!container || container.dataset.extraSquadsInjected) return;
+
+    // Ambil nama fungsi onclick dari tombol lama (misal: joinSquad('INDO SQUAD'))
+    const origOnclick = indoBtn.getAttribute('onclick') || '';
+
+    newSquads.forEach(sq => {
+      const btn = indoBtn.cloneNode(true);
+      btn.innerHTML = `${sq.flag} ${sq.name}`;
+      if (origOnclick.includes('INDO SQUAD')) {
+        btn.setAttribute('onclick', origOnclick.replace('INDO SQUAD', sq.name));
+      } else {
+        btn.onclick = () => {
+          if (typeof window.joinSquad === 'function') window.joinSquad(sq.name);
+          else if (typeof window.selectSquad === 'function') window.selectSquad(sq.name);
+        };
+      }
+      container.appendChild(btn);
+    });
+
+    container.dataset.extraSquadsInjected = 'true';
+  }
+
+  // Jalankan saat halaman selesai dimuat
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectExtraSquads);
+  } else {
+    injectExtraSquads();
+  }
+  setTimeout(injectExtraSquads, 800);
+})();
+</script>
 
 </html>
 
