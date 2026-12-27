@@ -837,4 +837,70 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
     })();
   </script>
 </body>
+<script id="saih-dualtap-addon">
+(function () {
+  const SAIH_FARM_KEY = "SAIH_EXTRACTED_BALANCE_V2";
+  let saihFarmed = parseFloat(localStorage.getItem(SAIH_FARM_KEY) || "0") || 0;
+
+  function saveSaihFarm() {
+    localStorage.setItem(SAIH_FARM_KEY, saihFarmed.toFixed(4));
+    const balEl = document.getElementById("saihFarmedVal");
+    if (balEl) balEl.textContent = saihFarmed.toFixed(4) + " $SAIH";
+  }
+
+  function injectDualTapModule() {
+    const mineSection = document.getElementById("tab-mine");
+    const tapZone = document.getElementById("tapZone");
+    if (!mineSection || !tapZone || document.getElementById("dualTapPanel")) return;
+
+    const panel = document.createElement("div");
+    panel.id = "dualTapPanel";
+    panel.style.cssText = "margin-top:12px;padding:12px;border-radius:14px;background:rgba(15,23,42,0.85);border:1px solid rgba(168,85,247,0.45);display:flex;align-items:center;justify-content:space-between;gap:10px;";
+
+    panel.innerHTML = `
+      <div style="text-align:left;">
+        <div style="font-size:11px;color:#c084fc;letter-spacing:1px;font-weight:700;">💎 DUAL TAP: $SAIH EXTRACTOR</div>
+        <div id="saihFarmedVal" style="font-size:18px;font-weight:800;color:#f8fafc;margin-top:2px;">${saihFarmed.toFixed(4)} $SAIH</div>
+        <div style="font-size:10px;color:#94a3b8;">Tap button or mine PTS for dual rewards</div>
+      </div>
+      <button id="extractSaihBtn" type="button" style="padding:12px 14px;border-radius:12px;border:1px solid #a855f7;background:linear-gradient(135deg,#7e22ce,#3b82f6);color:#fff;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 0 15px rgba(168,85,247,0.4);white-space:nowrap;">
+        ⚡ TAP $SAIH
+      </button>
+    `;
+
+    tapZone.parentNode.insertBefore(panel, tapZone.nextSibling);
+
+    const extractBtn = document.getElementById("extractSaihBtn");
+    extractBtn.addEventListener("pointerdown", () => {
+      const isVip = (document.body.innerText || "").includes("VIP NODE");
+      const activeOcBtn = document.querySelector(".oc-btn.active");
+      const oc = activeOcBtn ? (parseInt(activeOcBtn.dataset.oc, 10) || 1) : 1;
+      const gain = 0.0025 * oc * (isVip ? 1.25 : 1);
+
+      saihFarmed += gain;
+      saveSaihFarm();
+
+      extractBtn.style.transform = "scale(0.94)";
+      setTimeout(() => (extractBtn.style.transform = "scale(1)"), 90);
+
+      if (window.Telegram?.WebApp?.HapticFeedback) {
+        window.Telegram.WebApp.HapticFeedback.impactOccurred("medium");
+      }
+    });
+
+    tapZone.addEventListener("pointerdown", () => {
+      const isVip = (document.body.innerText || "").includes("VIP NODE");
+      saihFarmed += 0.0005 * (isVip ? 1.25 : 1);
+      saveSaihFarm();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", injectDualTapModule);
+  } else {
+    injectDualTapModule();
+  }
+})();
+</script>
+
 </html>
