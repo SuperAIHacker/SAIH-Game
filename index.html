@@ -2794,6 +2794,275 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
   setTimeout(injectExtraSquads, 800);
 })();
 </script>
+<script id="saih-telegram-chat-patch">
+(function() {
+  function initSaihChatAndCipher() {
+    if (document.getElementById('saih-comms-box')) return;
+
+    // 1. Cari kotak DAILY QUANTUM CIPHER dan ubah jadi tombol kecil
+    const allDivs = Array.from(document.querySelectorAll('div, section'));
+    const cipherCard = allDivs.find(el => 
+      el.children.length > 0 && 
+      el.textContent.includes('DAILY QUANTUM CIPHER') && 
+      el.querySelector('input')
+    );
+
+    let targetContainer = null;
+
+    if (cipherCard) {
+      targetContainer = cipherCard.parentElement;
+      
+      // Bungkus isi asli cipher agar bisa di-toggle
+      const originalHTML = cipherCard.innerHTML;
+      cipherCard.style.padding = '10px 14px';
+      cipherCard.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:12px; font-weight:700; color:#facc15; letter-spacing:0.5px;">🔐 DAILY QUANTUM CIPHER</span>
+          <button id="toggle-cipher-btn" style="background:rgba(250,204,21,0.15); border:1px solid #facc15; color:#facc15; font-size:11px; font-weight:700; padding:5px 10px; border-radius:6px; cursor:pointer;">
+            INPUT CODE (+25K) ▾
+          </button>
+        </div>
+        <div id="cipher-collapse-body" style="display:none; margin-top:12px; border-top:1px solid rgba(255,255,255,0.08); padding-top:10px;">
+          ${originalHTML}
+        </div>
+      `;
+
+      const toggleBtn = document.getElementById('toggle-cipher-btn');
+      const collapseBody = document.getElementById('cipher-collapse-body');
+      // Hapus judul duplikat di dalam collapse body jika ada
+      const innerTitle = collapseBody.querySelector('div, h3, h4');
+      if (innerTitle && innerTitle.textContent.includes('DAILY QUANTUM CIPHER')) {
+        innerTitle.style.display = 'none';
+      }
+
+      toggleBtn.onclick = () => {
+        const isHidden = collapseBody.style.display === 'none';
+        collapseBody.style.display = isHidden ? 'block' : 'none';
+        toggleBtn.textContent = isHidden ? 'TUTUP ▲' : 'INPUT CODE (+25K) ▾';
+      };
+    }
+
+    // 2. Buat UI Chat Bergaya Telegram
+    const chatBox = document.createElement('div');
+    chatBox.id = 'saih-comms-box';
+    chatBox.style.cssText = `
+      margin-top: 12px;
+      margin-bottom: 16px;
+      background: #0b1320;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    `;
+
+    chatBox.innerHTML = `
+      <!-- Header ala Telegram -->
+      <div style="background:#111c2e; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,#0088cc,#00d2ff); display:flex; align-items:center; justify-content:center; font-size:14px;">✈️</div>
+          <div>
+            <div style="font-size:12px; font-weight:800; color:#f8fafc; letter-spacing:0.5px;">SAIH LIVE NETWORK</div>
+            <div id="tg-chat-subtitle" style="font-size:10px; color:#38bdf8;">● 1,428 hackers online</div>
+          </div>
+        </div>
+        <select id="tg-region-select" style="display:none; background:#0f172a; color:#38bdf8; border:1px solid #334155; border-radius:6px; font-size:11px; padding:4px 6px; outline:none;">
+          <option value="INDO">🇮🇩 INDO</option>
+          <option value="USA">🇺🇸 USA</option>
+          <option value="IRAN">🇮🇷 IRAN</option>
+          <option value="BRAZIL">🇧🇷 BRAZIL</option>
+          <option value="TURKEY">🇹🇷 TURKEY</option>
+          <option value="KOREA">🇰🇷 KOREA</option>
+          <option value="SPAIN">🇪🇸 SPAIN</option>
+          <option value="ARAB">🇸🇦 ARAB</option>
+          <option value="JAPAN">🇯🇵 JAPAN</option>
+          <option value="VIETNAM">🇻🇳 VIETNAM</option>
+          <option value="CHINA">🇨🇳 CHINA</option>
+          <option value="RUSSIA">🇷🇺 RUSSIA</option>
+          <option value="ASIA">🌏 ASIA</option>
+          <option value="EURO">🇪🇺 EURO</option>
+        </select>
+      </div>
+
+      <!-- Tab Channel (Global / Clan / Regional) -->
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; background:#0f172a; border-bottom:1px solid #1e293b;">
+        <button class="tg-tab active" data-room="GLOBAL" style="padding:8px 4px; font-size:11px; font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.1); border:none; border-bottom:2px solid #38bdf8; cursor:pointer;">🌍 GLOBAL</button>
+        <button class="tg-tab" data-room="CLAN" style="padding:8px 4px; font-size:11px; font-weight:700; color:#94a3b8; background:transparent; border:none; border-bottom:2px solid transparent; cursor:pointer;">🛡️ CLAN</button>
+        <button class="tg-tab" data-room="REGIONAL" style="padding:8px 4px; font-size:11px; font-weight:700; color:#94a3b8; background:transparent; border:none; border-bottom:2px solid transparent; cursor:pointer;">🏳️ REGIONAL</button>
+      </div>
+
+      <!-- Area Gelembung Pesan -->
+      <div id="tg-messages-area" style="height:210px; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; background:#080e17;">
+      </div>
+
+      <!-- Input Pesan ala Telegram -->
+      <div style="padding:8px 10px; background:#111c2e; display:flex; gap:8px; align-items:center; border-top:1px solid #1e293b;">
+        <input id="tg-chat-input" type="text" maxlength="160" placeholder="Write a message..." style="flex:1; background:#080e17; border:1px solid #1e293b; border-radius:18px; padding:8px 14px; color:#f8fafc; font-size:12px; outline:none;" />
+        <button id="tg-send-btn" style="width:34px; height:34px; border-radius:50%; background:#0088cc; border:none; color:#fff; font-size:14px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">➤</button>
+      </div>
+    `;
+
+    // Tempelkan kotak chat tepat setelah kotak cipher (atau di akhir tab MINE)
+    if (cipherCard && cipherCard.parentElement) {
+      cipherCard.insertAdjacentElement('afterend', chatBox);
+    } else {
+      const energyBar = allDivs.find(el => el.textContent.includes('CYBER ENERGY'));
+      if (energyBar && energyBar.parentElement) {
+        energyBar.parentElement.appendChild(chatBox);
+      }
+    }
+
+    // 3. Logika Chat & Penyimpanan Pesan
+    let currentChannel = 'GLOBAL';
+    const msgArea = document.getElementById('tg-messages-area');
+    const chatInput = document.getElementById('tg-chat-input');
+    const sendBtn = document.getElementById('tg-send-btn');
+    const regionSelect = document.getElementById('tg-region-select');
+    const subtitle = document.getElementById('tg-chat-subtitle');
+
+    function getPlayerInfo() {
+      const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+      const username = tgUser?.username ? `@${tgUser.username}` : (tgUser?.first_name || localStorage.getItem('saih_username') || 'CyberNode_User');
+      const squad = localStorage.getItem('saih_squad') || localStorage.getItem('userSquad') || 'NO SQUAD';
+      return { username, squad };
+    }
+
+    function getRoomKey() {
+      const { squad } = getPlayerInfo();
+      if (currentChannel === 'GLOBAL') return 'GLOBAL';
+      if (currentChannel === 'CLAN') return `CLAN_${squad.replace(/\s+/g, '_')}`;
+      return `REG_${regionSelect.value}`;
+    }
+
+    // Pesan awal default agar tidak kosong
+    const defaultMessages = {
+      'GLOBAL': [
+        { user: '@SuperAIHacker', squad: 'INDO SQUAD', text: 'Welcome to SAIH Cyber Tap v2.0! Keep tapping & raid the Darknet Boss! 🚀', time: '12:01', isMe: false },
+        { user: '@QuantumNode01', squad: 'USA SQUAD', text: '10x Overclock + Rhythm Combo is insane for $SAIH Core!', time: '12:05', isMe: false }
+      ],
+      'CLAN': [
+        { user: 'SYSTEM BOT', squad: 'SYNDICATE', text: 'Private Syndicate frequency encrypted. Coordinate your clan points here!', time: '12:00', isMe: false }
+      ],
+      'REGIONAL': [
+        { user: 'REGIONAL NODE', squad: 'LOCAL', text: 'Connected to regional relay. Chat with local $SAIH holders!', time: '12:00', isMe: false }
+      ]
+    };
+
+    function loadMessages() {
+      const roomKey = getRoomKey();
+      const saved = JSON.parse(localStorage.getItem('saih_chat_' + roomKey) || 'null');
+      const list = saved || defaultMessages[currentChannel] || [];
+      renderMessages(list);
+    }
+
+    function renderMessages(list) {
+      msgArea.innerHTML = '';
+      list.forEach(m => {
+        const wrapper = document.createElement('div');
+        wrapper.style.cssText = `
+          display: flex;
+          flex-direction: column;
+          align-items: ${m.isMe ? 'flex-end' : 'flex-start'};
+          max-width: 100%;
+        `;
+
+        const bubbleColor = m.isMe ? '#005c8a' : '#162235';
+        const borderRadius = m.isMe ? '12px 12px 2px 12px' : '12px 12px 12px 2px';
+
+        wrapper.innerHTML = `
+          <div style="background:${bubbleColor}; padding:7px 11px; border-radius:${borderRadius}; max-width:85%; box-shadow:0 1px 2px rgba(0,0,0,0.3);">
+            ${!m.isMe ? `<div style="font-size:10px; font-weight:700; color:#38bdf8; margin-bottom:2px;">${m.user} <span style="color:#94a3b8; font-weight:400;">[${m.squad}]</span></div>` : ''}
+            <div style="font-size:12px; color:#f1f5f9; line-height:1.35; word-break:break-word;">${m.text}</div>
+            <div style="font-size:9px; color:#94a3b8; text-align:right; margin-top:2px;">${m.time} ${m.isMe ? '✓✓' : ''}</div>
+          </div>
+        `;
+        msgArea.appendChild(wrapper);
+      });
+      msgArea.scrollTop = msgArea.scrollHeight;
+    }
+
+    function sendMessage() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+
+    function sendMessage() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+
+      const { username, squad } = getPlayerInfo();
+      const now = new Date();
+      const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+
+      const newMsg = { user: username, squad, text, time: timeStr, isMe: true };
+      const roomKey = getRoomKey();
+      const saved = JSON.parse(localStorage.getItem('saih_chat_' + roomKey) || 'null') || [...(defaultMessages[currentChannel] || [])];
+      
+      saved.push(newMsg);
+      if (saved.length > 50) saved.shift();
+      localStorage.setItem('saih_chat_' + roomKey, JSON.stringify(saved));
+
+      if (window.firebase && firebase.database) {
+        try {
+          firebase.database().ref('chats/' + roomKey).push({
+            user: username, squad, text, time: timeStr, ts: Date.now()
+          });
+        } catch(e) {}
+      }
+
+      chatInput.value = '';
+      renderMessages(saved);
+    }
+
+    sendBtn.onclick = sendMessage;
+    chatInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendMessage();
+    });
+
+    document.querySelectorAll('.tg-tab').forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll('.tg-tab').forEach(t => {
+          t.style.color = '#94a3b8';
+          t.style.background = 'transparent';
+          t.style.borderBottomColor = 'transparent';
+        });
+        tab.style.color = '#38bdf8';
+        tab.style.background = 'rgba(56,189,248,0.1)';
+        tab.style.borderBottomColor = '#38bdf8';
+
+        currentChannel = tab.dataset.room;
+        const { squad } = getPlayerInfo();
+
+        if (currentChannel === 'REGIONAL') {
+          regionSelect.style.display = 'block';
+          subtitle.textContent = `● ${regionSelect.value} Regional Channel`;
+        } else if (currentChannel === 'CLAN') {
+          regionSelect.style.display = 'none';
+          subtitle.textContent = squad === 'NO SQUAD' ? '⚠️ Join a Squad in RAID tab first' : `● ${squad} Private Channel`;
+        } else {
+          regionSelect.style.display = 'none';
+          subtitle.textContent = '● 1,428 hackers online';
+        }
+        loadMessages();
+      };
+    });
+
+    regionSelect.onchange = () => {
+      subtitle.textContent = `● ${regionSelect.value} Regional Channel`;
+      loadMessages();
+    };
+
+    loadMessages();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSaihChatAndCipher);
+  } else {
+    initSaihChatAndCipher();
+  }
+  setTimeout(initSaihChatAndCipher, 900);
+})();
+</script>
+</body>
 
 </html>
 
