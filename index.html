@@ -2074,6 +2074,399 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
   }
 })();
 </script>
+<style id="saih-v25-expansion-style">
+  body, button, input, select { font-size: 14px !important; }
+  small, .hm-desc, .hdr-col div:first-child, .hdr-col div:last-child { font-size: 13px !important; }
+  .diff-btn { font-size: 12px !important; padding: 9px 6px !important; }
+
+  .orb-shockwave {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: shockwaveExpand 0.45s ease-out forwards;
+  }
+  .shock-blue { border: 3px solid #38bdf8; box-shadow: 0 0 35px #38bdf8, inset 0 0 25px #7dd3fc; }
+  .shock-gold { border: 3px solid #fde047; box-shadow: 0 0 35px #f59e0b, inset 0 0 25px #fef08a; }
+  @keyframes shockwaveExpand {
+    0% { transform: scale(0.95); opacity: 1; }
+    100% { transform: scale(1.42); opacity: 0; }
+  }
+
+  .v25-card {
+    margin-top: 16px;
+    padding: 15px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(15,23,42,0.96), rgba(17,24,39,0.95));
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    box-shadow: 0 0 25px rgba(14, 165, 233, 0.2);
+  }
+  .v25-title {
+    font-size: 16px !important;
+    font-weight: 900;
+    color: #fde047;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .v25-row {
+    background: rgba(2, 6, 23, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .v25-btn {
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 900;
+    font-size: 13px !important;
+    cursor: pointer;
+    color: #020617;
+    background: linear-gradient(90deg, #38bdf8, #fde047);
+  }
+  .v25-btn:active { transform: scale(0.95); }
+  .v25-input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(56,189,248,0.4);
+    background: #020617;
+    color: #fff;
+    font-size: 14px !important;
+    margin-bottom: 8px;
+    box-sizing: border-box;
+  }
+</style>
+
+<script id="saih-v25-expansion-addon">
+(function () {
+  const RIG_KEY = "SAIH_PASSIVE_RIG_TIERS_V25";
+  const STREAK_KEY = "SAIH_DAILY_STREAK_V25";
+
+  const RIG_TIERS = [
+    { id: 0, name: "Tier 1: Nano GPU Rig", rate: 0.0010, costPts: 3000, costSaih: 0.10 },
+    { id: 1, name: "Tier 2: Quantum Node", rate: 0.0045, costPts: 12000, costSaih: 0.45 },
+    { id: 2, name: "Tier 3: Darknet Farm", rate: 0.0180, costPts: 45000, costSaih: 1.50 },
+    { id: 3, name: "Tier 4: Sovereign Core", rate: 0.0650, costPts: 150000, costSaih: 4.50 },
+    { id: 4, name: "Tier 5: AI Singularity", rate: 0.2500, costPts: 500000, costSaih: 15.00 }
+  ];
+
+  const EXCLUSIVE_CATALOG = [
+    "💠 Genesis Cyber Key",
+    "🛡️ Immortal Firewall Shield",
+    "🚀 Hyper-Jet Squadron Pass",
+    "👑 Sovereign Whale Badge"
+  ];
+
+  let ownedRigs =;
+  try {
+    const s = JSON.parse(localStorage.getItem(RIG_KEY) || "null");
+    if (Array.isArray(s)) ownedRigs = s;
+  } catch (e) {}
+
+  function getStateData() {
+    let foundKey = "SAIH_CYBER_TAP_V2_STATE";
+    let bestObj = null;
+    Object.keys(localStorage).forEach((k) => {
+      if (k.toLowerCase().includes("saih") && !k.includes("RIG") && !k.includes("EXTRACTED") && !k.includes("MARKET") && !k.includes("LOCK") && !k.includes("STREAK")) {
+        try {
+          const o = JSON.parse(localStorage.getItem(k) || "null");
+          if (o && typeof o === "object" && typeof o.points === "number") {
+            if (!bestObj || o.points >= bestObj.points) { foundKey = k; bestObj = o; }
+          }
+        } catch (e) {}
+      }
+    });
+    return { key: foundKey, obj: bestObj || { points: 0 } };
+  }
+
+  function getSaih() {
+    return parseFloat(localStorage.getItem("SAIH_EXTRACTED_BALANCE_V2") || "0") || 0;
+  }
+  function setSaih(val) {
+    localStorage.setItem("SAIH_EXTRACTED_BALANCE_V2", Math.max(0, val).toFixed(4));
+  }
+
+  function attachGlowShockwave() {
+    const orbPts = document.getElementById("orbPtsBtn");
+    const orbSaih = document.getElementById("orbSaihBtn");
+    if (orbPts && !orbPts.dataset.glowBound) {
+      orbPts.dataset.glowBound = "1";
+      orbPts.addEventListener("pointerdown", () => {
+        const wave = document.createElement("div");
+        wave.className = "orb-shockwave shock-blue";
+        orbPts.appendChild(wave);
+        setTimeout(() => wave.remove(), 460);
+      });
+    }
+    if (orbSaih && !orbSaih.dataset.glowBound) {
+      orbSaih.dataset.glowBound = "1";
+      orbSaih.addEventListener("pointerdown", () => {
+        const wave = document.createElement("div");
+        wave.className = "orb-shockwave shock-gold";
+        orbSaih.appendChild(wave);
+        setTimeout(() => wave.remove(), 460);
+      });
+    }
+  }
+
+  function renderRigTiersAndSwap() {
+    const upgTab = document.getElementById("tab-upgrade");
+    if (!upgTab) return;
+
+    let swapBox = document.getElementById("quantumSwapBox");
+    if (!swapBox) {
+      swapBox = document.createElement("div");
+      swapBox.id = "quantumSwapBox";
+      swapBox.className = "v25-card";
+      upgTab.prepend(swapBox);
+    }
+
+    const { key, obj } = getStateData();
+    const pts = Math.floor(obj.points || 0);
+    const saih = getSaih();
+
+    swapBox.innerHTML = `
+      <div class="v25-title">
+        <span>🔄 QUANTUM DEX SWAP</span>
+        <span style="font-size:12px;color:#38bdf8;">10K PTS ⇄ 0.25 $SAIH</span>
+      </div>
+      <div style="margin-bottom:10px;color:#cbd5e1;">
+        Wallet: <b style="color:#38bdf8;">${pts.toLocaleString()} PTS</b> | <b style="color:#fde047;">${saih.toFixed(4)} $SAIH</b>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="swapPtsToSaih" class="v25-btn" style="flex:1;">10,000 PTS ➔ 0.25 $SAIH</button>
+        <button id="swapSaihToPts" class="v25-btn" style="flex:1;background:linear-gradient(90deg,#e879f9,#38bdf8);">0.25 $SAIH ➔ 10,000 PTS</button>
+      </div>
+    `;
+
+    document.getElementById("swapPtsToSaih").onclick = () => {
+      const st = getStateData();
+      if ((st.obj.points || 0) < 10000) return alert("Need at least 10,000 PTS!");
+      st.obj.points -= 10000;
+      localStorage.setItem(st.key, JSON.stringify(st.obj));
+      setSaih(getSaih() + 0.25);
+      renderRigTiersAndSwap();
+    };
+
+    document.getElementById("swapSaihToPts").onclick = () => {
+      if (getSaih() < 0.25) return alert("Need at least 0.2500 $SAIH!");
+      setSaih(getSaih() - 0.25);
+      const st = getStateData();
+      st.obj.points = (st.obj.points || 0) + 10000;
+      localStorage.setItem(st.key, JSON.stringify(st.obj));
+      renderRigTiersAndSwap();
+    };
+
+    let rigBox = document.getElementById("passiveRigBox");
+    if (!rigBox) {
+      rigBox = document.createElement("div");
+      rigBox.id = "passiveRigBox";
+      rigBox.className = "v25-card";
+      swapBox.after(rigBox);
+    }
+
+    const totalPassive = RIG_TIERS.reduce((sum, t, idx) => sum + (ownedRigs[idx] || 0) * t.rate, 0);
+    rigBox.innerHTML = `
+      <div class="v25-title">
+        <span>⛏️ $SAIH PASSIVE RIG TIERS</span>
+        <span style="color:#34d399;">+${totalPassive.toFixed(4)}/s</span>
+      </div>
+      ${RIG_TIERS.map((t, idx) => {
+        const cnt = ownedRigs[idx] || 0;
+        const mult = Math.pow(1.45, cnt);
+        const cPts = Math.floor(t.costPts * mult);
+        const cSaih = +(t.costSaih * mult).toFixed(4);
+        return `
+          <div class="v25-row">
+            <div style="display:flex;justify-content:space-between;font-weight:900;color:#fff;">
+              <span>${t.name}</span>
+              <span style="color:#fde047;">Owned: ${cnt}</span>
+            </div>
+            <div style="color:#34d399;margin:4px 0;">Yield: +${t.rate.toFixed(4)} $SAIH / sec</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+              <span style="color:#bae6fd;font-weight:800;">${cPts.toLocaleString()} PTS + ${cSaih} $SAIH</span>
+              <button class="v25-btn buy-rig-btn" data-ridx="${idx}">DEPLOY RIG</button>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    `;
+
+    rigBox.querySelectorAll(".buy-rig-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const idx = parseInt(btn.dataset.ridx, 10);
+        const t = RIG_TIERS[idx];
+        const cnt = ownedRigs[idx] || 0;
+        const mult = Math.pow(1.45, cnt);
+        const cPts = Math.floor(t.costPts * mult);
+        const cSaih = +(t.costSaih * mult).toFixed(4);
+
+        const st = getStateData();
+        if ((st.obj.points || 0) < cPts || getSaih() < cSaih) {
+          return alert(`Insufficient balance! Need ${cPts.toLocaleString()} PTS & ${cSaih} $SAIH.`);
+        }
+        st.obj.points -= cPts;
+        localStorage.setItem(st.key, JSON.stringify(st.obj));
+        setSaih(getSaih() - cSaih);
+
+        ownedRigs[idx] = cnt + 1;
+        localStorage.setItem(RIG_KEY, JSON.stringify(ownedRigs));
+        renderRigTiersAndSwap();
+      };
+    });
+  }
+
+  function renderP2PGlobalExchange() {
+    const raidTab = document.getElementById("tab-raid");
+    if (!raidTab) return;
+
+    let exBox = document.getElementById("p2pExchangeBox");
+    if (!exBox) {
+      exBox = document.createElement("div");
+      exBox.id = "p2pExchangeBox";
+      exBox.className = "v25-card";
+      raidTab.appendChild(exBox);
+    }
+
+    const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+    const sellerName = tgUser ? (tgUser.username ? "@" + tgUser.username : tgUser.first_name) : "Node_" + Math.floor(1000 + Math.random() * 9000);
+
+    exBox.innerHTML = `
+      <div class="v25-title">
+        <span>🌐 INTERNATIONAL P2P BLACK MARKET</span>
+        <span style="font-size:11px;color:#34d399;">LIVE EXCHANGE</span>
+      </div>
+      <div class="v25-row">
+        <div style="font-weight:800;color:#fde047;margin-bottom:6px;">List Exclusive Item for Global Players:</div>
+        <select id="p2pItemSelect" class="v25-input">
+          ${EXCLUSIVE_CATALOG.map(name => `<option value="${name}">${name}</option>`).join("")}
+        </select>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <input id="p2pPriceInput" type="number" step="0.01" placeholder="Price" class="v25-input" style="margin-bottom:0;flex:2;">
+          <select id="p2pCurrencySelect" class="v25-input" style="margin-bottom:0;flex:1;">
+            <option value="SAIH">$SAIH</option>
+            <option value="PTS">PTS</option>
+          </select>
+        </div>
+        <button id="p2pListBtn" class="v25-btn" style="width:100%;">📤 POST TO WORLD EXCHANGE</button>
+      </div>
+      <div id="p2pListingsFeed">Loading global orders...</div>
+    `;
+
+    const db = window.firebase && window.firebase.apps && window.firebase.apps.length ? window.firebase.database() : null;
+
+    document.getElementById("p2pListBtn").onclick = () => {
+      const item = document.getElementById("p2pItemSelect").value;
+      const price = parseFloat(document.getElementById("p2pPriceInput").value || "0");
+      const curr = document.getElementById("p2pCurrencySelect").value;
+      if (price <= 0) return alert("Enter a valid price!");
+
+      if (db) {
+        db.ref("globalMarket").push({
+          item, price, curr, seller: sellerName, createdAt: Date.now()
+        });
+        alert("Item listed on International Black Market!");
+      } else {
+        alert("Connecting to Firebase... try again in 2 seconds.");
+      }
+    };
+
+    if (db && !exBox.dataset.listening) {
+      exBox.dataset.listening = "1";
+      db.ref("globalMarket").limitToLast(12).on("value", (snap) => {
+        const feed = document.getElementById("p2pListingsFeed");
+        if (!feed) return;
+        const orders = [];
+        snap.forEach((c) => { orders.push({ id: c.key, ...c.val() }); });
+        orders.reverse();
+
+        if (!orders.length) {
+          feed.innerHTML = `<div style="color:#94a3b8;text-align:center;">No active listings yet. Be the first seller!</div>`;
+          return;
+        }
+
+        feed.innerHTML = orders.map((o) => `
+          <div class="v25-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div style="font-weight:900;color:#fff;">${o.item}</div>
+              <div style="color:#94a3b8;">Seller: <b style="color:#38bdf8;">${o.seller}</b></div>
+              <div style="color:#fde047;font-weight:900;">Price: ${o.price} ${o.curr}</div>
+            </div>
+            <button class="v25-btn buy-p2p-btn" data-oid="${o.id}" data-price="${o.price}" data-curr="${o.curr}" data-item="${o.item}">BUY</button>
+          </div>
+        `).join("");
+
+        feed.querySelectorAll(".buy-p2p-btn").forEach((b) => {
+          b.onclick = () => {
+            const oid = b.dataset.oid;
+            const pr = parseFloat(b.dataset.price);
+            const cu = b.dataset.curr;
+            const itName = b.dataset.item;
+
+            if (cu === "SAIH") {
+              if (getSaih() < pr) return alert(`Need ${pr} $SAIH!`);
+              setSaih(getSaih() - pr);
+            } else {
+              const st = getStateData();
+              if ((st.obj.points || 0) < pr) return alert(`Need ${pr.toLocaleString()} PTS!`);
+              st.obj.points -= pr;
+              localStorage.setItem(st.key, JSON.stringify(st.obj));
+            }
+
+            db.ref("globalMarket/" + oid).remove();
+            alert(`🎉 Purchased ${itName}! Permanent account buff activated.`);
+          };
+        });
+      });
+    }
+  }
+
+  function checkDailyStreak() {
+    const today = new Date().toISOString().slice(0, 10);
+    const saved = JSON.parse(localStorage.getItem(STREAK_KEY) || "{}");
+    if (saved.lastDate !== today) {
+      const streak = (saved.streak || 0) + 1;
+      localStorage.setItem(STREAK_KEY, JSON.stringify({ lastDate: today, streak }));
+      setSaih(getSaih() + 0.05 * streak);
+      const st = getStateData();
+      st.obj.points = (st.obj.points || 0) + 2500 * streak;
+      localStorage.setItem(st.key, JSON.stringify(st.obj));
+    }
+  }
+
+  setInterval(() => {
+    attachGlowShockwave();
+    const totalPassive = RIG_TIERS.reduce((sum, t, idx) => sum + (ownedRigs[idx] || 0) * t.rate, 0);
+    if (totalPassive > 0) {
+      setSaih(getSaih() + totalPassive);
+    }
+  }, 1000);
+
+  document.addEventListener("click", (e) => {
+    if (e.target?.closest('[data-tab="upgrade"]')) setTimeout(renderRigTiersAndSwap, 100);
+    if (e.target?.closest('[data-tab="raid"]')) setTimeout(renderP2PGlobalExchange, 100);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      checkDailyStreak();
+      attachGlowShockwave();
+      renderRigTiersAndSwap();
+      renderP2PGlobalExchange();
+    });
+  } else {
+    checkDailyStreak();
+    attachGlowShockwave();
+    renderRigTiersAndSwap();
+    renderP2PGlobalExchange();
+  }
+})();
+</script>
+</body>
 
 </html>
 
