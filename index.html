@@ -3658,4 +3658,28 @@ const shareUrl = 'https://t.me' + '/share/url?url='+ encodeURIComponent(refLink)
 </script>
 
 </body>
+<script>
+(function() {
+  const extraDict = {
+    'Memuat peringkat...': 'Loading leaderboard...',
+    'Belum ada data peringkat.': 'No leaderboard data available yet.',
+    'Gagal memuat peringkat.': 'Failed to load leaderboard.',
+    'Menyimpan...': 'Saving...',
+    'Berhasil!': 'Success!',
+    'Tersalin!': 'Copied!'
+  };
+
+  setInterval(() => {
+    document.querySelectorAll('div, span, p, li, button').forEach(el => {
+      if (el.children.length <= 1 && el.innerHTML) {
+        for (const [id, en] of Object.entries(extraDict)) {
+          if (el.innerHTML.includes(id)) {
+            el.innerHTML = el.innerHTML.replace(id, en);
+          }
+        }
+      }
+    });
+  }, 400);
+})();
+</script>
 </html>
