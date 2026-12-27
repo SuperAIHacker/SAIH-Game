@@ -2467,6 +2467,280 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
 })();
 </script>
 </body>
+<style id="saih-cosmetic-market-style">
+  .mission-done-bright {
+    background: linear-gradient(90deg, #10b981, #34d399) !important;
+    color: #022c22 !important;
+    border: 2px solid #a7f3d0 !important;
+    box-shadow: 0 0 18px rgba(52, 211, 153, 0.75) !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+  }
+  .skin-shield-active #dualOrbsArena {
+    border: 2.5px solid #fde047 !important;
+    box-shadow: 0 0 32px rgba(250, 204, 21, 0.55), inset 0 0 24px rgba(250, 204, 21, 0.25) !important;
+  }
+  .skin-plasma-active #dualOrbsArena {
+    background: radial-gradient(circle at center, rgba(217, 70, 239, 0.35), rgba(15, 23, 42, 0.85)) !important;
+    border: 2.5px solid #e879f9 !important;
+    box-shadow: 0 0 35px rgba(217, 70, 239, 0.6) !important;
+  }
+  .skin-whale-active #dualHeaderGrid {
+    border: 2px solid #facc15 !important;
+    background: linear-gradient(135deg, rgba(120, 53, 15, 0.75), rgba(15, 23, 42, 0.95)) !important;
+    box-shadow: 0 0 22px rgba(250, 204, 21, 0.45) !important;
+  }
+  .equip-pill {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #38bdf8;
+    background: rgba(14, 165, 233, 0.2);
+    color: #e0f2fe;
+    font-size: 12px !important;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .equip-pill.equipped {
+    background: #fde047;
+    color: #020617;
+    border-color: #fef08a;
+  }
+</style>
+
+<script id="saih-cosmetic-market-addon">
+(function () {
+  const INV_KEY = "SAIH_COSMETIC_INVENTORY_V26";
+  const EQ_KEY = "SAIH_EQUIPPED_SKINS_V26";
+
+  const GEAR_LIST = [
+    { id: "key", name: "💠 Genesis Cyber Key", desc: "Replaces pickaxe with Cyber Crystal Blade + Cyan Aura" },
+    { id: "shield", name: "🛡️ Immortal Firewall Shield", desc: "Adds Golden Armor Frame to Mining Arena" },
+    { id: "plasma", name: "🚀 Hyper-Jet Squadron Pass", desc: "Upgrades Arena to Neon Plasma Theme" },
+    { id: "whale", name: "👑 Sovereign Whale Badge", desc: "Adds Royal Gold Crown & Luxury Header" }
+  ];
+
+  let inventory = JSON.parse(localStorage.getItem(INV_KEY) || "[]");
+  let equipped = JSON.parse(localStorage.getItem(EQ_KEY) || "{}");
+
+  function saveCosmetics() {
+    localStorage.setItem(INV_KEY, JSON.stringify(inventory));
+    localStorage.setItem(EQ_KEY, JSON.stringify(equipped));
+  }
+
+  function applyCosmeticsToUI() {
+    document.body.classList.toggle("skin-shield-active", !!equipped.shield);
+    document.body.classList.toggle("skin-plasma-active", !!equipped.plasma);
+    document.body.classList.toggle("skin-whale-active", !!equipped.whale);
+
+    const axeEl = document.getElementById("pickaxeIcon");
+    if (axeEl) {
+      axeEl.textContent = equipped.key ? "🗡️" : "⛏️";
+    }
+
+    const hdrSaih = document.getElementById("hdrSaihMirror");
+    if (hdrSaih && hdrSaih.parentElement) {
+      let crown = document.getElementById("whaleCrownBadge");
+      if (equipped.whale) {
+        if (!crown) {
+          crown = document.createElement("div");
+          crown.id = "whaleCrownBadge";
+          crown.style.cssText = "font-size:12px;color:#fde047;font-weight:900;margin-top:2px;";
+          crown.textContent = "👑 SOVEREIGN VIP";
+          hdrSaih.parentElement.appendChild(crown);
+        }
+      } else if (crown) {
+        crown.remove();
+      }
+    }
+  }
+
+  function highlightCompletedMissions() {
+    document.querySelectorAll(".quest-btn, #inviteBtn").forEach((btn) => {
+      const txt = (btn.textContent || "").toUpperCase();
+      if (btn.disabled || txt.includes("COMPLETED") || txt.includes("✅")) {
+        btn.classList.add("mission-done-bright");
+        if (!txt.includes("✅")) {
+          btn.textContent = "✅ " + btn.textContent.trim();
+        }
+      }
+    });
+  }
+
+  function ensureInternationalMarketVisible() {
+    const raidTab = document.getElementById("tab-raid");
+    if (!raidTab) return;
+
+    let marketBox = document.getElementById("p2pExchangeBox");
+    if (!marketBox) {
+      marketBox = document.createElement("div");
+      marketBox.id = "p2pExchangeBox";
+      marketBox.className = "v25-card";
+      raidTab.prepend(marketBox);
+    }
+
+    const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+    const sellerName = tgUser ? (tgUser.username ? "@" + tgUser.username : tgUser.first_name) : "Node_" + Math.floor(1000 + Math.random() * 9000);
+
+    if (!marketBox.dataset.built) {
+      marketBox.dataset.built = "1";
+      marketBox.innerHTML = `
+        <div class="v25-title">
+          <span>🌐 INTERNATIONAL P2P BLACK MARKET</span>
+          <span style="font-size:12px;color:#34d399;">WORLD EXCHANGE</span>
+        </div>
+        <div id="myWardrobeBar" style="margin-bottom:10px;padding:10px;border-radius:10px;background:rgba(30,41,59,0.7);border:1px solid rgba(56,189,248,0.3);"></div>
+        <div class="v25-row">
+          <div style="font-weight:800;color:#fde047;margin-bottom:6px;">Sell Exclusive Game Accessories:</div>
+          <select id="p2pItemSelect" class="v25-input">
+            ${GEAR_LIST.map(g => `<option value="${g.id}">${g.name}</option>`).join("")}
+          </select>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input id="p2pPriceInput" type="number" step="0.01" placeholder="Price" class="v25-input" style="margin-bottom:0;flex:2;">
+            <select id="p2pCurrencySelect" class="v25-input" style="margin-bottom:0;flex:1;">
+              <option value="SAIH">$SAIH</option>
+              <option value="PTS">PTS</option>
+            </select>
+          </div>
+          <button id="p2pListBtn" class="v25-btn" style="width:100%;">📤 LIST ITEM ON GLOBAL MARKET</button>
+        </div>
+        <div id="p2pListingsFeed" style="margin-top:8px;"></div>
+      `;
+
+      const db = window.firebase && window.firebase.apps && window.firebase.apps.length ? window.firebase.database() : null;
+
+      document.getElementById("p2pListBtn").onclick = () => {
+        const gearId = document.getElementById("p2pItemSelect").value;
+        const gearObj = GEAR_LIST.find(x => x.id === gearId) || GEAR_LIST[0];
+        const price = parseFloat(document.getElementById("p2pPriceInput").value || "0");
+        const curr = document.getElementById("p2pCurrencySelect").value;
+        if (price <= 0) return alert("Enter a valid price!");
+
+        if (db) {
+          db.ref("globalMarket").push({
+            gearId: gearObj.id,
+            item: gearObj.name,
+            desc: gearObj.desc,
+            price,
+            curr,
+            seller: sellerName,
+            createdAt: Date.now()
+          });
+          alert("Listed on International Black Market!");
+        }
+      };
+
+      if (db) {
+        db.ref("globalMarket").limitToLast(15).on("value", (snap) => {
+          const feed = document.getElementById("p2pListingsFeed");
+          if (!feed) return;
+          const orders = [];
+          snap.forEach((c) => { orders.push({ id: c.key, ...c.val() }); });
+          orders.reverse();
+
+          if (!orders.length) {
+            feed.innerHTML = `<div style="color:#94a3b8;text-align:center;padding:8px;">No active listings yet. Post the first accessory above!</div>`;
+            return;
+          }
+
+          feed.innerHTML = orders.map((o) => `
+            <div class="v25-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div style="font-weight:900;color:#fff;">${o.item}</div>
+                <div style="font-size:12px;color:#cbd5e1;">${o.desc || "Exclusive Visual & Stat Accessory"}</div>
+                <div style="font-size:12px;color:#94a3b8;">Seller: <b style="color:#38bdf8;">${o.seller}</b></div>
+                <div style="color:#fde047;font-weight:900;">Price: ${o.price} ${o.curr}</div>
+              </div>
+              <button class="v25-btn buy-p2p-btn" data-oid="${o.id}" data-gid="${o.gearId || "key"}" data-price="${o.price}" data-curr="${o.curr}" data-item="${o.item}">BUY</button>
+            </div>
+          `).join("");
+
+          feed.querySelectorAll(".buy-p2p-btn").forEach((b) => {
+            b.onclick = () => {
+              const oid = b.dataset.oid;
+              const gid = b.dataset.gid;
+              const pr = parseFloat(b.dataset.price);
+              const cu = b.dataset.curr;
+              const itName = b.dataset.item;
+
+              if (cu === "SAIH") {
+                const bal = parseFloat(localStorage.getItem("SAIH_EXTRACTED_BALANCE_V2") || "0") || 0;
+                if (bal < pr) return alert(`Need ${pr} $SAIH!`);
+                localStorage.setItem("SAIH_EXTRACTED_BALANCE_V2", (bal - pr).toFixed(4));
+              } else {
+                const raw = JSON.parse(localStorage.getItem("SAIH_CYBER_TAP_V2_STATE") || "{}");
+                if ((raw.points || 0) < pr) return alert(`Need ${pr.toLocaleString()} PTS!`);
+                raw.points -= pr;
+                localStorage.setItem("SAIH_CYBER_TAP_V2_STATE", JSON.stringify(raw));
+              }
+
+              if (!inventory.includes(gid)) inventory.push(gid);
+              equipped[gid] = true;
+              saveCosmetics();
+              applyCosmeticsToUI();
+              renderWardrobeBar();
+              db.ref("globalMarket/" + oid).remove();
+              alert(`🎉 Purchased & Equipped ${itName}! Check your Mining Arena!`);
+            };
+          });
+        });
+      }
+    }
+    renderWardrobeBar();
+  }
+
+  function renderWardrobeBar() {
+    const bar = document.getElementById("myWardrobeBar");
+    if (!bar) return;
+    if (!inventory.length) {
+      bar.innerHTML = `<div style="font-size:12px;color:#94a3b8;">🎒 <b>My Accessories:</b> None yet. Buy from the exchange below to customize your game look!</div>`;
+      return;
+    }
+    bar.innerHTML = `
+      <div style="font-size:12px;color:#fde047;font-weight:800;margin-bottom:6px;">🎒 Tap to Equip / Unequip Accessories:</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${inventory.map((gid) => {
+          const g = GEAR_LIST.find(x => x.id === gid) || { id: gid, name: gid };
+          const on = !!equipped[gid];
+          return `<button type="button" class="equip-pill ${on ? "equipped" : ""}" data-eqid="${gid}">${g.name} ${on ? "✔" : ""}</button>`;
+        }).join("")}
+      </div>
+    `;
+
+    bar.querySelectorAll(".equip-pill").forEach((pill) => {
+      pill.onclick = () => {
+        const id = pill.dataset.eqid;
+        equipped[id] = !equipped[id];
+        saveCosmetics();
+        applyCosmeticsToUI();
+        renderWardrobeBar();
+      };
+    });
+  }
+
+  setInterval(() => {
+    highlightCompletedMissions();
+    applyCosmeticsToUI();
+  }, 800);
+
+  document.addEventListener("click", (e) => {
+    if (e.target?.closest('[data-tab="raid"]')) setTimeout(ensureInternationalMarketVisible, 80);
+    if (e.target?.closest('[data-tab="earn"]')) setTimeout(highlightCompletedMissions, 120);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      applyCosmeticsToUI();
+      highlightCompletedMissions();
+      ensureInternationalMarketVisible();
+    });
+  } else {
+    applyCosmeticsToUI();
+    highlightCompletedMissions();
+    ensureInternationalMarketVisible();
+  }
+})();
+</script>
+</body>
 
 </html>
 
