@@ -2114,3 +2114,109 @@ setInterval(function () {
 </script>
 
 </html>
+  function renderConquestModule() {
+    if (document.getElementById("saih-conquest-box")) return;
+
+    // Cari judul GLOBAL LIVE LEADERBOARD yang selalu ada di tab RAID
+    var lbHeader = Array.from(document.querySelectorAll("div, span, h2, h3")).find(function (el) {
+      return el.textContent && el.textContent.indexOf("GLOBAL LIVE LEADERBOARD") !== -1 && el.offsetHeight < 80;
+    });
+
+    if (!lbHeader || !lbHeader.parentElement) return;
+
+    // Ambil kartu induk dari Leaderboard
+    var targetCard = lbHeader.parentElement;
+    if (targetCard.parentElement && targetCard.parentElement.tagName !== "BODY") {
+      targetCard = targetCard.parentElement;
+    }
+
+    var box = document.createElement("div");
+    box.id = "saih-conquest-box";
+
+    function buildInner() {
+      var state = getConquestState();
+      var mySquad = detectPlayerSquad();
+
+      var nodesHtml = NODES.map(function (n) {
+        var holder = state.holders[n.id] || n.defaultHolder;
+        var pts = state.scores[n.id] || n.basePower;
+        var isOwned = holder === mySquad;
+        var pct = Math.min(100, Math.round((pts / 8000) * 100));
+
+        return [
+          '<div class="cq-node-card">',
+          '  <div class="cq-node-top">',
+          '    <strong style="font-size:15px; color:#ffffff;">' + n.name + '</strong>',
+          '    <span style="font-size:12px; font-weight:800; color:' + (isOwned ? "#4ade80" : "#f59e0b") + ';">' + holder + '</span>',
+          '  </div>',
+          '  <div style="display:flex; justify-content:space-between; font-size:13px; color:#94a3b8;">',
+          '    <span>Buff: <strong style="color:#00f0ff;">' + n.buff + '</strong></span>',
+          '    <span>Control: <strong>' + pts.toLocaleString() + ' CP</strong></span>',
+          '  </div>',
+          '  <div class="cq-progress-bg"><div class="cq-progress-fill" style="width:' + pct + '%;"></div></div>',
+          '  <button class="cq-btn-attack" data-node="' + n.id + '"' + (state.deploysLeft <= 0 ? ' disabled style="opacity:0.45;"' : '') + '>',
+          state.deploysLeft > 0
+            ? (isOwned ? "🛡️ REINFORCE NODE (+650 CP)" : "⚔️ CAPTURE FOR " + mySquad + " (+650 CP)")
+            : "⏳ DAILY DEPLOY LIMIT REACHED (0/5)",
+          '  </button>',
+          '</div>'
+        ].join("");
+      }).join("");
+
+      var controlsAnyNode = NODES.some(function (n) {
+        return state.holders[n.id] === mySquad;
+      });
+
+      box.innerHTML = [
+        '<div class="cq-header">',
+        '  <strong style="font-size:18px; color:#00f0ff;">⚔️ CYBER NODE CONQUEST</strong>',
+        '  <span class="cq-badge-live">SQUAD WAR LIVE</span>',
+        '</div>',
+        '<div class="cq-squad-bar">',
+        '  <span>Squad: <strong style="color:#4ade80;">' + mySquad + '</strong></span>',
+        '  <span>Attacks Left: <strong style="color:#00f0ff;">' + state.deploysLeft + '/' + MAX_DAILY_DEPLOY + '</strong></span>',
+        '</div>',
+        '<div class="cq-node-list">' + nodesHtml + '</div>',
+        controlsAnyNode
+          ? '<button class="cq-btn-claim" id="cq-claim-reward-btn"' + (state.claimedToday ? ' disabled style="opacity:0.5;"' : '') + '>' +
+            (state.claimedToday ? "✅ DAILY TERRITORY BONUS CLAIMED (+25,000 PTS)" : "🎁 CLAIM DAILY TERRITORY BONUS (+25,000 PTS)") +
+            '</button>'
+          : ''
+      ].join("");
+
+      box.querySelectorAll(".cq-btn-attack").forEach(function (btn) {
+        btn.onclick = function () {
+          var st = getConquestState();
+          if (st.deploysLeft <= 0) return alert("Daily deployment limit reached (5/5). Come back tomorrow!");
+          var nid = btn.dataset.node;
+          var squad = detectPlayerSquad();
+          localStorage.setItem("saih_selected_squad", squad);
+
+          st.deploysLeft -= 1;
+          st.scores[nid] = (st.scores[nid] || 4000) + 650;
+          if (st.scores[nid] >= 5000 || st.holders[nid] === squad) {
+            st.holders[nid] = squad;
+          }
+          saveConquestState(st);
+          buildInner();
+        };
+      });
+
+      var claimBtn = document.getElementById("cq-claim-reward-btn");
+      if (claimBtn) {
+        claimBtn.onclick = function () {
+          var st = getConquestState();
+          if (st.claimedToday) return;
+          if (typeof window.points === "number") window.points += 25000;
+          if (typeof window.score === "number") window.score += 25000;
+          st.claimedToday = true;
+          saveConquestState(st);
+          alert("Claimed +25,000 PTS Territory Control Bonus for " + detectPlayerSquad() + "!");
+          buildInner();
+        };
+      }
+    }
+
+    buildInner();
+    targetCard.parentElement.insertBefore(box, targetCard.nextSibling);
+  }
