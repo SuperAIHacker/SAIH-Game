@@ -1244,4 +1244,246 @@
   })();
   </script>
 </body>
+<!-- =========================================================================
+     [PATCH v2.3.3 ALL-IN-ONE] BALANCED BOSS WEAPONS + QUANTUM GACHA + SYNC
+     Safe Plug-in Patch: Paste right above </body>
+========================================================================== -->
+<script id="saih-v23-all-in-one-patch">
+(function() {
+  const V22_KEY = "SAIH_CYBER_TAP_V22_STATE";
+  const V23_KEY = "SAIH_CYBER_TAP_V23_ADDON";
+
+  function showPatchToast(msg, duration) {
+    const t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(t._t);
+    t._t = setTimeout(function() { t.style.display = "none"; }, duration || 2600);
+  }
+
+  function refreshAllUI(raw) {
+    if (!raw) return;
+    const ptsDisp = document.getElementById("pointsDisplay");
+    const orbPts = document.getElementById("orbPtsVal");
+    const orbSaih = document.getElementById("orbSaihVal");
+    const statSaih = document.getElementById("statSaih");
+    const shardBadge = document.getElementById("shardCountBadge");
+    const hpText = document.getElementById("bossHpText");
+    const hpFill = document.getElementById("bossHpFill");
+    const dmgText = document.getElementById("myBossDmg");
+
+    if (ptsDisp) ptsDisp.textContent = Math.floor(raw.points || 0).toLocaleString();
+    if (orbPts) orbPts.textContent = Math.floor(raw.points || 0).toLocaleString();
+    if (orbSaih) orbSaih.textContent = Number(raw.saihBalance || 0).toFixed(4);
+    if (statSaih) statSaih.textContent = Number(raw.saihBalance || 0).toFixed(4);
+    if (shardBadge) shardBadge.textContent = (raw.shards || 0) + " SHARDS (+" + ((raw.shards || 0) * 25) + "%)";
+    if (hpText) hpText.textContent = Math.floor(raw.bossHp || 10000000).toLocaleString() + " / 10,000,000";
+    if (hpFill) hpFill.style.width = (((raw.bossHp || 10000000) / 10000000) * 100) + "%";
+    if (dmgText) dmgText.textContent = Math.floor(raw.bossDmg || 0).toLocaleString();
+  }
+
+  function applyAllPatches() {
+    // --- BAGIAN 1: PATCH SENJATA BOSS RAID (EKONOMI SEPADAN + FIREBASE SYNC) ---
+    const raidBox = document.getElementById("v23RaidArsenal") || document.getElementById("tab-raid");
+    if (raidBox) {
+      const buttons = raidBox.querySelectorAll("button");
+      buttons.forEach(function(btn) {
+        const txt = btn.textContent || "";
+        if (txt.includes("EMP") || txt.includes("Orbital")) {
+          const isNuke = txt.includes("Orbital") || txt.includes("5 $SAIH");
+          const cost = isNuke ? 5 : 1;
+          const dmg = isNuke ? 2500000 : 500000;
+          const instantPts = isNuke ? 350000 : 60000;
+          const name = isNuke ? "Orbital Nuke" : "EMP Blast";
+
+          const cleanBtn = btn.cloneNode(true);
+          cleanBtn.textContent = "";
+          const titleDiv = document.createElement("div");
+          titleDiv.textContent = isNuke ? "🛰️ Orbital Nuke" : "💣 EMP Blast";
+          const subSmall = document.createElement("small");
+          subSmall.style.color = isNuke ? "var(--amber)" : "var(--cyan)";
+          subSmall.textContent = isNuke ? "5 $SAIH · -2.5M HP (+350K PTS)" : "1 $SAIH · -500K HP (+60K PTS)";
+          cleanBtn.appendChild(titleDiv);
+          cleanBtn.appendChild(subSmall);
+
+          btn.parentNode.replaceChild(cleanBtn, btn);
+
+          cleanBtn.onclick = function() {
+            let raw = null;
+            try { raw = JSON.parse(localStorage.getItem(V22_KEY) || "null"); } catch (e) {}
+            if (!raw) return;
+
+            if ((raw.saihBalance || 0) < cost) {
+              showPatchToast("⚠️ Need " + cost + " $SAIH!", 2200);
+              return;
+            }
+
+            raw.saihBalance -= cost;
+            raw.points = (raw.points || 0) + instantPts;
+            raw.bossDmg = (raw.bossDmg || 0) + dmg;
+
+            let nextHp = Math.max(0, (raw.bossHp || 10000000) - dmg);
+            let defeated = false;
+
+            if (nextHp === 0) {
+              defeated = true;
+              raw.points += 750000;
+              raw.shards = (raw.shards || 0) + 1;
+              nextHp = 10000000;
+              try {
+                const v23 = JSON.parse(localStorage.getItem(V23_KEY) || "{}");
+                v23.bossKillsByWeapon = (v23.bossKillsByWeapon || 0) + 1;
+                localStorage.setItem(V23_KEY, JSON.stringify(v23));
+              } catch (e) {}
+            }
+
+            raw.bossHp = nextHp;
+            raw.lastSave = Date.now();
+            localStorage.setItem(V22_KEY, JSON.stringify(raw));
+
+            if (window.firebase && firebase.apps && firebase.apps.length > 0) {
+              try {
+                firebase.database().ref("worldBoss/hp").transaction(function(curr) {
+                  const curVal = Number(curr) || 10000000;
+                  const updated = Math.max(0, curVal - dmg);
+                  return updated === 0 ? 10000000 : updated;
+                });
+              } catch (e) {}
+            }
+
+            refreshAllUI(raw);
+            showPatchToast(
+              defeated
+                ? "🎉 BOSS DESTROYED! +750K PTS & +1 SHARD!"
+                : "💥 " + name + ": -" + (dmg / 1000).toLocaleString() + "K HP & +" + (instantPts / 1000) + "K PTS!",
+              2800
+            );
+          };
+        }
+      });
+    }
+
+    // --- BAGIAN 2: PATCH QUANTUM CYBER GACHA (HADIAH SEPADAN 100K:1) ---
+    const gachaCard = document.getElementById("v23GachaCard");
+    if (gachaCard) {
+      const pDesc = gachaCard.querySelector("p");
+      if (pDesc) {
+        pDesc.textContent = "Win 200K+ PTS, 5.0 $SAIH Jackpots, Shards (+25%), or Mythic 2032 Gold Orb Skin!";
+      }
+
+      const spin1 = document.getElementById("v23Spin1Btn") || gachaCard.querySelectorAll("button")[0];
+      const spin5 = document.getElementById("v23Spin5Btn") || gachaCard.querySelectorAll("button")[1];
+
+      function bindBalancedSpin(btn, times) {
+        if (!btn) return;
+        const cleanBtn = btn.cloneNode(true);
+        btn.parentNode.replaceChild(cleanBtn, btn);
+
+        cleanBtn.onclick = function() {
+          const cost = times === 5 ? 10 : 2.5;
+          let raw = null;
+          try { raw = JSON.parse(localStorage.getItem(V22_KEY) || "null"); } catch (e) {}
+          if (!raw) return;
+
+          if ((raw.saihBalance || 0) < cost) {
+            showPatchToast("⚠️ Need " + cost + " $SAIH to spin!", 2200);
+            return;
+          }
+
+          let v23 = { unlockedSkins: ["default"], activeSkin: "default", gachaRolls: 0 };
+          try {
+            const saved23 = JSON.parse(localStorage.getItem(V23_KEY) || "null");
+            if (saved23) v23 = Object.assign(v23, saved23);
+          } catch (e) {}
+
+          raw.saihBalance -= cost;
+          let lastReward = "";
+          let totalPtsWon = 0;
+          let totalSaihWon = 0;
+          let shardsWon = 0;
+
+          for (let i = 0; i < times; i++) {
+            v23.gachaRolls = (v23.gachaRolls || 0) + 1;
+            const r = Math.random() * 100;
+
+            if (r < 45) {
+              raw.points = (raw.points || 0) + 200000;
+              totalPtsWon += 200000;
+              lastReward = "⚡ +200,000 CYBER PTS";
+            } else if (r < 75) {
+              const maxE = 500 + ((raw.energyLvl || 1) - 1) * 250;
+              raw.energy = Math.min(maxE + 1000, (raw.energy || 0) + 1000);
+              raw.points = (raw.points || 0) + 150000;
+              totalPtsWon += 150000;
+              lastReward = "🔋 +1,000 OVERCHARGE ENERGY & +150K PTS";
+            } else if (r < 92) {
+              raw.saihBalance += 5.0;
+              totalSaihWon += 5.0;
+              lastReward = "💎 JACKPOT +5.00 $SAIH!";
+            } else if (r < 97) {
+              raw.shards = (raw.shards || 0) + 1;
+              raw.points = (raw.points || 0) + 250000;
+              shardsWon += 1;
+              totalPtsWon += 250000;
+              lastReward = "🌌 +1 QUANTUM SHARD (+25%) & +250K PTS!";
+            } else {
+              if (v23.unlockedSkins.indexOf("sovereign") === -1) {
+                v23.unlockedSkins.push("sovereign");
+                v23.activeSkin = "sovereign";
+                document.body.classList.remove("skin-matrix", "skin-nightmare");
+                document.body.classList.add("skin-sovereign");
+                lastReward = "👑 MYTHIC DROP: 2032 SOVEREIGN GOLD SKIN!";
+              } else {
+                raw.saihBalance += 15.0;
+                totalSaihWon += 15.0;
+                lastReward = "👑 MYTHIC DUPLICATE: +15.00 $SAIH!";
+              }
+            }
+          }
+
+          raw.lastSave = Date.now();
+          localStorage.setItem(V22_KEY, JSON.stringify(raw));
+          localStorage.setItem(V23_KEY, JSON.stringify(v23));
+
+          refreshAllUI(raw);
+
+          const summaryText = times === 5
+            ? "Won " + totalPtsWon.toLocaleString() + " PTS" +
+              (totalSaihWon > 0 ? " + " + totalSaihWon.toFixed(2) + " $SAIH" : "") +
+              (shardsWon > 0 ? " + " + shardsWon + " Shard" : "") +
+              (lastReward.indexOf("MYTHIC") !== -1 ? " + MYTHIC!" : "")
+            : lastReward;
+
+          const resBox = document.getElementById("v23GachaResult");
+          if (resBox) {
+            resBox.textContent = "";
+            const topSpan = document.createElement("span");
+            topSpan.style.color = "var(--green)";
+            topSpan.style.fontWeight = "900";
+            topSpan.textContent = times === 5 ? "5x MULTI-SPIN SUMMARY:" : "DROP UNLOCKED:";
+
+            const botDiv = document.createElement("div");
+            botDiv.style.color = "#fff";
+            botDiv.style.fontWeight = "900";
+            botDiv.style.marginTop = "4px";
+            botDiv.textContent = summaryText;
+
+            resBox.appendChild(topSpan);
+            resBox.appendChild(botDiv);
+          }
+
+          showPatchToast("🎰 " + summaryText, 2800);
+        };
+      }
+
+      bindBalancedSpin(spin1, 1);
+      bindBalancedSpin(spin5, 5);
+    }
+  }
+
+  setTimeout(applyAllPatches, 700);
+})();
+</script>
+
 </html>
