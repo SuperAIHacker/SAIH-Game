@@ -1371,5 +1371,56 @@ id="saih-v21-clean-energy-text">
   }, true);
 })();
 </script>
+<script id="saih-strict-orb-tap-patch">
+(function() {
+  // 1. Fungsi untuk mengecek apakah ketukan berada tepat di dalam salah satu dari 2 bola
+  function isInsideOrb(target) {
+    if (!target || !target.closest) return false;
+    // Mencari elemen bola berdasarkan class, id, atau teks di dalamnya
+    const orbContainer = target.closest(
+      '.orb, .tap-orb, .cyber-orb, .saih-orb, [id*="orb"], [class*="orb"], [id*="sphere"], [class*="sphere"], canvas'
+    );
+    if (orbContainer) return true;
 
+    // Pengecekan cadangan berdasarkan teks label di dalam bola
+    const parentBlock = target.closest('div, button');
+    if (parentBlock) {
+      const txt = (parentBlock.innerText || '').toUpperCase();
+      // Pastikan hanya div kecil milik bola, bukan seluruh layar
+      if ((txt.includes('CYBER PTS') || txt.includes('$SAIH CORE')) && parentBlock.offsetHeight < 300) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // 2. Cegat event klik/sentuhan di luar bola agar tidak memicu Core Heat / Engine Broken
+  ['pointerdown', 'touchstart', 'click'].forEach(function(evtType) {
+    document.addEventListener(evtType, function(e) {
+      // Abaikan jika pengguna menekan tombol navigasi, menu, atau multiplier (1x, 2x, 5x, 10x)
+      if (e.target.closest('button, a, input, select, .nav, .tab, [role="button"]')) {
+        return;
+      }
+
+      // Jika ketukan berada di area kosong (bukan di dalam 2 bola)
+      if (!isInsideOrb(e.target)) {
+        // Hentikan penyebaran event ke listener global yang memicu overheat/hukuman
+        e.stopImmediatePropagation();
+      }
+    }, true); // Gunakan fase capture (true) agar dicegat sebelum script utama berjalan
+  });
+
+  // 3. Pastikan kursor pointer hanya muncul di area bola
+  const style = document.createElement('style');
+  style.textContent = `
+    body, main, .app-container {
+      cursor: default !important;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+  `;
+  document.head.appendChild(style);
+})();
+</script>
+</body>
 </html>
