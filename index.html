@@ -3037,6 +3037,128 @@ const SAIH_V3_CRAFT = (function() {
   };
 })();
 </script>
+<!-- === SAIH CYBER TAP v3: REAL ON-CHAIN $SAIH VERIFIER PATCH === -->
+<script>
+(function() {
+  const SAIH_MINT = '89CGycpYxvLy5FS1kit8NrhJ5WH1TB3hCk1zFE9apump';
+  const MIN_SAIH_FOR_VIP = 1000; // Minimum $SAIH balance required for +25% VIP
+  const RPC_LIST = [
+    'https://solana.com',
+    'https://publicnode.com'
+  ];
+
+  async function checkOnChainSaihBalance(walletAddress) {
+    const body = JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'getTokenAccountsByOwner',
+      params: [
+        walletAddress,
+        { mint: SAIH_MINT },
+        { encoding: 'jsonParsed' }
+      ]
+    });
+
+    for (const rpc of RPC_LIST) {
+      try {
+        const response = await fetch(rpc, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body
+        });
+        const data = await response.json();
+        if (data && data.result && Array.isArray(data.result.value)) {
+          let totalTokens = 0;
+          for (const acc of data.result.value) {
+            const uiAmount = acc?.account?.data?.parsed?.info?.tokenAmount?.uiAmount;
+            if (typeof uiAmount === 'number') totalTokens += uiAmount;
+          }
+          return totalTokens;
+        }
+      } catch (err) {
+        // Fallback to next RPC
+      }
+    }
+    throw new Error('Solana RPC busy. Please try again in a moment.');
+  }
+
+  function applyRealVaultVerifier() {
+    // Update helper description in VAULT tab so all Solana wallets are clear
+    const paragraphs = document.querySelectorAll('p, div, span');
+    paragraphs.forEach(el => {
+      if (el.children.length === 0 && el.textContent.includes('Connect Phantom or paste your Solana wallet')) {
+        el.textContent = 'Connect Phantom or paste ANY Solana wallet address (Solflare, SafePal, Trust, etc.) for +25% VIP.';
+      }
+    });
+
+    // Find the existing "VERIFY $SAIH" button in the VAULT tab
+    const buttons = Array.from(document.querySelectorAll('button'));
+    const verifyBtn = buttons.find(b => b.textContent.trim().toUpperCase().includes('VERIFY $SAIH'));
+    if (!verifyBtn || verifyBtn.dataset.realVerifierBound === 'true') return;
+
+    // Clone button to remove old dummy click listeners
+    const cleanBtn = verifyBtn.cloneNode(true);
+    cleanBtn.dataset.realVerifierBound = 'true';
+    verifyBtn.parentNode.replaceChild(cleanBtn, verifyBtn);
+
+    // Find the Solana wallet input field near the button
+    const container = cleanBtn.closest('div')?.parentElement || document;
+    const walletInput = container.querySelector('input[placeholder*="Solana" i], input[placeholder*="wallet" i]')
+                     || document.querySelector('input[placeholder*="Solana" i]');
+
+    // Restore previously verified address if saved
+    const savedAddr = localStorage.getItem('saih_verified_wallet');
+    if (walletInput && savedAddr && !walletInput.value) {
+      walletInput.value = savedAddr;
+    }
+
+    cleanBtn.addEventListener('click', async function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const address = (walletInput ? walletInput.value : '').trim();
+      if (address.length < 32 || address.length > 44) {
+        alert('❌ Invalid Solana wallet address. Please paste a valid public address (32–44 characters).');
+        return;
+      }
+
+      const originalLabel = cleanBtn.textContent;
+      cleanBtn.disabled = true;
+      cleanBtn.textContent = 'SCANNING...';
+
+      try {
+        const balance = await checkOnChainSaihBalance(address);
+        localStorage.setItem('saih_verified_wallet', address);
+        localStorage.setItem('saih_verified_balance', Math.floor(balance));
+
+        if (balance >= MIN_SAIH_FOR_VIP) {
+          localStorage.setItem('saih_vip_active', 'true');
+          if (window.state) {
+            window.state.isVip = true;
+            window.state.vipMultiplier = 1.25;
+          }
+          if (typeof window.updateUI === 'function') window.updateUI();
+          alert(`✅ VIP UNLOCKED (+25%)\n\nVerified Balance: ${Math.floor(balance).toLocaleString()} $SAIH\nWallet: ${address.slice(0, 6)}...${address.slice(-4)}`);
+        } else {
+          alert(`ℹ️ Wallet Verified: ${Math.floor(balance).toLocaleString()} $SAIH\n\nYou need at least ${MIN_SAIH_FOR_VIP.toLocaleString()} $SAIH to unlock the +25% VIP boost.`);
+        }
+      } catch (err) {
+        alert('⚠️ ' + (err.message || 'Verification failed. Please try again.'));
+      } finally {
+        cleanBtn.disabled = false;
+        cleanBtn.textContent = originalLabel;
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyRealVaultVerifier);
+  } else {
+    applyRealVaultVerifier();
+  }
+  setTimeout(applyRealVaultVerifier, 1200);
+})();
+</script>
 
 </body>
 </html>
