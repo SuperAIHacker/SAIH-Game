@@ -1719,7 +1719,49 @@
     injectSiahStaking();
   }
 
-    // Jalankan langsung tanpa menunggu DOMContentLoaded (khusus Telegram WebView)
+      /* =========================================================
+     6. PAKSA PERBESAR 2X SELURUH IKON (EMOJI, SVG, IMG, NAV)
+  ========================================================= */
+  const iconBoostStyle = document.createElement("style");
+  iconBoostStyle.textContent = `
+    /* Perbesar 2x ikon menu navigasi bawah & ikon tombol */
+    nav button, .nav-item, [class*="nav"] button {
+      font-size: 28px !important;
+      line-height: 1.1 !important;
+    }
+    nav button span:last-child, .nav-item span:last-child {
+      font-size: 14px !important;
+      display: block !important;
+      margin-top: 4px !important;
+    }
+    /* Perbesar 2x semua SVG & gambar kecil */
+    svg, img[src*="icon"], img[class*="icon"], .icon, [class*="icon"] {
+      width: 36px !important;
+      height: 36px !important;
+      min-width: 36px !important;
+      min-height: 36px !important;
+      font-size: 28px !important;
+    }
+  `;
+  document.head.appendChild(iconBoostStyle);
+
+  // Deteksi otomatis setiap emoji / karakter ikon tunggal & perbesar 2x
+  const emojiRegex = /[\p{Extended_Pictographic}]/u;
+  setInterval(() => {
+    document.querySelectorAll("span, div, i, button").forEach((el) => {
+      if (el.dataset.emojiBoosted === "1") return;
+      if (el.children.length === 0) {
+        const txt = el.textContent.trim();
+        if (txt.length > 0 && txt.length <= 4 && emojiRegex.test(txt)) {
+          const curSize = parseFloat(window.getComputedStyle(el).fontSize) || 14;
+          el.style.setProperty("font-size", Math.round(curSize * 2) + "px", "important");
+          el.style.setProperty("line-height", "1.1", "important");
+          el.style.setProperty("display", "inline-block", "important");
+          el.dataset.emojiBoosted = "1";
+        }
+      }
+    });
+  }, 800);  // Jalankan langsung tanpa menunggu DOMContentLoaded (khusus Telegram WebView)
   autoApplyAll();
   setInterval(() => autoApplyAll(), 800);
   const obs = new MutationObserver(() => autoApplyAll());
@@ -1727,6 +1769,7 @@
     obs.observe(document.body, { childList: true, subtree: true });
   }
 })();
+
 </script>
 </body>
 </html>
