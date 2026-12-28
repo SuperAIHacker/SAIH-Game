@@ -1092,79 +1092,20 @@
   setInterval(updateHardcorePanel, 1000);
 })();
 </script>
-<!-- SAIH CYBER TAP v2.1: QUANTUM AI THEME & SMART ENERGY FIX -->
-<style id="saih-quantum-ai-theme">
-  body, html {
-    background: #03060f !important;
-    background-image:
-      radial-gradient(circle at 50% 15%, rgba(56, 189, 248, 0.18) 0%, transparent 50%),
-      radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.15) 0%, transparent 45%),
-      linear-gradient(rgba(14, 165, 233, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(14, 165, 233, 0.05) 1px, transparent 1px) !important;
-    background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px !important;
-  }
-
-  /* Efek Glassmorphism & Neon Border pada semua kotak */
-  div[style*="border"], div[class*="card"], div[class*="box"], div[class*="panel"] {
-    background: rgba(10, 17, 34, 0.78) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
-    border-color: rgba(56, 189, 248, 0.28) !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-  }
-
-  /* Animasi Aura AI pada Bola Tap Node & Extract */
-  @keyframes aiNodeGlow {
-    0%, 100% { filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.5)); }
-    50% { filter: drop-shadow(0 0 22px rgba(168, 85, 247, 0.75)); }
-  }
-  div[style*="border-radius: 50%"], div[style*="border-radius:50%"] {
-    animation: aiNodeGlow 3s infinite ease-in-out !important;
-  }
-</style>
-
-<script id="saih-v21-ai-ui-and-formatter">
+<script id="saih-v21-clean-energy-text">
 (function() {
-  // 1. Perbaiki "CYBER ENERGY3750 / 3750" meskipun terpisah antar tag <span>
-  function fixEnergySpacing() {
-    const candidates = document.querySelectorAll('div, p, span, label');
-    candidates.forEach(el => {
-      if (el.children.length <= 2 && /CYBER ENERGY/i.test(el.textContent) && /\d+\s*\/\s*\d+/.test(el.textContent)) {
-        const html = el.innerHTML;
-        // Tambahkan ": " setelah CYBER ENERGY jika langsung diikuti angka atau tag angka
-        const updated = html.replace(
-          /(CYBER ENERGY)\s*:?\s*(<[^>]+>)?\s*(\d[\d,]*)/i,
-          (_, label, tag = '', num) => {
-            const cleanNum = Number(num.replace(/,/g, '')).toLocaleString('en-US');
-            return `${label}: ${tag}${cleanNum}`;
-          }
-        );
-        if (updated !== html) {
-          el.innerHTML = updated;
-        }
+  function fixEnergyText() {
+    // Cari elemen yang hanya berisi kata "CYBER ENERGY" lalu tambahkan ": " di ujungnya
+    const elements = document.querySelectorAll('span, div, p, strong, b');
+    elements.forEach(el => {
+      if (el.children.length === 0 && el.textContent.trim() === 'CYBER ENERGY') {
+        el.textContent = 'CYBER ENERGY: ';
       }
     });
   }
 
-  // 2. Tambahkan Header Telemetri AI di Paling Atas
-  function addAITopBar() {
-    if (document.getElementById('saih-ai-topbar')) return;
-    const bar = document.createElement('div');
-    bar.id = 'saih-ai-topbar';
-    bar.style.cssText = `
-      width: 100%; text-align: center; font-family: monospace; font-size: 10px;
-      letter-spacing: 1.4px; color: #38bdf8; padding: 5px 0;
-      background: linear-gradient(90deg, transparent, rgba(56,189,248,0.16), transparent);
-      border-bottom: 1px solid rgba(56,189,248,0.25);
-    `;
-    bar.textContent = '◈ QUANTUM AI ENGINE v2.1 // NEURAL SYNC ACTIVE ◈';
-    document.body.prepend(bar);
-  }
-
-  setInterval(() => {
-    fixEnergySpacing();
-    addAITopBar();
-  }, 500);
+  fixEnergyText();
+  setInterval(fixEnergyText, 500);
 })();
 </script>
 
