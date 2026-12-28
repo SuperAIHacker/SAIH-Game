@@ -2109,5 +2109,181 @@
   setTimeout(hookWeaponKills, 1000);
 })();
 </script>
+<!-- =========================================================================
+     [FIX v2.3.8] LOCK BOSS HP & RAID DAMAGE COUNTER (NO FLICKER / NO REVERT)
+     Safe Plug-in Patch: Paste right above </body>
+========================================================================== -->
+<script id="saih-v238-final-boss-lock">
+(function() {
+  const V22_KEY = "SAIH_CYBER_TAP_V22_STATE";
+  const REAL_HP_KEY = "SAIH_V23_REAL_BOSS_HP";
+  const EXTRA_DMG_KEY = "SAIH_V23_EXTRA_RAID_DMG";
+
+  // 1. Matikan listener Firebase lama agar darah Boss tidak loncat-loncat
+  try {
+    if (window.firebase && firebase.apps && firebase.apps.length > 0) {
+      firebase.database().ref("worldBoss/hp").off();
+    }
+  } catch (e) {}
+
+  function getRealHp() {
+    const v = localStorage.getItem(REAL_HP_KEY);
+    if (v !== null && !isNaN(Number(v))) return Number(v);
+    try {
+      const raw = JSON.parse(localStorage.getItem(V22_KEY) || "null");
+      if (raw && typeof raw.bossHp === "number") return raw.bossHp;
+    } catch (e) {}
+    return 10000000;
+  }
+
+  function getExtraDmg() {
+    return Number(localStorage.getItem(EXTRA_DMG_KEY) || "0") || 0;
+  }
+
+  // 2. Pantau setiap tembakan senjata & tambahkan ke EXTRA_DMG_KEY
+  function bindDamageTracker() {
+    const grid = document.getElementById("v236WeaponsGrid");
+    if (!grid || grid.dataset.v238Bound) return;
+    grid.dataset.v238Bound = "1";
+
+    grid.addEventListener("click", function(e) {
+      const btn = e.target.closest(".v236-wpn-btn");
+      if (!btn) return;
+
+      const costText = (btn.querySelector(".v236-wpn-cost") || {}).textContent || "";
+      const statText = (btn.querySelector(".v236-wpn-stat") || {}).textContent || "";
+      const costMatch = costText.match(/([\d.]+)/);
+      const dmgMatch = statText.match(/-([\d.]+)([KM])\s*HP/i);
+      if (!costMatch || !dmgMatch) return;
+
+      const cost = parseFloat(costMatch[1]);
+      let dmg = parseFloat(dmgMatch[1]);
+      if (dmgMatch[2].toUpperCase() === "M") dmg *= 1000000;
+      if (dmgMatch[2].toUpperCase() === "K") dmg *= 1000;
+
+      // Cek apakah saldo mencukupi sebelum mencatat damage
+      let curSaih = 0;
+      try {
+        const raw = JSON.parse(localStorage.getItem(V22_KEY) || "null");
+        if (raw) curSaih = Number(raw.saihBalance || 0);
+      } catch (err) {}
+
+      if (curSaih >= cost) {
+        const newExtra = getExtraDmg() + dmg;
+        localStorage.setItem(EXTRA_DMG_KEY, String(newExtra));
+      }
+    }, true);
+  }
+
+  // 3. Kunci tampilan HP Boss & Total Raid Damage setiap 150ms agar tidak pernah tertimpa v2.2
+  setInterval(function() {
+    bindDamageTracker();
+
+    const realHp = getRealHp();
+    const hpText = document.getElementById("bossHpText");
+    const hpFill = document.getElementById("bossHpFill");
+    if (hpText) {
+      const targetHpStr = Math.floor(realHp).toLocaleString() + " / 10,000,000";
+      if (hpText.textContent !== targetHpStr) hpText.textContent = targetHpStr;
+    }
+    if (hpFill) {
+      hpFill.style.width = Math.min(100, Math.max(0, (realHp / 10000000) * 100)) + "%";
+    }
+
+    // Gabungkan Raid Damage tap manual (3,664,898+) + Raid Damage dari semua tembakan senjata
+    let baseTapDmg = 3664898;
+    try {
+      const raw = JSON.parse(localStorage.getItem(V22_KEY) || "null");
+      if (raw && typeof raw.bossDmg === "number") baseTapDmg = raw.bossDmg;
+    } catch (e) {}
+
+    const totalDmg = Math.floor(baseTapDmg + getExtraDmg());
+    const dmgEl = document.getElementById("myBossDmg");
+    if (dmgEl) {
+      const targetDmgStr = totalDmg.toLocaleString();
+      if (dmgEl.textContent !== targetDmgStr) dmgEl.textContent = targetDmgStr;
+    }
+  }, 150);
+})();
+</script>
+<!-- =========================================================================
+     [EXPANSION v2.3.9] DAILY WORLD BOSS ROTATION & LEVEL SCALING
+     Safe Plug-in Module: Paste right above </body>
+========================================================================== -->
+<script id="saih-v239-daily-boss">
+(function() {
+  const BOSS_LIST = [
+    "👾 FIREWALL HYDRA",
+    "🐉 QUANTUM LEVIATHAN",
+    "🤖 2032 SOVEREIGN MECH",
+    "👁️ DARKNET OVERMIND",
+    "🦂 CYBER SCORPION",
+    "🧠 NEURAL SINGULARITY",
+    "👑 OMEGA AI EMPEROR"
+  ];
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const BOSS_META_KEY = "SAIH_V239_DAILY_BOSS_" + todayStr;
+
+  let meta = { level: 1, maxHp: 10000000, killsToday: 0 };
+  try {
+    const saved = JSON.parse(localStorage.getItem(BOSS_META_KEY) || "null");
+    if (saved) meta = Object.assign(meta, saved);
+  } catch (e) {}
+
+  function saveMeta() {
+    try { localStorage.setItem(BOSS_META_KEY, JSON.stringify(meta)); } catch (e) {}
+  }
+
+  // Pilih nama Boss berdasarkan hari dalam seminggu
+  const dayIdx = new Date().getDay();
+  const todayBossName = BOSS_LIST[dayIdx % BOSS_LIST.length];
+
+  function updateDailyBossHeader() {
+    const raidTab = document.getElementById("tab-raid");
+    if (!raidTab) return;
+    const bossTitle = raidTab.querySelector(".card h3");
+    if (bossTitle) {
+      bossTitle.innerHTML = `<span>${todayBossName} <small style="color:var(--amber);">[Lv.${meta.level}]</small></span>
+        <span style="color:var(--green);font-size:13px;">KILLS TODAY: ${meta.killsToday}</span>`;
+    }
+  }
+
+  // Deteksi setiap kali Boss tumbang (HP kembali penuh) untuk menaikkan Level Boss hari ini
+  let prevHp = Number(localStorage.getItem("SAIH_V23_REAL_BOSS_HP") || "10000000");
+  setInterval(function() {
+    updateDailyBossHeader();
+    const curHp = Number(localStorage.getItem("SAIH_V23_REAL_BOSS_HP") || "10000000");
+
+    // Jika HP melonjak naik drastis setelah serangan (tanda Boss baru saja mati & respawn)
+    if (curHp > prevHp + 5000000) {
+      meta.killsToday += 1;
+      meta.level += 1;
+      meta.maxHp = 10000000 * meta.level;
+      saveMeta();
+
+      localStorage.setItem("SAIH_V23_REAL_BOSS_HP", String(meta.maxHp));
+      const t = document.getElementById("toast");
+      if (t) {
+        t.textContent = `🔥 ${todayBossName} EVOLVED TO LV.${meta.level} (${(meta.maxHp/1e6)}M HP)!`;
+        t.style.display = "block";
+        clearTimeout(t._t);
+        t._t = setTimeout(function() { t.style.display = "none"; }, 3000);
+      }
+    }
+    prevHp = curHp;
+
+    // Sesuaikan pembagi bar HP dengan maxHp level saat ini
+    const hpText = document.getElementById("bossHpText");
+    const hpFill = document.getElementById("bossHpFill");
+    if (hpText && meta.maxHp > 10000000) {
+      hpText.textContent = Math.floor(curHp).toLocaleString() + " / " + meta.maxHp.toLocaleString();
+    }
+    if (hpFill && meta.maxHp > 10000000) {
+      hpFill.style.width = Math.min(100, Math.max(0, (curHp / meta.maxHp) * 100)) + "%";
+    }
+  }, 300);
+})();
+</script>
 
 </html>
