@@ -1371,55 +1371,85 @@ id="saih-v21-clean-energy-text">
   }, true);
 })();
 </script>
-<script id="saih-strict-orb-tap-patch">
+<script id="saih-strict-orb-tap-patch-v2">
 (function() {
-  // 1. Fungsi untuk mengecek apakah ketukan berada tepat di dalam salah satu dari 2 bola
-  function isInsideOrb(target) {
-    if (!target || !target.closest) return false;
-    // Mencari elemen bola berdasarkan class, id, atau teks di dalamnya
-    const orbContainer = target.closest(
-      '.orb, .tap-orb, .cyber-orb, .saih-orb, [id*="orb"], [class*="orb"], [id*="sphere"], [class*="sphere"], canvas'
-    );
-    if (orbContainer) return true;
+  // 1. Matikan klik/sentuhan pada elemen melayang "BLAZZ OVERDRIVE" yang ada di tengah layar
+  function disableFloatingOverdrive() {
+    document.querySelectorAll('div, button, span').forEach(function(el) {
+      const txt = (el.innerText || '').trim().toUpperCase();
+      // Cari elemen yang hanya berisi teks BLAZZ OVERDRIVE (bukan bar status)
+      if (txt === 'BLAZZ OVERDRIVE' && !el.closest('.status-bar, .heat-bar')) {
+        el.style.pointerEvents = 'none';
+      }
+    });
+  }
 
-    // Pengecekan cadangan berdasarkan teks label di dalam bola
-    const parentBlock = target.closest('div, button');
-    if (parentBlock) {
-      const txt = (parentBlock.innerText || '').toUpperCase();
-      // Pastikan hanya div kecil milik bola, bukan seluruh layar
-      if ((txt.includes('CYBER PTS') || txt.includes('$SAIH CORE')) && parentBlock.offsetHeight < 300) {
-        return true;
+  // Jalankan berkala untuk menangkap elemen dinamis
+  setInterval(disableFloatingOverdrive, 500);
+  disableFloatingOverdrive();
+
+  // 2. Fungsi deteksi akurat: cek apakah koordinat sentuhan (X, Y) masuk ke dalam lingkaran 2 bola
+  function isTouchInsideTwoOrbs(clientX, clientY) {
+    // Cari semua elemen yang berpotensi menjadi 2 bola utama
+    const candidates = Array.from(document.querySelectorAll('div, button, canvas')).filter(function(el) {
+      const rect = el.getBoundingClientRect();
+      // Ukuran bola biasanya persegi sekitar 110px - 220px dan berada di bagian bawah layar
+      const isSquare = Math.abs(rect.width - rect.height) < 25;
+      const isRightSize = rect.width >= 100 && rect.width <= 230;
+      const isLowerScreen = rect.top > window.innerHeight * 0.45;
+      const txt = (el.innerText || '').toUpperCase();
+      const hasOrbLabel = txt.includes('CYBER PTS') || txt.includes('$SAIH CORE');
+      return (isSquare && isRightSize && isLowerScreen) || (hasOrbLabel && rect.height < 250);
+    });
+
+    for (let i = 0; i < candidates.length; i++) {
+      const rect = candidates[i].getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const radius = Math.min(rect.width, rect.height) / 2;
+
+      // Hitung jarak sentuhan dari titik tengah bola (rumus lingkaran)
+      const dx = clientX - centerX;
+      const dy = clientY - centerY;
+      if ((dx * dx + dy * dy) <= (radius * radius)) {
+        return true; // Sentuhan sah di dalam lingkaran bola
       }
     }
     return false;
   }
 
-  // 2. Cegat event klik/sentuhan di luar bola agar tidak memicu Core Heat / Engine Broken
-  ['pointerdown', 'touchstart', 'click'].forEach(function(evtType) {
-    document.addEventListener(evtType, function(e) {
-      // Abaikan jika pengguna menekan tombol navigasi, menu, atau multiplier (1x, 2x, 5x, 10x)
-      if (e.target.closest('button, a, input, select, .nav, .tab, [role="button"]')) {
+  // 3. Cegat semua sentuhan layar di fase paling awal (window capture)
+  ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function(evtName) {
+    window.addEventListener(evtName, function(e) {
+      // Izinkan tombol menu bawah (MINE, UPGRADE, RAID, VAULT, EARN), tombol OC (1x-10x), SFX, HIDE
+      const allowedBtn = e.target.closest('nav, .nav, .bottom-nav, button, a, input, select');
+      if (allowedBtn) {
+        const btnText = (allowedBtn.innerText || '').toUpperCase();
+        // Blokir jika tombol tersebut adalah trigger Overdrive
+        if (btnText.includes('BLAZZ') || btnText.includes('OVERDRIVE')) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+        }
         return;
       }
 
-      // Jika ketukan berada di area kosong (bukan di dalam 2 bola)
-      if (!isInsideOrb(e.target)) {
-        // Hentikan penyebaran event ke listener global yang memicu overheat/hukuman
-        e.stopImmediatePropagation();
+      // Ambil koordinat sentuhan
+      let x = e.clientX;
+      let y = e.clientY;
+      if (e.touches && e.touches.length > 0) {
+        x = e.touches[0].clientX;
+        y = e.touches[0].clientY;
       }
-    }, true); // Gunakan fase capture (true) agar dicegat sebelum script utama berjalan
-  });
 
-  // 3. Pastikan kursor pointer hanya muncul di area bola
-  const style = document.createElement('style');
-  style.textContent = `
-    body, main, .app-container {
-      cursor: default !important;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-  `;
-  document.head.appendChild(style);
+      // Jika koordinat sentuhan berada di luar lingkaran kedua bola, blokir total!
+      if (typeof x === 'number' && typeof y === 'number') {
+        if (!isTouchInsideTwoOrbs(x, y)) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+        }
+      }
+    }, true);
+  });
 })();
 </script>
 </body>
