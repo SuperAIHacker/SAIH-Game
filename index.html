@@ -1935,5 +1935,18 @@
   setInterval(enforceBossSystem, 1000);
 })();
 </script>
+<!-- FIX TYPO $SIAH -> $SAIH -->
+<script>
+setInterval(function () {
+  document.querySelectorAll("#siah-main-staking-box *").forEach(function (el) {
+    if (el.children.length === 0 && el.textContent.indexOf("$SIAH") !== -1) {
+      el.textContent = el.textContent.replace(/\$SIAH/g, "$SAIH");
+    }
+    if (el.placeholder && el.placeholder.indexOf("$SIAH") !== -1) {
+      el.placeholder = el.placeholder.replace(/\$SIAH/g, "$SAIH");
+    }
+  });
+}, 500);
+</script>
 
 </html>
