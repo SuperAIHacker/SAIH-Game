@@ -3160,6 +3160,45 @@ const SAIH_V3_CRAFT = (function() {
   setTimeout(applyRealVaultVerifier, 1200);
 })();
 </script>
+<!-- === SAIH CYBER TAP v3.0: UI POLISH & VERSION UPGRADE === -->
+<style>
+  /* Reposition RIG LAB button to top-right so it never blocks bottom buttons or Backup Save Code */
+  #saih-v3-craft-fab {
+    bottom: auto !important;
+    left: auto !important;
+    top: 62px !important;
+    right: 14px !important;
+    padding: 7px 12px !important;
+    font-size: 11px !important;
+    z-index: 9997 !important;
+  }
+</style>
+
+<script>
+(function() {
+  function upgradeToV3UI() {
+    // 1. Update version badge from v2.5 to v3.0
+    const elements = document.querySelectorAll('span, div, badge, small, b, strong');
+    elements.forEach(el => {
+      if (el.children.length === 0 && el.textContent.trim().toLowerCase() === 'v2.5') {
+        el.textContent = 'v3.0';
+      }
+    });
+
+    // 2. Update document title
+    if (document.title && document.title.includes('SAIH')) {
+      document.title = 'SAIH Cyber Tap v3.0';
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', upgradeToV3UI);
+  } else {
+    upgradeToV3UI();
+  }
+  setTimeout(upgradeToV3UI, 800);
+})();
+</script>
 
 </body>
 </html>
