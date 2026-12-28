@@ -1112,5 +1112,264 @@ id="saih-v21-clean-energy-text">
   setInterval(fixEnergyText, 300);
 })();
 </script>
+<!-- SAIH CYBER TAP v2.1: SENSORY FX + MUTE BUTTON + BIG HERO ICONS -->
+<style id="saih-sensory-fx-style">
+  /* Efek Pendaran Aura pada Bola Energi & Ikon */
+  @keyframes saihOrbGlow {
+    0%, 100% { filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.6)); transform: scale(1); }
+    50% { filter: drop-shadow(0 0 30px rgba(168, 85, 247, 0.9)); transform: scale(1.025); }
+  }
+  .saih-glow-orb {
+    animation: saihOrbGlow 2.3s infinite ease-in-out !important;
+    transition: transform 0.08s ease-out !important;
+  }
+  .saih-glow-orb:active {
+    transform: scale(0.92) !important;
+  }
+
+  /* Perbesar Ikon Petir & Beliung Berlian di Dalam Bola Utama */
+  .saih-big-hero-icon {
+    font-size: 54px !important;
+    line-height: 1.05 !important;
+    display: inline-block !important;
+    filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.75)) !important;
+    transform: scale(1.15);
+    transition: transform 0.1s ease !important;
+  }
+
+  /* Tombol Mute / Unmute Mengambang di Pojok Kanan Atas */
+  #saih-mute-btn {
+    position: fixed;
+    top: 54px;
+    right: 12px;
+    z-index: 999999;
+    background: rgba(10, 18, 36, 0.88);
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    color: #38bdf8;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  #saih-mute-btn.is-muted {
+    border-color: rgba(248, 113, 113, 0.55);
+    color: #f87171;
+    box-shadow: none;
+  }
+
+  /* Teks Terbang Besar (+PTS / +$SAIH / ⚡ / 🚀) */
+  @keyframes saihFloatBurst {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(0.75); }
+    25% { opacity: 1; transform: translate(-50%, -24px) scale(1.22); }
+    100% { opacity: 0; transform: translate(-50%, -90px) scale(0.95); }
+  }
+  .saih-fx-popup {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999998;
+    font-weight: 900;
+    font-family: 'Segoe UI', Roboto, monospace, sans-serif;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+    animation: saihFloatBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    user-select: none;
+  }
+
+  /* Cincin Gelombang Kejut (Shockwave Ring) saat Tap */
+  @keyframes saihShockwave {
+    0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.2); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(2.5); }
+  }
+  .saih-shock-ring {
+    position: fixed;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 999997;
+    animation: saihShockwave 0.55s ease-out forwards;
+  }
+</style>
+
+<script id="saih-sensory-audio-engine">
+(function() {
+  // Status Mute (tersimpan otomatis di browser pemain)
+  let isMuted = localStorage.getItem('saih_audio_muted') === 'true';
+  let audioCtx = null;
+
+  function getAudio() {
+    if (isMuted) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  // 1. Buat Tombol Mute/Unmute (🔊 / 🔇)
+  function injectMuteButton() {
+    if (document.getElementById('saih-mute-btn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'saih-mute-btn';
+    btn.type = 'button';
+    const updateBtnVisual = () => {
+      btn.innerHTML = isMuted ? '🔇 OFF' : '🔊 SFX';
+      btn.classList.toggle('is-muted', isMuted);
+    };
+    updateBtnVisual();
+
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      isMuted = !isMuted;
+      localStorage.setItem('saih_audio_muted', String(isMuted));
+      updateBtnVisual();
+      if (!isMuted) playCyberSound('ui');
+    });
+    document.body.appendChild(btn);
+  }
+
+  // 2. Mesin Suara Elektronik Futuristik (Web Audio API)
+  function playCyberSound(type) {
+    if (isMuted) return;
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    if (type === 'pts') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(270, now);
+      osc.frequency.exponentialRampToValueAtTime(85, now + 0.11);
+      gain.gain.setValueAtTime(0.24, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    } else if (type === 'saih') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(920, now);
+      osc.frequency.exponentialRampToValueAtTime(1540, now + 0.14);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    } else if (type === 'rocket') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(125, now);
+      osc.frequency.exponentialRampToValueAtTime(760, now + 0.36);
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+      osc.start(now);
+      osc.stop(now + 0.38);
+    } else {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(540, now);
+      osc.frequency.exponentialRampToValueAtTime(820, now + 0.06);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    }
+  }
+
+  // 3. Efek Visual Pendaran, Cincin Kejut, & Ikon Besar Terbang
+  function spawnVisualBurst(x, y, mode) {
+    const ring = document.createElement('div');
+    ring.className = 'saih-shock-ring';
+    ring.style.left = x + 'px';
+    ring.style.top = y + 'px';
+    ring.style.border = mode === 'saih'
+      ? '3px solid #facc15'
+      : mode === 'rocket'
+      ? '3px solid #f43f5e'
+      : '3px solid #38bdf8';
+    ring.style.boxShadow = mode === 'saih'
+      ? '0 0 20px #f59e0b'
+      : '0 0 20px #0ea5e9';
+    document.body.appendChild(ring);
+    setTimeout(() => ring.remove(), 560);
+
+    const pop = document.createElement('div');
+    pop.className = 'saih-fx-popup';
+    const offsetX = (Math.random() - 0.5) * 36;
+    pop.style.left = (x + offsetX) + 'px';
+    pop.style.top = (y - 20) + 'px';
+
+    if (mode === 'saih') {
+      pop.innerHTML = '💎 +$SAIH';
+      pop.style.fontSize = '22px';
+      pop.style.color = '#fde047';
+      pop.style.textShadow = '0 0 14px #f59e0b, 0 2px 4px #000';
+    } else if (mode === 'rocket') {
+      pop.innerHTML = '🚀 BLAZZ OVERDRIVE! 🔥';
+      pop.style.fontSize = '23px';
+      pop.style.color = '#fb7185';
+      pop.style.textShadow = '0 0 16px #e11d48, 0 2px 4px #000';
+    } else {
+      pop.innerHTML = '⚡ +PTS';
+      pop.style.fontSize = '22px';
+      pop.style.color = '#38bdf8';
+      pop.style.textShadow = '0 0 14px #0284c7, 0 2px 4px #000';
+    }
+    document.body.appendChild(pop);
+    setTimeout(() => pop.remove(), 860);
+  }
+
+  // 4. Perbesar Ikon di Dalam Bola Utama & Pasang Aura Pendaran
+  function enhanceHeroOrbs() {
+    injectMuteButton();
+    document.querySelectorAll('div, button').forEach(el => {
+      const txt = (el.innerText || '').toUpperCase();
+      if ((txt.includes('TAP NODE') || txt.includes('EXTRACT')) && el.offsetWidth > 90 && el.offsetWidth < 240) {
+        el.classList.add('saih-glow-orb');
+        // Cari elemen ikon di dalam bola tersebut (emoji petir / beliung / svg)
+        el.querySelectorAll('span, div, i, svg').forEach(child => {
+          if (child.children.length === 0 && /[⚡⛏💎]/.test(child.textContent)) {
+            child.classList.add('saih-big-hero-icon');
+          } else if (child.tagName.toLowerCase() === 'svg') {
+            child.style.transform = 'scale(1.35)';
+            child.style.filter = 'drop-shadow(0 0 12px rgba(255,255,255,0.75))';
+          }
+        });
+      }
+    });
+  }
+  setInterval(enhanceHeroOrbs, 800);
+
+  // 5. Dengarkan Semua Sentuhan Layar
+  document.addEventListener('pointerdown', function(e) {
+    if (e.target.closest('#saih-mute-btn')) return;
+    const x = e.clientX || window.innerWidth / 2;
+    const y = e.clientY || window.innerHeight / 2;
+    const target = e.target.closest('button, div');
+    const txt = (target?.innerText || '').toUpperCase();
+
+    if (txt.includes('$SAIH CORE') || txt.includes('EXTRACT')) {
+      playCyberSound('saih');
+      spawnVisualBurst(x, y, 'saih');
+      if (navigator.vibrate) navigator.vibrate(18);
+    } else if (txt.includes('CYBER PTS') || txt.includes('TAP NODE')) {
+      playCyberSound('pts');
+      spawnVisualBurst(x, y, 'pts');
+      if (navigator.vibrate) navigator.vibrate(15);
+    } else if (txt.includes('OVERDRIVE') || txt.includes('OC')) {
+      playCyberSound('rocket');
+      spawnVisualBurst(x, y, 'rocket');
+      if (navigator.vibrate) navigator.vibrate([25, 30, 45]);
+    } else if (e.target.closest('button')) {
+      playCyberSound('ui');
+    }
+  }, true);
+})();
+</script>
 
 </html>
