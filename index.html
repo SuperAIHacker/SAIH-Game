@@ -3043,9 +3043,10 @@ const SAIH_V3_CRAFT = (function() {
   const SAIH_MINT = '89CGycpYxvLy5FS1kit8NrhJ5WH1TB3hCk1zFE9apump';
   const MIN_SAIH_FOR_VIP = 1000; // Minimum $SAIH balance required for +25% VIP
   const RPC_LIST = [
-    'https://solana.com',
-    'https://publicnode.com'
-  ];
+  'https://solana-rpc.publicnode.com',
+  'https://api.mainnet-beta.solana.com',
+  'https://rpc.ankr.com/solana'
+];
 
   async function checkOnChainSaihBalance(walletAddress) {
     const body = JSON.stringify({
