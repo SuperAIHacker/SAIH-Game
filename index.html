@@ -2721,6 +2721,322 @@
   }, 1500);
 })();
 </script>
+<!-- === SAIH CYBER TAP v3: HARDWARE RIG CRAFTING === -->
+<style>
+  #saih-v3-craft-fab {
+    position: fixed;
+    bottom: 84px;
+    left: 14px;
+    z-index: 9998;
+    background: linear-gradient(135deg, #00e676, #0091ea);
+    color: #050812;
+    border: 1px solid #ffffff;
+    border-radius: 50px;
+    padding: 10px 14px;
+    font-family: monospace;
+    font-weight: bold;
+    font-size: 12px;
+    box-shadow: 0 0 15px rgba(0, 230, 118, 0.55);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #saih-v3-craft-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(5, 8, 18, 0.94);
+    backdrop-filter: blur(6px);
+    color: #e0f7ff;
+    font-family: 'Courier New', monospace;
+    overflow-y: auto;
+    padding: 16px;
+  }
+  .craft-box {
+    max-width: 440px;
+    margin: 0 auto 70px auto;
+    border: 1px solid #00e676;
+    background: #0b1021;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 0 22px rgba(0, 230, 118, 0.2);
+  }
+  .craft-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #1e2d4d;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .loot-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .loot-item {
+    background: #101830;
+    border: 1px solid #243763;
+    border-radius: 8px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .rig-card {
+    background: #101830;
+    border: 1px solid #243763;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .craft-btn {
+    width: 100%;
+    padding: 9px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    font-family: monospace;
+    cursor: pointer;
+    background: #00e676;
+    color: #050812;
+  }
+  .craft-btn:disabled {
+    background: #1f2d4d;
+    color: #6c82b5;
+    cursor: not-allowed;
+  }
+  .craft-log {
+    background: #050812;
+    border: 1px dashed #2e4475;
+    padding: 8px;
+    font-size: 11px;
+    color: #00e676;
+    border-radius: 6px;
+    min-height: 34px;
+    margin-top: 8px;
+  }
+</style>
+
+<button id="saih-v3-craft-fab" onclick="SAIH_V3_CRAFT.toggleModal(true)">
+  🛠️ RIG LAB
+</button>
+
+<div id="saih-v3-craft-modal">
+  <div class="craft-box">
+    <div class="craft-header">
+      <div>
+        <div style="font-size:14px; font-weight:bold; color:#00e676;">🛠️ SAIH v3 // HARDWARE RIG LAB</div>
+        <div style="font-size:11px; color:#8ab4f8;" id="v3-rig-rate-info">Passive Output: +0 PTS/sec</div>
+      </div>
+      <button onclick="SAIH_V3_CRAFT.toggleModal(false)" style="background:#ff0055; color:#fff; border:none; border-radius:6px; padding:5px 10px; font-weight:bold; cursor:pointer;">✕</button>
+    </div>
+
+    <div style="font-size:11px; color:#a5c4ff; margin-bottom:6px;">📦 BOSS RAID LOOT INVENTORY (Drop otomatis saat Tap/Raid):</div>
+    <div class="loot-grid">
+      <div class="loot-item">
+        <div style="font-size:18px;">💠</div>
+        <div style="font-size:10px; color:#8ab4f8;">Quantum Chip</div>
+        <div style="font-size:14px; font-weight:bold; color:#00f3ff;" id="loot-chip">0</div>
+      </div>
+      <div class="loot-item">
+        <div style="font-size:18px;">🔑</div>
+        <div style="font-size:10px; color:#8ab4f8;">Encrypted Key</div>
+        <div style="font-size:14px; font-weight:bold; color:#ffd700;" id="loot-key">0</div>
+      </div>
+      <div class="loot-item">
+        <div style="font-size:18px;">🧠</div>
+        <div style="font-size:10px; color:#8ab4f8;">Neural Core</div>
+        <div style="font-size:14px; font-weight:bold; color:#ff4081;" id="loot-core">0</div>
+      </div>
+    </div>
+
+    <button class="craft-btn" style="background:#00f3ff; margin-top:0; margin-bottom:12px;" onclick="SAIH_V3_CRAFT.salvageDrop()">
+      📡 SALVAGE BOSS DEBRIS (Cost: 1,500 PTS)
+    </button>
+
+    <div id="v3-rigs-container"></div>
+
+    <div class="craft-log" id="v3-craft-log">&gt; Hardware Lab online. Tap/Raid bosses to collect parts!</div>
+  </div>
+</div>
+
+<script>
+const SAIH_V3_CRAFT = (function() {
+  const STORAGE_KEY = 'saih_v3_rig_crafting';
+
+  const RECIPES = [
+    {
+      id: 'neural_node',
+      name: 'TIER 1: NEURAL NODE RIG',
+      rate: 25,
+      cost: { chip: 3, key: 1, core: 0 }
+    },
+    {
+      id: 'quantum_rig',
+      name: 'TIER 2: QUANTUM OVERDRIVE RIG',
+      rate: 95,
+      cost: { chip: 5, key: 3, core: 1 }
+    },
+    {
+      id: 'ai_mainframe',
+      name: 'TIER 3: SUPER AI MAINFRAME',
+      rate: 320,
+      cost: { chip: 10, key: 6, core: 3 }
+    }
+  ];
+
+  let data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    loot: { chip: 2, key: 1, core: 0 },
+    rigs: { neural_node: 0, quantum_rig: 0, ai_mainframe: 0 },
+    lastTick: Date.now()
+  };
+
+  function save() {
+    data.lastTick = Date.now();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  // Menghubungkan saldo poin dengan struktur state v2.5 (state.points) atau fallback
+  function getPoints() {
+    if (window.state && typeof window.state.points === 'number') return window.state.points;
+    if (typeof window.points === 'number') return window.points;
+    return parseInt(localStorage.getItem('saih_points') || '5000', 10);
+  }
+
+  function addPoints(amount) {
+    if (window.state && typeof window.state.points === 'number') {
+      window.state.points = Math.max(0, window.state.points + amount);
+    } else if (typeof window.points === 'number') {
+      window.points = Math.max(0, window.points + amount);
+    } else {
+      const cur = Math.max(0, getPoints() + amount);
+      localStorage.setItem('saih_points', cur);
+    }
+    if (typeof window.updateUI === 'function') window.updateUI();
+  }
+
+  function getTotalPassiveRate() {
+    return RECIPES.reduce((sum, r) => sum + (data.rigs[r.id] || 0) * r.rate, 0);
+  }
+
+  function log(msg, isErr = false) {
+    const el = document.getElementById('v3-craft-log');
+    if (!el) return;
+    el.style.color = isErr ? '#ff5252' : '#00e676';
+    el.innerHTML = '&gt; ' + msg;
+  }
+
+  function render() {
+    document.getElementById('loot-chip').textContent = data.loot.chip;
+    document.getElementById('loot-key').textContent = data.loot.key;
+    document.getElementById('loot-core').textContent = data.loot.core;
+
+    const totalRate = getTotalPassiveRate();
+    document.getElementById('v3-rig-rate-info').textContent = `Passive Output: +${totalRate.toLocaleString()} PTS/sec`;
+
+    const box = document.getElementById('v3-rigs-container');
+    box.innerHTML = RECIPES.map(r => {
+      const owned = data.rigs[r.id] || 0;
+      const canCraft = data.loot.chip >= r.cost.chip &&
+                       data.loot.key >= r.cost.key &&
+                       data.loot.core >= r.cost.core;
+      return `
+        <div class="rig-card">
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:bold;">
+            <span style="color:#00e676;">${r.name}</span>
+            <span style="color:#ffd700;">Owned: x${owned}</span>
+          </div>
+          <div style="font-size:11px; color:#b0c4de; margin:4px 0;">
+            Output: <strong style="color:#fff;">+${r.rate} PTS/sec</strong>
+          </div>
+          <div style="font-size:11px; color:#8ab4f8;">
+            Recipe: 💠 ${r.cost.chip} Chip | 🔑 ${r.cost.key} Key | 🧠 ${r.cost.core} Core
+          </div>
+          <button class="craft-btn" ${canCraft ? '' : 'disabled'} onclick="SAIH_V3_CRAFT.craft('${r.id}')">
+            ${canCraft ? '⚡ ASSEMBLE HARDWARE RIG' : '🔒 INSUFFICIENT COMPONENTS'}
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Hitung offline mining dari Rig (maksimal 3 jam = 10800 detik)
+  const offlineSec = Math.min(10800, Math.max(0, Math.floor((Date.now() - data.lastTick) / 1000)));
+  const initialRate = getTotalPassiveRate();
+  if (offlineSec > 10 && initialRate > 0) {
+    addPoints(offlineSec * initialRate);
+    save();
+  }
+
+  // Ticker mining pasif setiap 1 detik
+  setInterval(() => {
+    const rate = getTotalPassiveRate();
+    if (rate > 0) {
+      addPoints(rate);
+      save();
+    }
+  }, 1000);
+
+  // Peluang drop komponen otomatis setiap kali pemain mengetuk layar / Boss Orb
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('#saih-v3-craft-modal') || e.target.closest('#saih-v3-craft-fab')) return;
+    const roll = Math.random();
+    if (roll < 0.045) {
+      data.loot.chip += 1;
+      save();
+    } else if (roll < 0.062) {
+      data.loot.key += 1;
+      save();
+    } else if (roll < 0.068) {
+      data.loot.core += 1;
+      save();
+    }
+  });
+
+  return {
+    toggleModal(show) {
+      document.getElementById('saih-v3-craft-modal').style.display = show ? 'block' : 'none';
+      if (show) render();
+    },
+    craft(recipeId) {
+      const r = RECIPES.find(x => x.id === recipeId);
+      if (!r) return;
+      if (data.loot.chip < r.cost.chip || data.loot.key < r.cost.key || data.loot.core < r.cost.core) {
+        return log('Missing components to assemble this Rig!', true);
+      }
+      data.loot.chip -= r.cost.chip;
+      data.loot.key -= r.cost.key;
+      data.loot.core -= r.cost.core;
+      data.rigs[r.id] = (data.rigs[r.id] || 0) + 1;
+      save();
+      render();
+      log(`SUCCESS! Assembled ${r.name} (+${r.rate} PTS/sec)!`);
+    },
+    salvageDrop() {
+      if (getPoints() < 1500) return log('Need 1,500 PTS to scan Boss debris!', true);
+      addPoints(-1500);
+      const roll = Math.random();
+      let found = '';
+      if (roll < 0.60) {
+        data.loot.chip += 2;
+        found = '2x Quantum Chip 💠';
+      } else if (roll < 0.90) {
+        data.loot.key += 1;
+        found = '1x Encrypted Key 🔑';
+      } else {
+        data.loot.core += 1;
+        found = '1x Neural Core 🧠 (RARE!)';
+      }
+      save();
+      render();
+      log(`Salvage complete! Recovered ${found}`);
+    }
+  };
+})();
+</script>
 
 </body>
 </html>
