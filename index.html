@@ -1969,5 +1969,758 @@
       }, 1500);
     })();
   </script>
+<script id="saih-v3-state-skilltree">
+(() => {
+  const V3_KEY = "SAIH_CYBER_TAP_V3_STATE";
+  const LEGACY_V3_KEYS = ["SAIH_CYBER_TAP_V23_STATE", "SAIH_CYBER_TAP_V22_STATE", "SAIH_CYBER_TAP_V21_STATE", "SAIH_CYBER_TAP_V2_STATE"];
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+  function safeParse(raw, fallback) {
+    try { return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+  }
+
+  function migrateAndInitV3() {
+    const state = window.saihState || {};
+    const existingV3 = safeParse(localStorage.getItem(V3_KEY), null);
+    const legacyUpg = safeParse(localStorage.getItem("saih_v25_upgrades"), null);
+    const legacyCq = safeParse(localStorage.getItem("saih_conquest_v1"), null);
+    const legacySyn = safeParse(localStorage.getItem("SAIH_SYNDICATE_HQ_V1"), null);
+
+    const v3 = {
+      version: 3,
+      skills: {
+        tap: 1,
+        bot: 0,
+        energy: 1,
+        crit: 1,
+        ...(existingV3 && existingV3.skills || state.v3 && state.v3.skills || legacyUpg || {})
+      },
+      staking: {
+        staked: Number(
+          (existingV3 && existingV3.staking && existingV3.staking.staked) ??
+          localStorage.getItem("siah_staked_v2") ??
+          0
+        ) || 0,
+        reward: Number(
+          (existingV3 && existingV3.staking && existingV3.staking.reward) ??
+          localStorage.getItem("siah_reward_v2") ??
+          0
+        ) || 0,
+        apy: 0.50
+      },
+      conquest: existingV3 && existingV3.conquest || legacyCq || null,
+      syndicate: existingV3 && existingV3.syndicate || legacySyn || null,
+      telemetry: {
+        totalCrits: Number(existingV3 && existingV3.telemetry && existingV3.telemetry.totalCrits || 0),
+        lastSyncV3: Date.now()
+      }
+    };
+
+    state.v3 = v3;
+    window.saihState = state;
+    return v3;
+  }
+
+  const v3 = migrateAndInitV3();
+
+  function saveV3() {
+    const state = window.saihState || {};
+    v3.telemetry.lastSyncV3 = Date.now();
+    state.v3 = v3;
+    try {
+      localStorage.setItem(V3_KEY, JSON.stringify({
+        version: 3,
+        core: {
+          points: state.points,
+          saihBalance: state.saihBalance,
+          energy: state.energy,
+          tapLvl: state.tapLvl,
+          energyLvl: state.energyLvl,
+          regenLvl: state.regenLvl,
+          autoLvl: state.autoLvl,
+          shards: state.shards,
+          squad: state.squad,
+          isVip: state.isVip,
+          bossHp: state.bossHp,
+          bossDmg: state.bossDmg,
+          cosmetics: state.cosmetics
+        },
+        skills: v3.skills,
+        staking: v3.staking,
+        conquest: safeParse(localStorage.getItem("saih_conquest_v1"), v3.conquest),
+        syndicate: safeParse(localStorage.getItem("SAIH_SYNDICATE_HQ_V1"), v3.syndicate),
+        telemetry: v3.telemetry
+      }));
+      localStorage.setItem("saih_v25_upgrades", JSON.stringify(v3.skills));
+      localStorage.setItem("siah_staked_v2", String(v3.staking.staked));
+      localStorage.setItem("siah_reward_v2", String(v3.staking.reward));
+    } catch {}
+  }
+
+  // Hook saveState agar otomatis menulis snapshot V3 terpadu
+  const prevSave = window.saihSaveState;
+  window.saihSaveState = function patchedSaveState() {
+    if (typeof prevSave === "function") prevSave();
+    saveV3();
+  };
+
+  // Rumus Skill Tree terintegrasi:
+  // - critChance: max 45% (5% + 3% per level di atas 1)
+  function getSkillBonuses() {
+    const s = v3.skills;
+    return {
+      tapMult: 1 + Math.max(0, (s.tap || 1) - 1) * 0.18,
+      botPerSec: (s.bot || 0) * 6,
+      energyCapBonus: Math.max(0, (s.energy || 1) - 1) * 150,
+      regenBonus: Math.max(0, (s.regen || 1) - 1) * 0.5,
+      critChance: Math.min(0.45, 0.05 + Math.max(0, (s.crit || 1) - 1) * 0.03)
+    };
+  }
+
+  // Terapkan bonus Skill Tree ke orb tap & haptics Telegram
+  function bindV3OrbEngine() {
+    const ptsOrb = document.getElementById("orbPtsBtn");
+    const saihOrb = document.getElementById("orbSaihBtn");
+
+    [ptsOrb, saihOrb].forEach((orb) => {
+      if (!orb || orb.dataset.v3Bound === "1") return;
+      orb.dataset.v3Bound = "1";
+      orb.addEventListener("pointerdown", (e) => {
+        try { tg?.HapticFeedback?.impactOccurred?.("light"); } catch {}
+
+        orb.classList.remove("saih-orb-glow-pulse");
+        void orb.offsetWidth;
+        orb.classList.add("saih-orb-glow-pulse");
+        setTimeout(() => orb.classList.remove("saih-orb-glow-pulse"), 180);
+
+        const pt = e.touches ? e.touches[0] : e;
+        if (pt && pt.clientX) {
+          const ripple = document.createElement("div");
+          ripple.className = "saih-tap-ripple";
+          ripple.style.left = pt.clientX + "px";
+          ripple.style.top = pt.clientY + "px";
+          document.body.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 580);
+        }
+
+        const st = window.saihState;
+        if (!st) return;
+        const b = getSkillBonuses();
+        const isCrit = Math.random() < b.critChance;
+
+        if (orb.id === "orbPtsBtn") {
+          const bonusPts = Math.floor((st.tapLvl || 1) * (b.tapMult - 1) * (isCrit ? 5 : 1));
+          if (bonusPts > 0) st.points += bonusPts;
+        } else {
+          const bonusSaih = 0.0005 * (b.tapMult - 1) * (isCrit ? 2.5 : 1);
+          st.saihBalance = +((Number(st.saihBalance) || 0) + bonusSaih).toFixed(6);
+        }
+
+        if (isCrit) {
+          v3.telemetry.totalCrits += 1;
+          try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch {}
+          const fx = document.createElement("div");
+          fx.className = "fx-pop";
+          fx.textContent = orb.id === "orbPtsBtn" ? "💥 5X CRIT!" : "💎 CRIT CORE!";
+          fx.style.color = "#fde047";
+          fx.style.left = (pt?.clientX || window.innerWidth / 2) + "px";
+          fx.style.top = ((pt?.clientY || 240) - 34) + "px";
+          document.body.appendChild(fx);
+          setTimeout(() => fx.remove(), 730);
+        }
+
+        window.saihSaveState?.();
+      });
+    });
+  }
+
+  // Render Skill Tree terintegrasi di #tab-upgrade (mengganti kartu lama bila ada)
+  function renderUnifiedSkillTree() {
+    const tabUpg = document.getElementById("tab-upgrade");
+    if (!tabUpg) return;
+
+    const oldBox = document.getElementById("saih-revamped-upgrade-box");
+    if (oldBox) oldBox.remove();
+
+    let host = document.getElementById("saih-v3-skilltree-box");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "saih-v3-skilltree-box";
+      host.style.cssText =
+        "background:linear-gradient(160deg,#0b1729 0%,#132540 100%);border:1.5px solid #38bdf8;border-radius:16px;padding:15px;margin-bottom:12px;";
+      tabUpg.prepend(host);
+    }
+
+    const b = getSkillBonuses();
+    const defs = [
+      { key: "tap",    icon: "⚡", name: "Quantum Tap Overdrive",   desc: `Tap bonus x${b.tapMult.toFixed(2)} + Crit 5x`, base: 5000 },
+      { key: "bot",    icon: "🤖", name: "Autonomous Cyber Miner",  desc: `+${b.botPerSec} PTS/detik ke loop V3`,         base: 12000 },
+      { key: "energy", icon: "🔋", name: "Plasma Core Capacitor",   desc: `+${b.energyCapBonus} kapasitas energi`,         base: 8000 },
+      { key: "crit",   icon: "💥", name: "Hyper-Critical Matrix",   desc: `Peluang crit ${(b.critChance * 100).toFixed(0)}%`, base: 20000 }
+    ];
+
+    host.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="color:#38bdf8;font-size:13px;">🧠 V3 UNIFIED SKILL TREE</strong>
+        <span style="font-size:11px;color:#34d399;font-weight:900;">CRITS: ${v3.telemetry.totalCrits}</span>
+      </div>
+      <div class="upg-v25-grid">
+        ${defs.map((d) => {
+          const lv = v3.skills[d.key] || 0;
+          const cost = Math.round(d.base * Math.pow(1.62, lv));
+          return `
+            <div class="upg-v25-card">
+              <div class="upg-v25-info">
+                <h4>${d.icon} ${d.name} [LV.${lv}]</h4>
+                <p>${d.desc}</p>
+              </div>
+              <button class="upg-v25-btn" data-sk="${d.key}" data-cost="${cost}" type="button">
+                UPGRADE<br>${cost.toLocaleString()} PTS
+              </button>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+
+    host.querySelectorAll(".upg-v25-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const key = btn.dataset.sk;
+        const cost = parseInt(btn.dataset.cost, 10);
+        const st = window.saihState;
+        if (!st || st.points < cost) return alert("PTS belum cukup untuk upgrade Skill Tree V3.");
+        st.points -= cost;
+        v3.skills[key] = (v3.skills[key] || 0) + 1;
+        if (key === "energy") st.energy = Math.min((st.energy || 500) + 150, 500 + (st.energyLvl - 1) * 250 + getSkillBonuses().energyCapBonus);
+        window.saihUpdateUI?.();
+        window.saihSaveState?.();
+        renderUnifiedSkillTree();
+      };
+    });
+  }
+
+  // Sinkronkan Staking $SAIH ke V3
+  function syncV3StakingVault() {
+    const box = document.getElementById("siah-main-staking-box");
+    if (!box) return;
+    box.querySelectorAll("*").forEach((el) => {
+      if (el.children.length === 0 && el.textContent.includes("$SIAH")) {
+        el.textContent = el.textContent.replace(/\$SIAH/g, "$SAIH");
+      }
+      if (typeof el.placeholder === "string" && el.placeholder.includes("$SIAH")) {
+        el.placeholder = el.placeholder.replace(/\$SIAH/g, "$SAIH");
+      }
+    });
+    const elS = document.getElementById("val-siah-staked");
+    const elR = document.getElementById("val-siah-reward");
+    if (elS) elS.textContent = Number(v3.staking.staked || 0).toFixed(2);
+    if (elR) elR.textContent = Number(v3.staking.reward || 0).toFixed(4);
+  }
+
+  bindV3OrbEngine();
+  renderUnifiedSkillTree();
+  syncV3StakingVault();
+  saveV3();
+
+  // Loop pasif terpadu Skill Tree (bot + staking yield)
+  setInterval(() => {
+    const st = window.saihState;
+    if (!st) return;
+    const b = getSkillBonuses();
+    if (b.botPerSec > 0) st.points += b.botPerSec;
+    if (v3.staking.staked > 0) {
+      v3.staking.reward += v3.staking.staked * (v3.staking.apy / (365 * 24 * 3600)) * 10;
+    }
+    syncV3StakingVault();
+    saveV3();
+  }, 1000);
+
+  // Bersihkan referensi kunci legacy jika sudah tidak dipakai (biarkan tetap ada untuk kompatibilitas mundur)
+  void LEGACY_V3_KEYS;
+})();
+</script>
+<script id="saih-v3-live-war">
+(() => {
+  const LIVE_NS = "saih_v3_live_war";
+  const NODES_META = {
+    tokyo:  { name: "🗼 TOKYO QUANTUM CORE",         buff: "+15% Tap Power",   baseCp: 4200, holder: "JAPAN SQUAD" },
+    sg:     { name: "🇸🇬 SINGAPORE DARKNET HUB",    buff: "+15% Auto-Miner",  baseCp: 4800, holder: "INDO SQUAD" },
+    zurich: { name: "🇨🇭 ZURICH VAULT NODE",        buff: "+10% Staking APY", baseCp: 3900, holder: "EURO SQUAD" },
+    sv:     { name: "🇺🇸 SILICON VALLEY MAINFRAME", buff: "+20% Crit Chance", baseCp: 5100, holder: "USA SQUAD" },
+    dubai:  { name: "🇦🇪 DUBAI CYBER CITADEL",      buff: "+25% Raid Damage", baseCp: 4500, holder: "ARAB SQUAD" }
+  };
+
+  let dbRef = null;
+  let liveNodes = {};
+  let liveSyndicates = {};
+  let isOnlineSync = false;
+
+  function getPlayerTag() {
+    const st = window.saihState;
+    const sq = st?.squad && st.squad !== "NONE" ? st.squad : "🇮🇩 INDO SQUAD";
+    return sq.replace(/^[^\w]+/, "").trim().toUpperCase();
+  }
+
+  function loadLocalCache() {
+    try {
+      const c = JSON.parse(localStorage.getItem(LIVE_NS + "_cache") || "null");
+      if (c && c.nodes) liveNodes = c.nodes;
+      if (c && c.syndicates) liveSyndicates = c.syndicates;
+    } catch {}
+    Object.keys(NODES_META).forEach((id) => {
+      if (!liveNodes[id]) {
+        liveNodes[id] = { cp: NODES_META[id].baseCp, holder: NODES_META[id].holder, lastActor: "System", updated: 0 };
+      }
+    });
+  }
+
+  function saveLocalCache() {
+    try {
+      localStorage.setItem(LIVE_NS + "_cache", JSON.stringify({ nodes: liveNodes, syndicates: liveSyndicates }));
+    } catch {}
+  }
+
+  function ensureStatusPill() {
+    const cqBox = document.getElementById("saih-conquest-box");
+    if (!cqBox) return null;
+    let pill = document.getElementById("saih-v3-live-pill");
+    if (!pill) {
+      pill = document.createElement("div");
+      pill.id = "saih-v3-live-pill";
+      pill.style.cssText =
+        "display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:6px 10px;border-radius:8px;margin-bottom:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.3);";
+      const squadBar = cqBox.querySelector(".cq-squad-bar");
+      if (squadBar) squadBar.before(pill);
+      else cqBox.prepend(pill);
+    }
+    pill.innerHTML = isOnlineSync
+      ? `<span style="color:#34d399;font-weight:900;">● FIREBASE LIVE WAR SYNC</span><span style="color:#94a3b8;">Global Nodes</span>`
+      : `<span style="color:#fbbf24;font-weight:900;">◐ LOCAL CACHE FALLBACK</span><span style="color:#94a3b8;">Offline/Rules</span>`;
+    return pill;
+  }
+
+  function applyLiveNodesToConquestUI() {
+    const cqBox = document.getElementById("saih-conquest-box");
+    if (!cqBox) return;
+    ensureStatusPill();
+
+    const mySquad = getPlayerTag();
+    cqBox.querySelectorAll(".cq-node-card").forEach((card) => {
+      const btn = card.querySelector(".cq-btn-attack");
+      const nid = btn && btn.dataset.node;
+      if (!nid || !liveNodes[nid]) return;
+
+      const info = liveNodes[nid];
+      const cp = Number(info.cp || NODES_META[nid].baseCp);
+      const holder = String(info.holder || NODES_META[nid].holder).toUpperCase();
+      const isOwned = holder === mySquad;
+      const pct = Math.min(100, Math.round((cp / 8000) * 100));
+
+      const topRight = card.querySelector(".cq-node-top span");
+      if (topRight) {
+        topRight.textContent = holder;
+        topRight.style.color = isOwned ? "#4ade80" : "#f59e0b";
+      }
+
+      const cpStrong = card.querySelectorAll("strong");
+      cpStrong.forEach((el) => {
+        if (el.textContent.includes("CP")) el.textContent = `${cp.toLocaleString()} CP`;
+      });
+
+      const fill = card.querySelector(".cq-progress-fill");
+      if (fill) fill.style.width = `${pct}%`;
+
+      if (btn && !btn.disabled) {
+        btn.textContent = isOwned
+          ? "🛡️ REINFORCE NODE (+650 CP)"
+          : `⚔️ CAPTURE FOR ${mySquad} (+650 CP)`;
+      }
+    });
+
+    // Sinkronkan juga ke cache Conquest lokal agar tombol CLAIM tetap akurat
+    try {
+      const cqLocal = JSON.parse(localStorage.getItem("saih_conquest_v1") || "null");
+      if (cqLocal) {
+        Object.keys(liveNodes).forEach((id) => {
+          if (!cqLocal.scores) cqLocal.scores = {};
+          if (!cqLocal.holders) cqLocal.holders = {};
+          cqLocal.scores[id] = Number(liveNodes[id].cp || 4200);
+          cqLocal.holders[id] = String(liveNodes[id].holder || "INDO SQUAD");
+        });
+        localStorage.setItem("saih_conquest_v1", JSON.stringify(cqLocal));
+      }
+    } catch {}
+  }
+
+  function applyLiveSyndicatesToHQ() {
+    const hq = document.getElementById("saih-syndicate-hq");
+    if (!hq) return;
+    const rows = hq.querySelectorAll(".syn-roster-row");
+    if (!rows.length) return;
+
+    const factionIds = ["indo", "usa", "asia", "euro", "japan", "arab"];
+    rows.forEach((row, idx) => {
+      const fid = factionIds[idx];
+      if (!fid || !liveSyndicates[fid]) return;
+      const score = Number(liveSyndicates[fid].cp || 0);
+      const right = row.querySelector("span:last-child");
+      if (right && score > 0) right.textContent = `${score.toLocaleString()} CP`;
+    });
+  }
+
+  function pushNodeAttackToFirebase(nodeId) {
+    const squad = getPlayerTag();
+    const cur = liveNodes[nodeId] || { cp: NODES_META[nodeId]?.baseCp || 4200, holder: "INDO SQUAD" };
+    const nextCp = Number(cur.cp || 4200) + 650;
+    const nextHolder = (nextCp >= 5000 || cur.holder === squad) ? squad : cur.holder;
+
+    liveNodes[nodeId] = { cp: nextCp, holder: nextHolder, lastActor: squad, updated: Date.now() };
+    saveLocalCache();
+    applyLiveNodesToConquestUI();
+
+    if (dbRef) {
+      dbRef.child(`conquest_v3/nodes/${nodeId}`).transaction((curr) => {
+        const base = curr || { cp: NODES_META[nodeId]?.baseCp || 4200, holder: "INDO SQUAD" };
+        const cp = Number(base.cp || 4200) + 650;
+        const holder = (cp >= 5000 || base.holder === squad) ? squad : base.holder;
+        return { cp, holder, lastActor: squad, updated: Date.now() };
+      }).catch(() => {});
+
+      const fid = squad.includes("USA") ? "usa"
+        : squad.includes("ASIA") ? "asia"
+        : squad.includes("EURO") ? "euro"
+        : squad.includes("JAPAN") ? "japan"
+        : squad.includes("ARAB") ? "arab" : "indo";
+
+      dbRef.child(`syndicates_v3/${fid}/cp`).transaction((v) => (Number(v) || 0) + 650).catch(() => {});
+    }
+  }
+
+  function initFirebaseWarListeners() {
+    if (!window.firebase || !firebase.apps || !firebase.apps.length) return;
+    try {
+      dbRef = firebase.database().ref();
+      dbRef.child("conquest_v3/nodes").on("value", (snap) => {
+        if (!snap.exists()) return;
+        isOnlineSync = true;
+        liveNodes = { ...liveNodes, ...snap.val() };
+        saveLocalCache();
+        applyLiveNodesToConquestUI();
+      });
+      dbRef.child("syndicates_v3").on("value", (snap) => {
+        if (!snap.exists()) return;
+        isOnlineSync = true;
+        liveSyndicates = snap.val() || {};
+        saveLocalCache();
+        applyLiveSyndicatesToHQ();
+      });
+    } catch {}
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".cq-btn-attack");
+    if (!btn || btn.disabled) return;
+    const nodeId = btn.dataset.node;
+    if (nodeId) {
+      setTimeout(() => pushNodeAttackToFirebase(nodeId), 80);
+    }
+  }, true);
+
+  loadLocalCache();
+  initFirebaseWarListeners();
+  setInterval(() => {
+    applyLiveNodesToConquestUI();
+    applyLiveSyndicatesToHQ();
+  }, 1500);
+})();
+</script>
+<script id="saih-v3-duel-battlepass">
+(() => {
+  const STORAGE_KEY = "SAIH_V3_DUEL_BP_V1";
+  const RIVALS = [
+    { name: "@ZeroCool_ID",  rank: "NET RUNNER",        power: 0.48 },
+    { name: "@VortexNode",   rank: "CYBER ARCHITECT",   power: 0.56 },
+    { name: "@NovaCipher",   rank: "QUANTUM PHANTOM",   power: 0.65 },
+    { name: "@Overlord_09",  rank: "SUPER AI OVERLORD", power: 0.74 }
+  ];
+
+  const TIERS = Array.from({ length: 10 }, (_, i) => {
+    const tier = i + 1;
+    const reqXp = tier * 250;
+    return {
+      tier,
+      reqXp,
+      freePts: tier * 25000,
+      freeSaih: +(tier * 0.15).toFixed(2),
+      vipSaih: +(tier * 0.35).toFixed(2)
+    };
+  });
+
+  function loadStore() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (raw) return raw;
+    } catch {}
+    return {
+      xp: 350,
+      wins: 0,
+      losses: 0,
+      claimedFree: {},
+      claimedVip: {},
+      stakeMode: "PTS",
+      stakeAmount: 25000,
+      duel: null
+    };
+  }
+
+  const store = loadStore();
+  let duelTimer = null;
+
+  function saveStore() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {}
+  }
+
+  function addXp(amount) {
+    store.xp += Math.max(0, Math.floor(amount));
+    saveStore();
+  }
+
+  function ensureHost() {
+    const earnTab = document.getElementById("tab-earn");
+    if (!earnTab) return null;
+    let host = document.getElementById("saih-v3-duel-bp-box");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "saih-v3-duel-bp-box";
+      host.style.cssText =
+        "background:linear-gradient(160deg,#0b1628 0%,#14223a 100%);border:1.5px solid #a78bfa;border-radius:16px;padding:15px;margin:12px 0;color:#f1f5f9;";
+      earnTab.prepend(host);
+    }
+    return host;
+  }
+
+  function finishDuel() {
+    clearInterval(duelTimer);
+    duelTimer = null;
+    const d = store.duel;
+    if (!d || d.status !== "running") return;
+
+    const st = window.saihState;
+    const rivalFinal = Math.round(d.rivalPower * (10 + Math.random() * 5));
+    const won = d.playerScore >= rivalFinal;
+    const totalPool = d.stake * 2;
+    const payout = +(totalPool * 0.9).toFixed(4);
+
+    if (won) {
+      store.wins += 1;
+      addXp(180);
+      if (st) {
+        if (d.mode === "SAIH") st.saihBalance = +((Number(st.saihBalance) || 0) + payout).toFixed(4);
+        else st.points = (Number(st.points) || 0) + Math.floor(payout);
+      }
+      d.resultText = `🏆 MENANG vs ${d.rivalName} (${d.playerScore} vs ${rivalFinal})! +${payout.toLocaleString()} ${d.mode} (10% ke Syndicate)`;
+    } else {
+      store.losses += 1;
+      addXp(60);
+      d.resultText = `💀 KALAH vs ${d.rivalName} (${d.playerScore} vs ${rivalFinal}). Stake hangus ke pool.`;
+    }
+
+    d.rivalScore = rivalFinal;
+    d.status = "finished";
+    saveStore();
+    window.saihUpdateUI?.();
+    window.saihSaveState?.();
+    render();
+  }
+
+  function startDuel() {
+    const st = window.saihState;
+    if (!st) return alert("State V3 belum siap.");
+    const mode = store.stakeMode;
+    const stake = mode === "SAIH" ? Math.max(0.25, Number(store.stakeAmount) || 0.5) : Math.max(10000, Number(store.stakeAmount) || 25000);
+
+    if (mode === "SAIH") {
+      if ((Number(st.saihBalance) || 0) < stake) return alert("Saldo $SAIH tidak cukup untuk duel.");
+      st.saihBalance = +((Number(st.saihBalance) || 0) - stake).toFixed(4);
+    } else {
+      if ((Number(st.points) || 0) < stake) return alert("Saldo PTS tidak cukup untuk duel.");
+      st.points = (Number(st.points) || 0) - stake;
+    }
+
+    const rival = RIVALS[Math.floor(Math.random() * RIVALS.length)];
+    store.duel = {
+      status: "running",
+      mode,
+      stake,
+      rivalName: rival.name,
+      rivalRank: rival.rank,
+      rivalPower: rival.power * 100,
+      timeLeft: 10,
+      playerScore: 120,
+      rivalScore: 110,
+      resultText: ""
+    };
+    saveStore();
+    window.saihUpdateUI?.();
+    window.saihSaveState?.();
+    render();
+
+    clearInterval(duelTimer);
+    duelTimer = setInterval(() => {
+      const d = store.duel;
+      if (!d || d.status !== "running") return clearInterval(duelTimer);
+      d.timeLeft -= 1;
+      d.rivalScore += Math.round((d.rivalPower / 10) * (0.85 + Math.random() * 0.35));
+      if (d.timeLeft <= 0) {
+        d.timeLeft = 0;
+        finishDuel();
+      } else {
+        saveStore();
+        render();
+      }
+    }, 1000);
+  }
+
+  function render() {
+    const host = ensureHost();
+    if (!host) return;
+    const st = window.saihState || {};
+    const isVip = !!st.isVip;
+    const d = store.duel;
+
+    const duelHtml = d && d.status === "running"
+      ? `
+        <div style="background:#07101d;border:1px solid #fb7185;border-radius:12px;padding:12px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;">
+            <span style="color:#fb7185;">⚔️ DUEL: ${d.rivalName} (${d.rivalRank})</span>
+            <span style="color:#fbbf24;">${d.timeLeft}s</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;text-align:center;">
+            <div style="background:#0f1d33;padding:8px;border-radius:8px;">
+              <div style="font-size:10px;color:#94a3b8;">KAMU</div>
+              <div style="font-size:18px;font-weight:900;color:#34d399;">${d.playerScore}</div>
+            </div>
+            <div style="background:#0f1d33;padding:8px;border-radius:8px;">
+              <div style="font-size:10px;color:#94a3b8;">LAWAN</div>
+              <div style="font-size:18px;font-weight:900;color:#fb7185;">${d.rivalScore}</div>
+            </div>
+          </div>
+          <button id="v3DuelStrikeBtn" class="btn btn-amber" type="button">⚡ STRIKE NOW (+35 DMG)</button>
+        </div>
+      `
+      : `
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <select id="v3DuelMode" class="input-box" style="margin:0;width:110px;">
+            <option value="PTS" ${store.stakeMode === "PTS" ? "selected" : ""}>PTS</option>
+            <option value="SAIH" ${store.stakeMode === "SAIH" ? "selected" : ""}>$SAIH</option>
+          </select>
+          <input id="v3DuelStake" type="number" class="input-box" style="margin:0;" value="${store.stakeAmount}" />
+        </div>
+        <button id="v3StartDuelBtn" class="btn btn-purple" type="button">⚔️ START 1v1 CYBER DUEL</button>
+        ${d && d.resultText ? `<div style="margin-top:8px;font-size:11px;color:#34d399;font-weight:900;">${d.resultText}</div>` : ""}
+      `;
+
+    const bpRows = TIERS.map((t) => {
+      const unlocked = store.xp >= t.reqXp;
+      const freeDone = !!store.claimedFree[t.tier];
+      const vipDone = !!store.claimedVip[t.tier];
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#07101d;border:1px solid rgba(56,189,248,0.2);border-radius:10px;padding:8px 10px;font-size:11px;">
+          <div>
+            <b>Tier ${t.tier}</b> <span style="color:#94a3b8;">(${t.reqXp} XP)</span><br>
+            <span style="color:#38bdf8;">Free: +${t.freePts.toLocaleString()} PTS + ${t.freeSaih} $SAIH</span><br>
+            <span style="color:#fbbf24;">VIP: +${t.vipSaih} $SAIH</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <button class="live-toggle v3-bp-free" data-t="${t.tier}" type="button" ${!unlocked || freeDone ? "disabled" : ""}>
+              ${freeDone ? "FREE ✓" : unlocked ? "CLAIM FREE" : "LOCKED"}
+            </button>
+            <button class="live-toggle v3-bp-vip" data-t="${t.tier}" type="button" ${!unlocked || !isVip || vipDone ? "disabled" : ""}>
+              ${vipDone ? "VIP ✓" : !isVip ? "VIP ONLY" : "CLAIM VIP"}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    host.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:#a78bfa;font-size:13px;">⚔️ V3 1v1 CYBER DUEL</strong>
+        <span style="font-size:11px;color:#34d399;font-weight:900;">W ${store.wins} / L ${store.losses}</span>
+      </div>
+      ${duelHtml}
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;">
+        <strong style="color:#38bdf8;font-size:13px;">🎟️ QUANTUM SEASON 1 BATTLE PASS</strong>
+        <span style="font-size:11px;color:#fbbf24;font-weight:900;">XP: ${store.xp}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto;">
+        ${bpRows}
+      </div>
+    `;
+
+    const modeEl = document.getElementById("v3DuelMode");
+    const stakeEl = document.getElementById("v3DuelStake");
+    if (modeEl) modeEl.onchange = () => {
+      store.stakeMode = modeEl.value;
+      store.stakeAmount = modeEl.value === "SAIH" ? 0.5 : 25000;
+      saveStore();
+      render();
+    };
+    if (stakeEl) stakeEl.onchange = () => { store.stakeAmount = Number(stakeEl.value) || 0; saveStore(); };
+
+    document.getElementById("v3StartDuelBtn")?.addEventListener("click", startDuel);
+    document.getElementById("v3DuelStrikeBtn")?.addEventListener("click", () => {
+      if (!store.duel || store.duel.status !== "running") return;
+      store.duel.playerScore += 35;
+      saveStore();
+      render();
+    });
+
+    host.querySelectorAll(".v3-bp-free").forEach((btn) => {
+      btn.onclick = () => {
+        const t = TIERS.find(x => x.tier === Number(btn.dataset.t));
+        const st = window.saihState;
+        if (!t || !st || store.claimedFree[t.tier] || store.xp < t.reqXp) return;
+        store.claimedFree[t.tier] = true;
+        st.points = (Number(st.points) || 0) + t.freePts;
+        st.saihBalance = +((Number(st.saihBalance) || 0) + t.freeSaih).toFixed(4);
+        saveStore();
+        window.saihUpdateUI?.();
+        window.saihSaveState?.();
+        render();
+      };
+    });
+
+    host.querySelectorAll(".v3-bp-vip").forEach((btn) => {
+      btn.onclick = () => {
+        const t = TIERS.find(x => x.tier === Number(btn.dataset.t));
+        const st = window.saihState;
+        if (!t || !st || !st.isVip || store.claimedVip[t.tier] || store.xp < t.reqXp) return;
+        store.claimedVip[t.tier] = true;
+        st.saihBalance = +((Number(st.saihBalance) || 0) + t.vipSaih).toFixed(4);
+        saveStore();
+        window.saihUpdateUI?.();
+        window.saihSaveState?.();
+        render();
+      };
+    });
+  }
+
+  document.addEventListener("pointerdown", (e) => {
+    if (!e.target.closest("#orbPtsBtn, #orbSaihBtn")) return;
+    addXp(2);
+    if (store.duel && store.duel.status === "running") {
+      store.duel.playerScore += 12;
+      saveStore();
+    }
+  }, true);
+
+  setInterval(() => {
+    if (document.getElementById("tab-earn")?.classList.contains("active")) render();
+  }, 1500);
+})();
+</script>
+
 </body>
 </html>
