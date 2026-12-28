@@ -1092,20 +1092,24 @@
   setInterval(updateHardcorePanel, 1000);
 })();
 </script>
-<script id="saih-v21-clean-energy-text">
+<script
+id="saih-v21-clean-energy-text">
 (function() {
   function fixEnergyText() {
-    // Cari elemen yang hanya berisi kata "CYBER ENERGY" lalu tambahkan ": " di ujungnya
-    const elements = document.querySelectorAll('span, div, p, strong, b');
-    elements.forEach(el => {
-      if (el.children.length === 0 && el.textContent.trim() === 'CYBER ENERGY') {
-        el.textContent = 'CYBER ENERGY: ';
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const val = node.nodeValue;
+      if (val && /CYBER ENERGY/i.test(val) && !/CYBER ENERGY:\s/.test(val)) {
+        node.nodeValue = val
+          .replace(/CYBER ENERGY\s*:?\s*$/i, 'CYBER ENERGY: ')
+          .replace(/CYBER ENERGY\s*:?\s*(\d)/i, 'CYBER ENERGY: $1');
       }
-    });
+    }
   }
 
   fixEnergyText();
-  setInterval(fixEnergyText, 500);
+  setInterval(fixEnergyText, 300);
 })();
 </script>
 
