@@ -1485,5 +1485,46 @@
   setTimeout(applyAllPatches, 700);
 })();
 </script>
+<!-- === [UI POLISH v2.3.4] COMPACT MAIN SCORE & 2-DECIMAL $SAIH ORB === -->
+<style id="saih-ui-polish-v234">
+  /* Kecilkan angka utama dari 62px menjadi 42px agar rapi hingga angka jutaan/miliaran */
+  .points-val {
+    font-size: 42px !important;
+    line-height: 1.15 !important;
+    letter-spacing: -0.5px !important;
+  }
+  /* Pastikan angka di dalam kedua bola tetap pas dan tidak keluar lingkaran */
+  .orb-val {
+    font-size: 19px !important;
+    max-width: 92%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>
+
+<script id="saih-saih-2dec-patch">
+(function() {
+  function formatSaihOrb() {
+    const orbSaih = document.getElementById("orbSaihVal");
+    if (!orbSaih) return;
+    const rawText = orbSaih.textContent.replace(/,/g, "").trim();
+    const num = parseFloat(rawText);
+    if (!isNaN(num)) {
+      const formatted = num.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      if (orbSaih.textContent !== formatted) {
+        orbSaih.textContent = formatted;
+      }
+    }
+  }
+
+  // Jalankan segera dan pantau setiap perubahan angka secara real-time
+  formatSaihOrb();
+  setInterval(formatSaihOrb, 150);
+})();
+</script>
 
 </html>
