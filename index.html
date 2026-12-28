@@ -1211,4 +1211,508 @@
     })();
   </script>
 </body>
+<!-- ===================================================================== -->
+<!-- SAIH CYBER TAP v2.5: AUTO-OVERHAUL MODULE (TARUH TEPAT DI ATAS </body>) -->
+<!-- ===================================================================== -->
+<style id="saih-v25-auto-style">
+  /* 1. PERBESAR 2X HURUF KECIL & AGAK KECIL */
+  #quantum-module-box p,
+  #quantum-module-box span,
+  #quantum-module-box small,
+  .quantum-card p,
+  .quantum-card span,
+  .chat-msg-text,
+  .chat-msg-user,
+  [style*="font-size: 8px"],
+  [style*="font-size:8px"],
+  [style*="font-size: 9px"],
+  [style*="font-size:9px"],
+  [style*="font-size: 10px"],
+  [style*="font-size:10px"],
+  [style*="font-size: 11px"],
+  [style*="font-size:11px"],
+  [style*="font-size: 12px"],
+  [style*="font-size:12px"] {
+    font-size: 16px !important;
+    line-height: 1.4 !important;
+  }
+
+  /* 2. PERBESAR 2X SELURUH IKON KECIL (NAVIGASI, BADGE, TOKEN, TOMBOL) */
+  nav button svg,
+  nav button img,
+  .nav-item svg,
+  .nav-item img,
+  #quantum-module-box svg,
+  #quantum-module-box img,
+  .badge-icon,
+  .token-icon,
+  .card-icon {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    transform: scale(1.2);
+  }
+
+  nav button span,
+  .nav-item span {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    margin-top: 4px !important;
+  }
+
+  /* 3. EFEK PENDAR (GLOW & RIPPLE) SAAT KEDUA BOLA DIKETUK */
+  .saih-orb-glow-pulse {
+    box-shadow: 0 0 32px #00f0ff, 0 0 65px rgba(0, 240, 255, 0.9), inset 0 0 25px #ffffff !important;
+    filter: brightness(1.5) drop-shadow(0 0 20px #00f0ff) !important;
+    transform: scale(0.94) !important;
+    transition: all 0.08s ease-out !important;
+  }
+
+  .saih-tap-ripple {
+    position: fixed;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.4);
+    background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(0,240,255,0.8) 45%, rgba(168,85,247,0) 75%);
+    box-shadow: 0 0 28px #00f0ff, 0 0 50px #a855f7;
+    animation: saihRippleBoom 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    z-index: 999999;
+  }
+
+  @keyframes saihRippleBoom {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(6); }
+  }
+
+  /* 4. UI SISTEM UPGRADE BARU DI BAGIAN BAWAH */
+  #saih-revamped-upgrade-box {
+    background: linear-gradient(160deg, #081220 0%, #0d1d33 100%);
+    border: 1.5px solid #00f0ff;
+    border-radius: 16px;
+    padding: 16px;
+    margin: 14px 0;
+    box-shadow: 0 0 25px rgba(0, 240, 255, 0.14);
+    color: #f1f5f9;
+  }
+  .upg-v25-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .upg-v25-card {
+    background: rgba(5, 11, 20, 0.9);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .upg-v25-info h4 {
+    margin: 0 0 4px 0;
+    font-size: 17px !important;
+    color: #00f0ff;
+  }
+  .upg-v25-info p {
+    margin: 0;
+    font-size: 15px !important;
+    color: #cbd5e1;
+  }
+  .upg-v25-btn {
+    background: linear-gradient(90deg, #f59e0b, #d97706);
+    color: #040914;
+    font-weight: 800;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 15px !important;
+    min-width: 118px;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+  }
+
+  /* 5. UI SISTEM STAKING KHUSUS $SIAH */
+  #saih-staking-panel {
+    background: linear-gradient(145deg, rgba(10, 20, 35, 0.97), rgba(16, 33, 56, 0.97));
+    border: 1.5px solid #00f0ff;
+    border-radius: 16px;
+    padding: 16px;
+    margin: 14px 0;
+    box-shadow: 0 0 22px rgba(0, 240, 255, 0.16);
+    color: #e2e8f0;
+  }
+  .staking-mc-badge {
+    background: linear-gradient(90deg, rgba(168, 85, 247, 0.25), rgba(0, 240, 255, 0.25));
+    border: 1px solid #a855f7;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 15px !important;
+    color: #f8fafc;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .staking-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .staking-stat-box {
+    background: rgba(6, 13, 24, 0.9);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .staking-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .staking-input-row input {
+    flex: 1;
+    background: #060d18;
+    border: 1.5px solid #00f0ff;
+    border-radius: 10px;
+    padding: 12px;
+    color: #fff;
+    font-size: 16px !important;
+  }
+  .staking-btn {
+    background: linear-gradient(90deg, #00f0ff, #0284c7);
+    color: #04101d;
+    font-weight: 800;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 15px !important;
+    cursor: pointer;
+  }
+  .staking-btn-outline {
+    background: transparent;
+    color: #00f0ff;
+    border: 1.5px solid #00f0ff;
+    border-radius: 10px;
+    padding: 12px;
+    font-weight: 700;
+    font-size: 15px !important;
+    cursor: pointer;
+    width: 100%;
+  }
+</style>
+
+<script id="saih-v25-auto-engine">
+(function () {
+  /* =========================================================
+     1. KAMUS OTOMATIS 100% BAHASA INGGRIS
+  ========================================================= */
+  const enDictionary = {
+    "Bingkai panel gelap bertekstur": "Textured dark panel frame",
+    "Glow neon biru tajam": "Sharp blue neon glow",
+    "Border ungu kuantum": "Quantum purple border",
+    "Bingkai emas cyber": "Cyber gold frame",
+    "Efek kilau plasma": "Plasma shimmer effect",
+    "Perisai energi kuantum": "Quantum energy shield",
+    "Inti reaktor plasma": "Plasma reactor core",
+    "Kecepatan menambang otomatis": "Auto-mining speed boost",
+    "Kapasitas baterai cyber": "Cyber battery capacity",
+    "Pengganda poin kritis": "Critical points multiplier",
+    "Senjata": "Weapons",
+    "Tingkatkan": "Upgrade",
+    "Pembaharuan": "Upgrades",
+    "Beli": "Buy",
+    "Terpasang": "Equipped",
+    "Pakai": "Equip",
+    "Terkunci": "Locked",
+    "Poin tidak cukup": "Insufficient PTS",
+    "Saldo $SAIH tidak cukup": "Insufficient $SAIH balance",
+    "Saldo $SIAH tidak cukup": "Insufficient $SIAH balance",
+    "Berhasil dibeli": "Successfully purchased",
+    "Berhasil ditingkatkan": "Successfully upgraded",
+    "Level Maksimal": "Max Level",
+    "Energi": "Energy",
+    "Serangan": "Attack",
+    "Pertahanan": "Defense",
+    "Kecepatan": "Speed",
+    "Hadiah": "Reward",
+    "Klaim": "Claim",
+    "Misi Harian": "Daily Missions",
+    "Tulis pesan...": "Write a message...",
+    "Kirim": "Send"
+  };
+
+  /* =========================================================
+     2. EFEK PENDAR KETIKA KEDUA BOLA DIKETUK
+  ========================================================= */
+  function attachDualOrbGlow() {
+    const candidates = document.querySelectorAll(
+      "#tap-orb, #core-orb, #orb-1, #orb-2, .tap-orb, .cyber-orb, .orb-container, [data-orb]"
+    );
+
+    candidates.forEach((orb) => {
+      if (orb.dataset.v25OrbBound === "1") return;
+      orb.dataset.v25OrbBound = "1";
+
+      orb.addEventListener("pointerdown", (e) => {
+        orb.classList.remove("saih-orb-glow-pulse");
+        void orb.offsetWidth;
+        orb.classList.add("saih-orb-glow-pulse");
+
+        const pt = e.touches ? e.touches[0] : e;
+        if (pt && pt.clientX) {
+          const ripple = document.createElement("div");
+          ripple.className = "saih-tap-ripple";
+          ripple.style.left = pt.clientX + "px";
+          ripple.style.top = pt.clientY + "px";
+          document.body.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 580);
+        }
+
+        setTimeout(() => orb.classList.remove("saih-orb-glow-pulse"), 180);
+      });
+    });
+  }
+
+  /* =========================================================
+     3. PEROMBAKAN SISTEM UPGRADE BAWAH (QUANTUM UPGRADE v2.5)
+  ========================================================= */
+  const upgState = JSON.parse(localStorage.getItem("saih_v25_upgrades") || '{"tap":1,"bot":0,"energy":1,"crit":1}');
+
+  function saveUpg() {
+    localStorage.setItem("saih_v25_upgrades", JSON.stringify(upgState));
+  }
+
+  function injectRevampedUpgrades() {
+    const upgradeTarget =
+      document.querySelector("#upgrade-tab, #tab-upgrade, [data-tab='upgrade']") ||
+      document.querySelector("#quantum-module-box");
+    if (!upgradeTarget || document.getElementById("saih-revamped-upgrade-box")) return;
+
+    const upgradesList = [
+      { key: "tap", icon: "⚡", name: "Quantum Tap Overdrive", desc: "Boosts manual tap output on both orbs", baseCost: 5000 },
+      { key: "bot", icon: "🤖", name: "Autonomous Cyber Miner", desc: "Generates passive PTS every second", baseCost: 12000 },
+      { key: "energy", icon: "🔋", name: "Plasma Core Capacitor", desc: "Expands max Cyber Energy & recharge speed", baseCost: 8000 },
+      { key: "crit", icon: "💥", name: "Hyper-Critical Matrix", desc: "Increases 5x critical glow strike chance", baseCost: 20000 }
+    ];
+
+    const box = document.createElement("div");
+    box.id = "saih-revamped-upgrade-box";
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:18px; color:#00f0ff;">🚀 QUANTUM UPGRADE SYSTEM v2.5</strong>
+        <span style="background:#00f0ff; color:#04101d; font-weight:800; padding:4px 10px; border-radius:8px; font-size:13px;">PRO</span>
+      </div>
+      <div class="upg-v25-grid" id="upg-v25-list"></div>
+    `;
+
+    upgradeTarget.prepend(box);
+
+    function renderUpgCards() {
+      const listEl = document.getElementById("upg-v25-list");
+      if (!listEl) return;
+      listEl.innerHTML = "";
+
+      upgradesList.forEach((item) => {
+        const lvl = upgState[item.key] || 0;
+      upgradesList.forEach((item) => {
+        const lvl = upgState[item.key] || 0;
+        const cost = Math.round(item.baseCost * Math.pow(1.65, lvl));
+
+        const card = document.createElement("div");
+        card.className = "upg-v25-card";
+        card.innerHTML = `
+          <div class="upg-v25-info">
+            <h4>${item.icon} ${item.name} [LV.${lvl}]</h4>
+            <p>${item.desc}</p>
+          </div>
+          <button class="upg-v25-btn" data-upg="${item.key}" data-cost="${cost}">
+            UPGRADE<br>${cost.toLocaleString()} PTS
+          </button>
+        `;
+        listEl.appendChild(card);
+      });
+
+      listEl.querySelectorAll(".upg-v25-btn").forEach((btn) => {
+        btn.onclick = () => {
+          const k = btn.dataset.upg;
+          const c = parseInt(btn.dataset.cost, 10);
+
+          if (typeof window.points === "number") {
+            if (window.points < c) return alert("Insufficient PTS to upgrade!");
+            window.points -= c;
+          } else if (typeof window.score === "number") {
+            if (window.score < c) return alert("Insufficient PTS to upgrade!");
+            window.score -= c;
+          }
+
+          upgState[k] = (upgState[k] || 0) + 1;
+          saveUpg();
+          renderUpgCards();
+        };
+      });
+    }
+
+    renderUpgCards();
+  }
+
+  /* =========================================================
+     4. SISTEM STAKING KHUSUS $SIAH (50% APY | FLEXIBLE | $10M+ MC)
+  ========================================================= */
+  let siahStaked = parseFloat(localStorage.getItem("siah_staked_amount") || "0");
+  let siahReward = parseFloat(localStorage.getItem("siah_staked_reward") || "0");
+  const STAKING_APY = 0.50;
+
+  function injectSiahStaking() {
+    const vaultTarget =
+      document.querySelector("#vault-tab, #tab-vault, [data-tab='vault']") ||
+      document.querySelector("#quantum-module-box");
+    if (!vaultTarget || document.getElementById("saih-staking-panel")) return;
+
+    const panel = document.createElement("div");
+    panel.id = "saih-staking-panel";
+    panel.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px; flex-wrap:wrap;">
+        <strong style="font-size:17px; color:#00f0ff;">💎 $SIAH QUANTUM STAKING</strong>
+        <div style="display:flex; gap:6px;">
+          <span style="background:#4ade80; color:#04101d; font-weight:800; padding:3px 8px; border-radius:6px; font-size:12px;">FLEXIBLE</span>
+          <span style="background:#00f0ff; color:#04101d; font-weight:800; padding:3px 8px; border-radius:6px; font-size:12px;">50% APY</span>
+        </div>
+      </div>
+
+      <div class="staking-mc-badge">
+        🚀 <strong>ROADMAP MILESTONE:</strong> Flexible Pre-Staking Pool is active (Unstake anytime)! Real On-Chain <strong>$SIAH</strong> Staking smart contract unlocks automatically once <strong>$10,000,000+ ($10M Up) Market Cap</strong> is reached.
+      </div>
+
+      <div class="staking-grid">
+        <div class="staking-stat-box">
+          <div style="font-size:13px; color:#94a3b8;">STAKED $SIAH</div>
+          <div id="ui-siah-staked" style="font-size:18px; font-weight:800; color:#fff; margin-top:4px;">${siahStaked.toFixed(2)}</div>
+        </div>
+        <div class="staking-stat-box">
+          <div style="font-size:13px; color:#94a3b8;">PENDING YIELD ($SIAH)</div>
+          <div id="ui-siah-reward" style="font-size:18px; font-weight:800; color:#4ade80; margin-top:4px;">${siahReward.toFixed(4)}</div>
+        </div>
+      </div>
+
+      <div class="staking-input-row">
+        <input type="number" id="siah-stake-input" placeholder="Enter $SIAH amount..." min="0.1" step="0.1" />
+        <button class="staking-btn" id="btn-stake-siah">STAKE</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="staking-btn-outline" id="btn-claim-siah">CLAIM YIELD</button>
+        <button class="staking-btn-outline" id="btn-unstake-siah" style="border-color:#f43f5e; color:#f43f5e;">UNSTAKE ALL</button>
+      </div>
+    `;
+
+    vaultTarget.prepend(panel);
+
+    document.getElementById("btn-stake-siah").onclick = () => {
+      const val = parseFloat(document.getElementById("siah-stake-input").value);
+      if (!val || val <= 0) return alert("Please enter a valid $SIAH amount.");
+      if (typeof window.saihBalance === "number") {
+        if (window.saihBalance < val) return alert("Insufficient $SIAH balance!");
+        window.saihBalance -= val;
+      }
+      siahStaked += val;
+      localStorage.setItem("siah_staked_amount", siahStaked.toString());
+      document.getElementById("siah-stake-input").value = "";
+      refreshStakingUI();
+    };
+
+    document.getElementById("btn-claim-siah").onclick = () => {
+      if (siahReward <= 0) return alert("No yield available to claim yet.");
+      if (typeof window.saihBalance === "number") window.saihBalance += siahReward;
+      alert(`Claimed ${siahReward.toFixed(4)} $SIAH yield!`);
+      siahReward = 0;
+      localStorage.setItem("siah_staked_reward", "0");
+      refreshStakingUI();
+    };
+
+    document.getElementById("btn-unstake-siah").onclick = () => {
+      if (siahStaked <= 0) return alert("No staked $SIAH to unstake.");
+      if (typeof window.saihBalance === "number") window.saihBalance += siahStaked + siahReward;
+      alert(`Flexibly unstaked ${siahStaked.toFixed(2)} $SIAH + ${siahReward.toFixed(4)} $SIAH yield!`);
+      siahStaked = 0;
+      siahReward = 0;
+      localStorage.setItem("siah_staked_amount", "0");
+      localStorage.setItem("siah_staked_reward", "0");
+      refreshStakingUI();
+    };
+  }
+
+  function refreshStakingUI() {
+    const sEl = document.getElementById("ui-siah-staked");
+    const rEl = document.getElementById("ui-siah-reward");
+    if (sEl) sEl.textContent = siahStaked.toFixed(2);
+    if (rEl) rEl.textContent = siahReward.toFixed(4);
+  }
+
+  setInterval(() => {
+    if (siahStaked > 0) {
+      siahReward += siahStaked * (STAKING_APY / (365 * 24 * 3600)) * 10;
+      localStorage.setItem("siah_staked_reward", siahReward.toString());
+      refreshStakingUI();
+    }
+  }, 1000);
+
+  /* =========================================================
+     5. PEMINDAI OTOMATIS (TRANSLATE + 2X FONT + 2X ICON)
+  ========================================================= */
+  function autoApplyAll(root = document.body) {
+    if (!root) return;
+
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      let val = node.nodeValue;
+      if (!val || !val.trim()) continue;
+      let next = val;
+      for (const [idStr, enStr] of Object.entries(enDictionary)) {
+        if (next.includes(idStr)) next = next.split(idStr).join(enStr);
+      }
+      if (next !== val) node.nodeValue = next;
+    }
+
+    root.querySelectorAll("p, span, small, div, button, a, label").forEach((el) => {
+      if (el.dataset.v25Scaled === "1") return;
+      if (el.children.length > 0 && el.tagName === "DIV") return;
+      const fs = parseFloat(window.getComputedStyle(el).fontSize);
+      if (fs && fs <= 13) {
+        const targetSize = Math.min(Math.round(fs * 1.9), 18);
+        el.style.setProperty("font-size", targetSize + "px", "important");
+        el.style.setProperty("line-height", "1.35", "important");
+        el.dataset.v25Scaled = "1";
+      }
+    });
+
+    root.querySelectorAll("svg, img, i").forEach((icon) => {
+      if (icon.dataset.v25IconScaled === "1") return;
+      const rect = icon.getBoundingClientRect();
+      if (rect.width > 0 && rect.width <= 24 && rect.height <= 24) {
+        icon.style.setProperty("width", Math.round(rect.width * 2) + "px", "important");
+        icon.style.setProperty("height", Math.round(rect.height * 2) + "px", "important");
+        icon.dataset.v25IconScaled = "1";
+      }
+    });
+
+    attachDualOrbGlow();
+    injectRevampedUpgrades();
+    injectSiahStaking();
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    autoApplyAll();
+    const obs = new MutationObserver(() => autoApplyAll());
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+</body>
+
 </html>
