@@ -1772,5 +1772,286 @@
 
 </script>
 </body>
+<!-- SAIH CYBER TAP: CLEAN LIGHT THEME + $SIAH 50% APY STAKING + 2X ICONS -->
+<style>
+  /* 1. TEMA TERANG & NYAMAN DI MATA (SOFT CYBER LIGHT) */
+  html, body, #app, main, .app-container, .container {
+    background: #f1f5f9 !important;
+    background-image: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%) !important;
+    color: #0f172a !important;
+  }
+
+  /* Ubah kartu & panel gelap menjadi putih bersih berbayang lembut */
+  div[class*="card"],
+  div[class*="panel"],
+  div[class*="box"],
+  section,
+  header,
+  nav {
+    background-color: rgba(255, 255, 255, 0.94) !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+  }
+
+  /* Jaga kontras teks utama & angka skor agar tetap tajam */
+  h1, h2, h3, h4, strong, b, p, span, label {
+    color: #0f172a !important;
+  }
+
+  /* Pertahankan warna terang khusus teks di dalam kedua bola & tombol aktif */
+  .tap-orb *, .cyber-orb *, #tap-orb *, #core-orb *, [data-orb] *,
+  button[class*="active"] *, .saih-stk-btn-primary, .siah-stk-btn-primary {
+    color: #ffffff !important;
+  }
+
+  /* 2. PERBESAR 2X SELURUH IKON KECIL */
+  nav button svg,
+  nav button img,
+  nav button i,
+  .nav-item svg,
+  .nav-item img {
+    width: 38px !important;
+    height: 38px !important;
+    transform: scale(1.3) !important;
+    margin-bottom: 4px !important;
+  }
+
+  nav button > span:first-child,
+  nav button > div:first-child {
+    font-size: 32px !important;
+    line-height: 1 !important;
+    display: inline-block !important;
+    margin-bottom: 4px !important;
+  }
+
+  /* 3. KOTAK STAKING $SIAH 50% APY (CLEAN LIGHT CARD) */
+  #siah-main-staking-box {
+    background: #ffffff !important;
+    border: 2px solid #0284c7 !important;
+    border-radius: 16px !important;
+    padding: 16px !important;
+    margin: 16px 12px 115px 12px !important;
+    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.12) !important;
+    color: #0f172a !important;
+    position: relative;
+    z-index: 10;
+  }
+
+  .siah-stk-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .siah-stk-badges {
+    display: flex;
+    gap: 6px;
+  }
+
+  .siah-badge-flex {
+    background: #dcfce7 !important;
+    color: #15803d !important;
+    border: 1px solid #86efac;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .siah-badge-apy {
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+    border: 1px solid #7dd3fc;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .siah-stk-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .siah-stk-card {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .siah-stk-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .siah-stk-input-row input {
+    flex: 1;
+    background: #f8fafc !important;
+    border: 1.5px solid #0284c7 !important;
+    border-radius: 10px;
+    padding: 12px;
+    color: #0f172a !important;
+    font-size: 16px;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .siah-stk-btn-primary {
+    background: linear-gradient(90deg, #0284c7, #0369a1) !important;
+    color: #ffffff !important;
+    font-weight: 800;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .siah-stk-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .siah-stk-btn-outline {
+    background: #f8fafc !important;
+    color: #0284c7 !important;
+    border: 1.5px solid #0284c7 !important;
+    border-radius: 10px;
+    padding: 11px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+</style>
+
+<script>
+(function () {
+  var stakedAmt = parseFloat(localStorage.getItem("siah_staked_v2") || "0");
+  var rewardAmt = parseFloat(localStorage.getItem("siah_reward_v2") || "0");
+  var APY_RATE = 0.50;
+
+  function renderMainStaking() {
+    if (document.getElementById("siah-main-staking-box")) return;
+
+    var box = document.createElement("div");
+    box.id = "siah-main-staking-box";
+    box.innerHTML = [
+      '<div class="siah-stk-header">',
+      '  <strong style="font-size:17px; color:#0369a1 !important;">💎 $SIAH STAKING VAULT</strong>',
+      '  <div class="siah-stk-badges">',
+      '    <span class="siah-badge-flex">FLEXIBLE</span>',
+      '    <span class="siah-badge-apy">50% APY</span>',
+      '  </div>',
+      '</div>',
+      '<div style="font-size:14px; color:#334155 !important; margin-bottom:12px; line-height:1.4;">',
+      '  Stake your <strong>$SIAH</strong> tokens to earn <strong>50% APY</strong> passive yield. Unstake anytime with zero lock-up.',
+      '</div>',
+      '<div class="siah-stk-grid">',
+      '  <div class="siah-stk-card">',
+      '    <div style="font-size:12px; color:#64748b !important; font-weight:700;">STAKED $SIAH</div>',
+      '    <div id="val-siah-staked" style="font-size:20px; font-weight:800; color:#0f172a !important; margin-top:4px;">' + stakedAmt.toFixed(2) + '</div>',
+      '  </div>',
+      '  <div class="siah-stk-card">',
+      '    <div style="font-size:12px; color:#64748b !important; font-weight:700;">EARNED YIELD</div>',
+      '    <div id="val-siah-reward" style="font-size:20px; font-weight:800; color:#16a34a !important; margin-top:4px;">' + rewardAmt.toFixed(4) + '</div>',
+      '  </div>',
+      '</div>',
+      '<div class="siah-stk-input-row">',
+      '  <input type="number" id="inp-siah-amount" placeholder="Amount of $SIAH..." min="0.1" step="0.1" />',
+      '  <button class="siah-stk-btn-primary" id="act-stake-siah">STAKE</button>',
+      '</div>',
+      '<div class="siah-stk-actions">',
+      '  <button class="siah-stk-btn-outline" id="act-claim-siah">CLAIM YIELD</button>',
+      '  <button class="siah-stk-btn-outline" id="act-unstake-siah" style="border-color:#e11d48 !important; color:#e11d48 !important;">UNSTAKE ALL</button>',
+      '</div>'
+    ].join("");
+
+    var energyEl = Array.from(document.querySelectorAll("div, section")).find(function (el) {
+      return el.textContent && el.textContent.indexOf("CYBER ENERGY") !== -1 && el.offsetHeight < 140;
+    });
+
+    if (energyEl && energyEl.parentElement) {
+      energyEl.parentElement.insertBefore(box, energyEl.nextSibling);
+    } else {
+      var target = document.querySelector("main, #app, .container") || document.body;
+      target.appendChild(box);
+    }
+
+    document.getElementById("act-stake-siah").onclick = function () {
+      var v = parseFloat(document.getElementById("inp-siah-amount").value);
+      if (!v || v <= 0) return alert("Enter a valid $SIAH amount.");
+      if (typeof window.saihBalance === "number") {
+        if (window.saihBalance < v) return alert("Insufficient $SIAH balance!");
+        window.saihBalance -= v;
+      }
+      stakedAmt += v;
+      localStorage.setItem("siah_staked_v2", stakedAmt.toString());
+      document.getElementById("inp-siah-amount").value = "";
+      syncStakingNumbers();
+    };
+
+    document.getElementById("act-claim-siah").onclick = function () {
+      if (rewardAmt <= 0) return alert("No yield available to claim yet.");
+      if (typeof window.saihBalance === "number") window.saihBalance += rewardAmt;
+      alert("Claimed " + rewardAmt.toFixed(4) + " $SIAH yield!");
+      rewardAmt = 0;
+      localStorage.setItem("siah_reward_v2", "0");
+      syncStakingNumbers();
+    };
+
+    document.getElementById("act-unstake-siah").onclick = function () {
+      if (stakedAmt <= 0) return alert("No staked $SIAH to unstake.");
+      if (typeof window.saihBalance === "number") window.saihBalance += stakedAmt + rewardAmt;
+      alert("Unstaked " + stakedAmt.toFixed(2) + " $SIAH + " + rewardAmt.toFixed(4) + " $SIAH yield!");
+      stakedAmt = 0;
+      rewardAmt = 0;
+      localStorage.setItem("siah_staked_v2", "0");
+      localStorage.setItem("siah_reward_v2", "0");
+      syncStakingNumbers();
+    };
+  }
+
+  function syncStakingNumbers() {
+    var elS = document.getElementById("val-siah-staked");
+    var elR = document.getElementById("val-siah-reward");
+    if (elS) elS.textContent = stakedAmt.toFixed(2);
+    if (elR) elR.textContent = rewardAmt.toFixed(4);
+  }
+
+  function boostAllSmallIcons() {
+    var icons = document.querySelectorAll("svg, img, i, nav button span, nav button div");
+    icons.forEach(function (ic) {
+      if (ic.dataset.boosted2x === "1") return;
+      var rect = ic.getBoundingClientRect();
+      if (rect.width > 0 && rect.width <= 26 && rect.height <= 26) {
+        ic.style.setProperty("width", Math.round(rect.width * 2) + "px", "important");
+        ic.style.setProperty("height", Math.round(rect.height * 2) + "px", "important");
+        ic.style.setProperty("font-size", "30px", "important");
+        ic.dataset.boosted2x = "1";
+      }
+    });
+  }
+
+  setInterval(function () {
+    renderMainStaking();
+    boostAllSmallIcons();
+    if (stakedAmt > 0) {
+      rewardAmt += stakedAmt * (APY_RATE / (365 * 24 * 3600)) * 10;
+      localStorage.setItem("siah_reward_v2", rewardAmt.toString());
+      syncStakingNumbers();
+    }
+  }, 1000);
+})();
+</script>
     
 </html>
