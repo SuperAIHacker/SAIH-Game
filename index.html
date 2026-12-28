@@ -863,7 +863,7 @@
         if (!state.quests.inv) { state.quests.inv = true; state.points += 10000; toast("🤝 +10,000 PTS!"); updateUI(); saveState(); }
       });
 
-      // VOTE GRID DENGAN LINK UNIK + TOMBOL RINGKAS
+            // UNIQUE URL PER VOTING PLATFORM
       const vGrid = document.getElementById("voteGrid");
       vGrid.innerHTML = VOTES.map((v) => `<button class="vote-btn" data-v="${v.name}" data-url="${v.url}" type="button">🔥 ${v.name}<br><small>+0.5 $SAIH</small></button>`).join("");
       function markVote(name, url) {
@@ -878,13 +878,13 @@
       vGrid.querySelectorAll(".vote-btn").forEach((b) => b.onclick = () => markVote(b.dataset.v, b.dataset.url));
       document.getElementById("openNextVoteBtn").addEventListener("click", () => {
         const next = VOTES.find(v => !state.votes[v.name + "_" + todayKey]);
-        if (!next) return toast("✅ Semua 7 portal vote hari ini sudah selesai!");
+        if (!next) return toast("✅ All 7 voting portals for today are completed!");
         markVote(next.name, next.url);
       });
       document.getElementById("claimVoteSweepBtn").addEventListener("click", () => {
         const doneCount = VOTES.filter(v => !!state.votes[v.name + "_" + todayKey]).length;
-        if (doneCount < VOTES.length) return toast(`⚠️ Selesaikan ${doneCount}/${VOTES.length} vote dulu.`);
-        if (state.voteSweepClaimed[todayKey]) return toast("✅ Sweep bonus hari ini sudah diklaim.");
+        if (doneCount < VOTES.length) return toast(`⚠️ Complete ${doneCount}/${VOTES.length} votes first.`);
+        if (state.voteSweepClaimed[todayKey]) return toast("✅ Today's sweep bonus has already been claimed.");
         state.voteSweepClaimed[todayKey] = true;
         state.saihBalance += 1.5;
         toast("🎁 Sweep Bonus +1.5 $SAIH!");
