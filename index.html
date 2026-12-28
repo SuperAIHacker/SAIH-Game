@@ -2330,5 +2330,354 @@ setInterval(function () {
 })();
 
 </script>
+<!-- SAIH CYBER TAP v2.5: SYNDICATE / GUILD / CLAN + DAILY TASKS -->
+<style id="saih-syndicate-hq-style">
+  #saih-syndicate-hq {
+    background: linear-gradient(160deg, #0b1729 0%, #132540 100%);
+    border: 1.5px solid #38bdf8;
+    border-radius: 16px;
+    padding: 14px;
+    margin: 12px 0;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
+    color: #f1f5f9;
+    font-family: 'Courier New', Courier, monospace;
+  }
+  .syn-head {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 10px;
+  }
+  .syn-head h3 {
+    margin: 0; font-size: 14px; font-weight: 900; color: #38bdf8;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .syn-pill {
+    font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid #34d399; color: #34d399; background: rgba(52, 211, 153, 0.14);
+  }
+  .syn-active-card {
+    display: flex; align-items: center; gap: 11px;
+    background: rgba(7, 15, 28, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 12px; padding: 10px; margin-bottom: 10px;
+  }
+  .syn-crest-box {
+    width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(56, 189, 248, 0.12); border: 1.5px solid #38bdf8;
+  }
+  .syn-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px;
+    margin-bottom: 12px;
+  }
+  .syn-btn {
+    display: flex; align-items: center; gap: 8px; text-align: left;
+    background: #091322; border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #cbd5e1; border-radius: 10px; padding: 8px; cursor: pointer;
+    font-family: inherit; font-size: 11px; font-weight: 900;
+  }
+  .syn-btn.active {
+    border-color: #34d399; color: #34d399;
+    background: rgba(52, 211, 153, 0.14);
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.2);
+  }
+  .syn-btn-ico {
+    width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .syn-subtabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px;
+  }
+  .syn-subtab {
+    padding: 8px; border-radius: 9px; font-family: inherit; font-size: 11px;
+    font-weight: 900; cursor: pointer; border: 1px solid rgba(56, 189, 248, 0.3);
+    background: #081220; color: #94a3b8;
+  }
+  .syn-subtab.active {
+    border-color: #fbbf24; color: #fbbf24; background: rgba(251, 191, 36, 0.14);
+  }
+  .syn-quest-list { display: flex; flex-direction: column; gap: 8px; }
+  .syn-quest-card {
+    background: #07101d; border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 11px; padding: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .syn-q-title { font-size: 12px; font-weight: 900; color: #f8fafc; }
+  .syn-q-desc { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .syn-q-reward { font-size: 11px; color: #fbbf24; font-weight: 900; margin-top: 3px; }
+  .syn-q-bar {
+    height: 6px; background: #17263b; border-radius: 999px;
+    overflow: hidden; margin-top: 6px;
+  }
+  .syn-q-fill {
+    height: 100%; background: linear-gradient(90deg, #38bdf8, #34d399);
+    transition: width 0.25s ease;
+  }
+  .syn-q-btn {
+    min-width: 86px; padding: 8px 10px; border-radius: 9px; font-family: inherit;
+    font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+    border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(148, 163, 184, 0.12);
+    color: #94a3b8;
+  }
+  .syn-q-btn.ready {
+    border-color: #34d399; background: #34d399; color: #041510;
+  }
+  .syn-q-btn.done {
+    border-color: #38bdf8; background: rgba(56, 189, 248, 0.15); color: #38bdf8;
+    cursor: default;
+  }
+  .syn-roster-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 10px; border-radius: 10px; background: #07101d;
+    border: 1px solid rgba(255, 255, 255, 0.08); font-size: 12px; margin-bottom: 6px;
+  }
+</style>
+
+<script id="saih-syndicate-hq-script">
+(() => {
+  const TODAY = new Date().toISOString().slice(0, 10);
+  const STORAGE_KEY = "SAIH_SYNDICATE_HQ_V1";
+
+  const FACTIONS = [
+    { id: "indo",    tag: "ID", name: "GARUDA SYNDICATE",  squad: "🇮🇩 INDO SQUAD",    color: "#fb7185", perk: "+10% Raid Crit & Boss Breach" },
+    { id: "usa",     tag: "US", name: "AEGIS COLLECTIVE",    squad: "🇺🇸 USA SQUAD",     color: "#38bdf8", perk: "+10% Manual Orb Strike" },
+    { id: "asia",    tag: "AS", name: "APEX NODE GUILD",     squad: "🌏 ASIA SQUAD",    color: "#34d399", perk: "+10% Auto-Miner & $SAIH Rig" },
+    { id: "euro",    tag: "EU", name: "CIPHER CITADEL",      squad: "🇪🇺 EURO SQUAD",    color: "#a78bfa", perk: "+8% $SAIH Staking Yield" },
+    { id: "japan",   tag: "JP", name: "RONIN PROTOCOL",      squad: "🇯🇵 JAPAN SQUAD",   color: "#e879f9", perk: "+12% Combo Multiplier" },
+    { id: "arab",    tag: "AE", name: "MIRAGE VAULT CLAN",   squad: "🇸🇦 ARAB SQUAD",    color: "#fbbf24", perk: "+12% Node Conquest CP" }
+  ];
+
+  const QUESTS = [
+    { id: "q_tap",    metric: "taps",    title: "⚡ Orb Strike Patrol",    desc: "Tap orb PTS atau $SAIH sebanyak 150x",    target: 150,     pts: 30000,  saih: 0.25 },
+    { id: "q_raid",   metric: "raidDmg", title: "👾 Firewall Breach",      desc: "Sumbang 1.500.000 damage ke Boss Raid",  target: 1500000, pts: 85000,  saih: 0.75 },
+    { id: "q_conq",   metric: "conq",    title: "⚔️ Territory Recon",      desc: "Deploy / serang Node Conquest 2x",        target: 2,       pts: 55000,  saih: 0.50 },
+    { id: "q_chat",   metric: "chats",   title: "💬 Clan Comms Relay",     desc: "Kirim 3 pesan di SAIH Live Network",       target: 3,       pts: 20000,  saih: 0.15 },
+    { id: "q_bonus",  metric: "bonus",   title: "🛡️ Syndicate Weekly Cap", desc: "Selesaikan minimal 3 tugas klan hari ini", target: 3,       pts: 150000, saih: 1.25 }
+  ];
+
+  function crestSvg(tag, color) {
+    return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <polygon points="12,2 21,6.5 18.5,18.5 12,22 5.5,18.5 3,6.5" stroke="${color}" stroke-width="2" fill="${color}28"/>
+      <text x="12" y="15" text-anchor="middle" fill="#f8fafc" font-size="8" font-weight="900" font-family="monospace">${tag}</text>
+    </svg>`;
+  }
+
+  function loadHq() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (raw && raw.date === TODAY) return raw;
+    } catch {}
+    return {
+      date: TODAY,
+      factionId: "indo",
+      tab: "quests",
+      stats: { taps: 0, raidDmg: 0, conq: 0, chats: 0, bonus: 0 },
+      claimed: {},
+      xp: 120
+    };
+  }
+
+  const hq = loadHq();
+  function saveHq() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(hq)); } catch {}
+  }
+
+  function grantReward(pts, saih, msg) {
+    const st = window.saihState;
+    if (st) {
+      st.points = (Number(st.points) || 0) + pts;
+      st.saihBalance = +((Number(st.saihBalance) || 0) + saih).toFixed(4);
+      if (typeof window.saihUpdateUI === "function") window.saihUpdateUI();
+      if (typeof window.saihSaveState === "function") window.saihSaveState();
+    } else {
+      const p = parseFloat(localStorage.getItem("saih_points_fallback") || "0") + pts;
+      localStorage.setItem("saih_points_fallback", String(p));
+    }
+    hq.xp += 65;
+    saveHq();
+    alert(msg);
+  }
+
+  function ensureHost() {
+    const raidTab = document.getElementById("tab-raid");
+    if (!raidTab) return null;
+    let host = document.getElementById("saih-syndicate-hq");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "saih-syndicate-hq";
+      const squadCard = raidTab.querySelector("#squadGrid")?.closest(".card");
+      if (squadCard && squadCard.parentNode) {
+        squadCard.parentNode.insertBefore(host, squadCard.nextSibling);
+      } else {
+        raidTab.prepend(host);
+      }
+    }
+    return host;
+  }
+
+  function recomputeBonusMetric() {
+    const completedIds = QUESTS.filter(q => q.metric !== "bonus" && hq.claimed[q.id]).length;
+    hq.stats.bonus = Math.max(hq.stats.bonus || 0, completedIds);
+  }
+
+  function renderHq() {
+    const host = ensureHost();
+    if (!host) return;
+    recomputeBonusMetric();
+
+    const active = FACTIONS.find(f => f.id === hq.factionId) || FACTIONS[0];
+    const level = Math.max(1, Math.floor(hq.xp / 150) + 1);
+    const doneCount = QUESTS.filter(q => !!hq.claimed[q.id]).length;
+
+    host.innerHTML = `
+      <div class="syn-head">
+        <h3>🛡️ SYNDICATE / GUILD HQ</h3>
+        <span class="syn-pill">LV.${level} • ${doneCount}/${QUESTS.length} TASKS</span>
+      </div>
+
+      <div class="syn-active-card">
+        <div class="syn-crest-box" style="border-color:${active.color};">${crestSvg(active.tag, active.color)}</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:900;color:#f8fafc;">${active.name}</div>
+          <div style="font-size:11px;color:${active.color};font-weight:700;">${active.squad} • ${active.perk}</div>
+          <div style="font-size:10px;color:#94a3b8;margin-top:2px;">XP Klan: ${hq.xp} • Reset Harian: ${TODAY}</div>
+        </div>
+      </div>
+
+      <div class="syn-grid">
+        ${FACTIONS.map(f => `
+          <button class="syn-btn ${f.id === active.id ? "active" : ""}" data-fid="${f.id}" type="button">
+            <span class="syn-btn-ico">${crestSvg(f.tag, f.color)}</span>
+            <span>${f.name}<br><small style="opacity:.75;">${f.squad}</small></span>
+          </button>
+        `).join("")}
+      </div>
+
+      <div class="syn-subtabs">
+        <button class="syn-subtab ${hq.tab === "quests" ? "active" : ""}" data-stab="quests" type="button">📋 TUGAS KLAN (${doneCount}/${QUESTS.length})</button>
+        <button class="syn-subtab ${hq.tab === "roster" ? "active" : ""}" data-stab="roster" type="button">🏆 RANKING GUILD</button>
+      </div>
+
+      ${hq.tab === "quests" ? `
+        <div class="syn-quest-list">
+          ${QUESTS.map(q => {
+            const cur = Math.min(q.target, Number(hq.stats[q.metric] || 0));
+            const pct = Math.min(100, Math.round((cur / q.target) * 100));
+            const claimed = !!hq.claimed[q.id];
+            const ready = !claimed && cur >= q.target;
+            return `
+              <div class="syn-quest-card">
+                <div style="flex:1;">
+                  <div class="syn-q-title">${q.title}</div>
+                  <div class="syn-q-desc">${q.desc}</div>
+                  <div class="syn-q-reward">+${q.pts.toLocaleString()} PTS &nbsp;•&nbsp; +${q.saih} $SAIH</div>
+                  <div style="font-size:10px;color:#cbd5e1;margin-top:3px;">${cur.toLocaleString()} / ${q.target.toLocaleString()} (${pct}%)</div>
+                  <div class="syn-q-bar"><div class="syn-q-fill" style="width:${pct}%;"></div></div>
+                </div>
+                <button class="syn-q-btn ${claimed ? "done" : ready ? "ready" : ""}" data-qid="${q.id}" ${!ready ? "disabled" : ""} type="button">
+                  ${claimed ? "CLAIMED" : ready ? "CLAIM" : "ACTIVE"}
+                </button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : `
+        <div>
+          ${FACTIONS.map((f, idx) => {
+            const baseScore = (FACTIONS.length - idx) * 14500 + (f.id === active.id ? hq.xp * 25 : 0);
+            return `
+              <div class="syn-roster-row">
+                <span style="display:flex;align-items:center;gap:8px;">
+                  <b>#${idx + 1}</b> ${crestSvg(f.tag, f.color)}
+                  <span><b>${f.name}</b> <small style="color:#94a3b8;">(${f.squad})</small></span>
+                </span>
+                <span style="color:#38bdf8;font-weight:900;">${baseScore.toLocaleString()} CP</span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `}
+    `;
+
+    host.querySelectorAll(".syn-btn").forEach(btn => {
+      btn.onclick = () => {
+        hq.factionId = btn.dataset.fid;
+        const f = FACTIONS.find(x => x.id === hq.factionId);
+        if (f && window.saihState) {
+          window.saihState.squad = f.squad;
+          if (typeof window.saihSaveState === "function") window.saihSaveState();
+        }
+        saveHq();
+        renderHq();
+      };
+    });
+
+    host.querySelectorAll(".syn-subtab").forEach(btn => {
+      btn.onclick = () => {
+        hq.tab = btn.dataset.stab;
+        saveHq();
+        renderHq();
+      };
+    });
+
+    host.querySelectorAll(".syn-q-btn.ready").forEach(btn => {
+      btn.onclick = () => {
+        const q = QUESTS.find(x => x.id === btn.dataset.qid);
+        if (!q || hq.claimed[q.id]) return;
+        hq.claimed[q.id] = true;
+        recomputeBonusMetric();
+        saveHq();
+        grantReward(q.pts, q.saih, `🏅 Tugas Klan selesai: ${q.title}! +${q.pts.toLocaleString()} PTS & +${q.saih} $SAIH`);
+        renderHq();
+      };
+    });
+  }
+
+  // Hook otomatis ke aksi player (tap orb, kirim chat, serang conquest, raid damage)
+  let lastBossDmg = Number(window.saihState?.bossDmg || 0);
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("#orbPtsBtn, #orbSaihBtn")) {
+      hq.stats.taps = (hq.stats.taps || 0) + 1;
+      const curBossDmg = Number(window.saihState?.bossDmg || 0);
+      if (curBossDmg > lastBossDmg) {
+        hq.stats.raidDmg = (hq.stats.raidDmg || 0) + (curBossDmg - lastBossDmg);
+        lastBossDmg = curBossDmg;
+      }
+      saveHq();
+    }
+  }, true);
+
+  document.addEventListener("click", (e) => {
+    const target = e.target.closest("button");
+    if (!target) return;
+    if (target.id === "chatSendBtn") {
+      const inp = document.getElementById("chatInput");
+      if (inp && inp.value.trim()) {
+        hq.stats.chats = (hq.stats.chats || 0) + 1;
+        saveHq();
+      }
+    }
+    if (target.classList.contains("cq-btn-attack") || target.dataset.nid) {
+      hq.stats.conq = (hq.stats.conq || 0) + 1;
+      saveHq();
+    }
+  });
+
+  setInterval(() => {
+    const curBossDmg = Number(window.saihState?.bossDmg || 0);
+    if (curBossDmg > lastBossDmg) {
+      hq.stats.raidDmg = (hq.stats.raidDmg || 0) + (curBossDmg - lastBossDmg);
+      lastBossDmg = curBossDmg;
+      saveHq();
+    }
+    if (document.getElementById("tab-raid")?.classList.contains("active")) {
+      renderHq();
+    }
+  }, 1500);
+
+  renderHq();
+})();
+</script>
+
 </body>
 </html>
