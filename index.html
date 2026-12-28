@@ -1998,5 +1998,116 @@
   setTimeout(deploy10WeaponsUI, 850);
 })();
 </script>
+<!-- =========================================================================
+     [FIX v2.3.7] TRUE BOSS HP KILL OVERRIDE + LARGER RAID DAMAGE & CA TEXT
+     Safe Plug-in Patch: Paste right above </body>
+========================================================================== -->
+<style id="saih-v237-font-fix">
+  /* Perbesar teks Your Raid Damage di Tab RAID */
+  #tab-raid div[style*="font-size:11px"],
+  #myBossDmg {
+    font-size: 16px !important;
+    font-weight: 900 !important;
+    margin-top: 6px !important;
+  }
+  /* Perbesar teks Solana Contract Address (CA) di Tab EARN */
+  #tab-earn p[style*="font-size:11px"],
+  #tab-earn p[style*="word-break"] {
+    font-size: 15px !important;
+    font-weight: 900 !important;
+    line-height: 1.45 !important;
+    background: rgba(0, 243, 255, 0.08);
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px dashed rgba(0, 243, 255, 0.4);
+  }
+</style>
+
+<script id="saih-v237-boss-sync-fix">
+(function() {
+  const V22_KEY = "SAIH_CYBER_TAP_V22_STATE";
+  const V23_BOSS_KEY = "SAIH_V23_REAL_BOSS_HP";
+
+  // Ambil HP Boss aktual yang disimpan terpisah agar tidak ditimpa loop v2.2
+  function getRealBossHp() {
+    const saved = localStorage.getItem(V23_BOSS_KEY);
+    if (saved !== null && !isNaN(Number(saved))) {
+      return Number(saved);
+    }
+    try {
+      const raw = JSON.parse(localStorage.getItem(V22_KEY) || "null");
+      if (raw && typeof raw.bossHp === "number") return raw.bossHp;
+    } catch (e) {}
+    return 10000000;
+  }
+
+  function setRealBossHp(hp) {
+    localStorage.setItem(V23_BOSS_KEY, String(hp));
+    try {
+      const raw = JSON.parse(localStorage.getItem(V22_KEY) || "null");
+      if (raw) {
+        raw.bossHp = hp;
+        localStorage.setItem(V22_KEY, JSON.stringify(raw));
+      }
+    } catch (e) {}
+  }
+
+  // Paksa tampilan HP Boss mengikuti angka aktual setiap 250ms (mengalahkan timpaan v2.2)
+  setInterval(function() {
+    const realHp = getRealBossHp();
+    const hpText = document.getElementById("bossHpText");
+    const hpFill = document.getElementById("bossHpFill");
+    if (hpText) {
+      const targetStr = Math.floor(realHp).toLocaleString() + " / 10,000,000";
+      if (hpText.textContent !== targetStr) {
+        hpText.textContent = targetStr;
+      }
+    }
+    if (hpFill) {
+      hpFill.style.width = Math.min(100, Math.max(0, (realHp / 10000000) * 100)) + "%";
+    }
+  }, 250);
+
+  // Sinkronkan klik senjata v2.3.6 agar selalu memotong V23_BOSS_KEY & Firebase secara akurat
+  function hookWeaponKills() {
+    const grid = document.getElementById("v236WeaponsGrid");
+    if (!grid || grid.dataset.v237Hooked) return;
+    grid.dataset.v237Hooked = "1";
+
+    grid.addEventListener("click", function(e) {
+      const btn = e.target.closest(".v236-wpn-btn");
+      if (!btn) return;
+
+      // Jalankan tepat setelah handler senjata memotong saldo $SAIH
+      setTimeout(function() {
+        const statText = (btn.querySelector(".v236-wpn-stat") || {}).textContent || "";
+        const match = statText.match(/-([\d.]+)([KM])\s*HP/i);
+        if (!match) return;
+
+        let dmg = parseFloat(match[1]);
+        if (match[2].toUpperCase() === "M") dmg *= 1000000;
+        if (match[2].toUpperCase() === "K") dmg *= 1000;
+
+        let curHp = getRealBossHp();
+        let remDmg = dmg;
+        while (remDmg >= curHp) {
+          remDmg -= curHp;
+          curHp = 10000000;
+        }
+        const nextHp = Math.max(1, curHp - remDmg);
+        setRealBossHp(nextHp);
+
+        if (window.firebase && firebase.apps && firebase.apps.length > 0) {
+          try {
+            firebase.database().ref("worldBoss/hp").set(nextHp);
+          } catch (err) {}
+        }
+      }, 60);
+    }, true);
+  }
+
+  setTimeout(hookWeaponKills, 1000);
+})();
+</script>
 
 </html>
