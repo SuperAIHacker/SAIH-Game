@@ -1411,7 +1411,12 @@
   /* =========================================================
      1. KAMUS OTOMATIS 100% BAHASA INGGRIS
   ========================================================= */
+    /* =========================================================
+     1. KAMUS OTOMATIS 100% BAHASA INGGRIS (TERMASUK BOT CHAT)
+  ========================================================= */
   const enDictionary = {
+    "v2.3": "v2.5",
+    "Siapkan energi untuk World Boss Raid.": "Prepare your energy for the World Boss Raid.",
     "Bingkai panel gelap bertekstur": "Textured dark panel frame",
     "Glow neon biru tajam": "Sharp blue neon glow",
     "Border ungu kuantum": "Quantum purple border",
@@ -1706,13 +1711,14 @@
     injectSiahStaking();
   }
 
-  window.addEventListener("DOMContentLoaded", () => {
-    autoApplyAll();
-    const obs = new MutationObserver(() => autoApplyAll());
+    // Jalankan langsung tanpa menunggu DOMContentLoaded (khusus Telegram WebView)
+  autoApplyAll();
+  setInterval(() => autoApplyAll(), 800);
+  const obs = new MutationObserver(() => autoApplyAll());
+  if (document.body) {
     obs.observe(document.body, { childList: true, subtree: true });
-  });
+  }
 })();
 </script>
 </body>
-
 </html>
