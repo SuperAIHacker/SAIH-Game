@@ -1071,5 +1071,350 @@
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
 </script>
+<!-- =========================================================================
+     [START v2.3 MODULE] - QUANTUM GACHA, ORB SKINS & RAID WEAPONS
+     Safe Plug-in Architecture: Does NOT modify v2.2 core code.
+     Future expansions (v2.4+) can be pasted directly below END v2.3 MODULE.
+========================================================================== -->
+<style id="saih-v23-style">
+  .v23-card {
+    background: linear-gradient(180deg, rgba(16, 26, 48, 0.96), rgba(9, 14, 26, 0.96));
+    border: 1.5px solid rgba(255, 183, 3, 0.45);
+    border-radius: 14px;
+    padding: 15px;
+    margin-bottom: 13px;
+    box-shadow: 0 0 18px rgba(255, 183, 3, 0.12);
+  }
+  .v23-card h3 {
+    margin: 0 0 10px;
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--amber);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .v23-badge {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 183, 3, 0.18);
+    border: 1px solid var(--amber);
+    color: var(--amber);
+  }
+  .v23-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .v23-gacha-box {
+    background: #050a14;
+    border: 1.5px dashed var(--cyan);
+    border-radius: 12px;
+    padding: 14px 10px;
+    text-align: center;
+    margin-bottom: 10px;
+    min-height: 76px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .v23-skin-btn {
+    background: #09101d;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: var(--text);
+    padding: 10px 6px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    text-align: center;
+  }
+  .v23-skin-btn.active {
+    border-color: var(--green);
+    background: rgba(0, 255, 136, 0.16);
+    color: var(--green);
+  }
+
+  /* ORB SKINS OVERRIDES */
+  body.skin-matrix .orb-pts {
+    background: radial-gradient(circle at 30% 25%, #86efac, #16a34a 55%, #052e16 95%) !important;
+    border-color: #4ade80 !important;
+  }
+  body.skin-matrix .orb-saih {
+    background: radial-gradient(circle at 30% 25%, #bbf7d0, #15803d 55%, #022c22 95%) !important;
+    border-color: #22c55e !important;
+  }
+  body.skin-nightmare .orb-pts {
+    background: radial-gradient(circle at 30% 25%, #fda4af, #e11d48 55%, #2e0512 95%) !important;
+    border-color: #fb7185 !important;
+  }
+  body.skin-nightmare .orb-saih {
+    background: radial-gradient(circle at 30% 25%, #fdba74, #ea580c 50%, #7f1d1d 95%) !important;
+    border-color: #f97316 !important;
+  }
+  body.skin-sovereign .orb-pts,
+  body.skin-sovereign .orb-saih {
+    background: radial-gradient(circle at 30% 25%, #fef9c3, #eab308 45%, #713f12 88%, #1c1004 98%) !important;
+    border-color: #fde047 !important;
+    box-shadow: 0 0 36px rgba(250, 204, 21, 0.85) !important;
+  }
+</style>
+
+<script id="saih-v23-module">
+(function() {
+  const V22_KEY = "SAIH_CYBER_TAP_V22_STATE";
+  const V23_KEY = "SAIH_CYBER_TAP_V23_ADDON";
+
+  const v23Default = {
+    unlockedSkins: ["default"],
+    activeSkin: "default",
+    gachaRolls: 0,
+    bossKillsByWeapon: 0
+  };
+
+  let v23State = { ...v23Default };
+  try {
+    const saved = JSON.parse(localStorage.getItem(V23_KEY) || "null");
+    if (saved) v23State = { ...v23Default, ...saved };
+  } catch (e) {}
+
+  function saveV23() {
+    try { localStorage.setItem(V23_KEY, JSON.stringify(v23State)); } catch (e) {}
+  }
+
+  // Safely read & modify v22 saved state without touching core functions
+  function updateV22Core(mutatorFn) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(V22_KEY) || "null");
+      if (!raw) return false;
+      const ok = mutatorFn(raw);
+      if (ok !== false) {
+        raw.lastSave = Date.now();
+        localStorage.setItem(V22_KEY, JSON.stringify(raw));
+        syncV23Display(raw);
+      }
+      return ok !== false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showV23Toast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = "none"; }, 2500);
+  }
+
+  function syncV23Display(core) {
+    if (!core) {
+      try { core = JSON.parse(localStorage.getItem(V22_KEY) || "null"); } catch (e) {}
+    }
+    if (!core) return;
+    const ptsEl = document.getElementById("pointsDisplay");
+    const orbPtsEl = document.getElementById("orbPtsVal");
+    const orbSaihEl = document.getElementById("orbSaihVal");
+    const statSaihEl = document.getElementById("statSaih");
+    const bossHpEl = document.getElementById("bossHpText");
+    const bossFillEl = document.getElementById("bossHpFill");
+    const dmgEl = document.getElementById("myBossDmg");
+
+    if (ptsEl) ptsEl.textContent = Math.floor(core.points).toLocaleString();
+    if (orbPtsEl) orbPtsEl.textContent = Math.floor(core.points).toLocaleString();
+    if (orbSaihEl) orbSaihEl.textContent = Number(core.saihBalance).toFixed(4);
+    if (statSaihEl) statSaihEl.textContent = Number(core.saihBalance).toFixed(4);
+    if (bossHpEl) bossHpEl.textContent = `${Math.floor(core.bossHp).toLocaleString()} / 10,000,000`;
+    if (bossFillEl) bossFillEl.style.width = ((core.bossHp / 1e7) * 100) + "%";
+    if (dmgEl) dmgEl.textContent = Math.floor(core.bossDmg).toLocaleString();
+  }
+
+  function applyOrbSkin(skinId) {
+    document.body.classList.remove("skin-matrix", "skin-nightmare", "skin-sovereign");
+    if (skinId && skinId !== "default") {
+      document.body.classList.add("skin-" + skinId);
+    }
+    v23State.activeSkin = skinId;
+    saveV23();
+    renderSkinButtons();
+  }
+
+  const SKINS = [
+    { id: "default",   name: "⚡ Cyber Default",   cost: 0,  gachaOnly: false },
+    { id: "matrix",    name: "🟢 Matrix Hacker",   cost: 5,  gachaOnly: false },
+    { id: "nightmare", name: "🔥 Blood Nightmare", cost: 12, gachaOnly: false },
+    { id: "sovereign", name: "👑 2032 Gold (Gacha)", cost: 0, gachaOnly: true }
+  ];
+
+  function renderSkinButtons() {
+    const grid = document.getElementById("v23SkinGrid");
+    if (!grid) return;
+    grid.innerHTML = SKINS.map((s) => {
+      const owned = v23State.unlockedSkins.includes(s.id);
+      const isAct = v23State.activeSkin === s.id;
+      let label = isAct ? "✅ EQUIPPED" : (owned ? "EQUIP" : (s.gachaOnly ? "🎰 GACHA ONLY" : `BUY (${s.cost} $SAIH)`));
+      return `<button class="v23-skin-btn ${isAct ? "active" : ""}" data-sid="${s.id}" type="button">
+        <div>${s.name}</div>
+        <small style="color:var(--cyan);">${label}</small>
+      </button>`;
+    }).join("");
+
+    grid.querySelectorAll(".v23-skin-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const skin = SKINS.find(x => x.id === btn.dataset.sid);
+        if (!skin) return;
+        if (v23State.unlockedSkins.includes(skin.id)) {
+          applyOrbSkin(skin.id);
+          showV23Toast(`🎨 Equipped: ${skin.name}`);
+          return;
+        }
+        if (skin.gachaOnly) {
+          return showV23Toast("🎰 Win 2032 Sovereign Gold in Quantum Gacha!");
+        }
+        const paid = updateV22Core((core) => {
+          if (core.saihBalance < skin.cost) {
+            showV23Toast(`⚠️ Need ${skin.cost} $SAIH!`);
+            return false;
+          }
+          core.saihBalance -= skin.cost;
+          return true;
+        });
+        if (paid) {
+          v23State.unlockedSkins.push(skin.id);
+          applyOrbSkin(skin.id);
+          showV23Toast(`🎉 Unlocked ${skin.name}!`);
+        }
+      };
+    });
+  }
+
+  function rollGacha(times) {
+    const cost = times === 5 ? 10 : 2.5;
+    let lastRewardText = "";
+
+    const success = updateV22Core((core) => {
+      if (core.saihBalance < cost) {
+        showV23Toast(`⚠️ Need ${cost} $SAIH to spin!`);
+        return false;
+      }
+      core.saihBalance -= cost;
+
+      for (let i = 0; i < times; i++) {
+        v23State.gachaRolls++;
+        const r = Math.random() * 100;
+        if (r < 45) {
+          core.points += 35000;
+          lastRewardText = "⚡ +35,000 CYBER PTS";
+        } else if (r < 75) {
+          core.energy = Math.min(500 + (core.energyLvl - 1) * 250 + 500, core.energy + 500);
+          core.points += 15000;
+          lastRewardText = "🔋 +500 OVERCHARGE ENERGY & +15K PTS";
+        } else if (r < 92) {
+          core.saihBalance += 3.5;
+          lastRewardText = "💎 JACKPOT +3.50 $SAIH!";
+        } else if (r < 97) {
+          core.shards = (core.shards || 0) + 1;
+          lastRewardText = "🌌 +1 QUANTUM SHARD (+25% BOOST)!";
+        } else {
+          if (!v23State.unlockedSkins.includes("sovereign")) {
+            v23State.unlockedSkins.push("sovereign");
+            applyOrbSkin("sovereign");
+            lastRewardText = "👑 MYTHIC DROP: 2032 SOVEREIGN GOLD SKIN!";
+          } else {
+            core.saihBalance += 8.0;
+            lastRewardText = "👑 DUPLICATE MYTHIC: +8.00 $SAIH!";
+          }
+        }
+      }
+      return true;
+    });
+
+    if (success) {
+      saveV23();
+      renderSkinButtons();
+      const resBox = document.getElementById("v23GachaResult");
+      if (resBox) {
+        resBox.innerHTML = `<span style="color:var(--green);font-weight:900;">${times === 5 ? "5x MULTI-SPIN COMPLETE!" : "DROP UNLOCKED:"}</span>
+          <div style="color:#fff;font-weight:900;margin-top:4px;">${lastRewardText}</div>`;
+      }
+      showV23Toast(`🎰 ${lastRewardText}`);
+    }
+  }
+
+  function fireRaidWeapon(costSaih, dmgAmount, weaponName) {
+    const fired = updateV22Core((core) => {
+      if (core.saihBalance < costSaih) {
+        showV23Toast(`⚠️ Need ${costSaih} $SAIH!`);
+        return false;
+      }
+      core.saihBalance -= costSaih;
+      core.bossDmg = (core.bossDmg || 0) + dmgAmount;
+      core.bossHp = Math.max(0, (core.bossHp || 10000000) - dmgAmount);
+      if (core.bossHp === 0) {
+        core.points += 50000;
+        core.bossHp = 10000000;
+        v23State.bossKillsByWeapon++;
+        showV23Toast(`💀 BOSS DEFEATED by ${weaponName}! +50,000 PTS!`);
+      } else {
+        showV23Toast(`💥 ${weaponName}: -${dmgAmount.toLocaleString()} HP!`);
+      }
+      return true;
+    });
+    if (fired) saveV23();
+  }
+
+  function injectV23UI() {
+    if (document.getElementById("v23-container")) return;
+    const container = document.createElement("div");
+    container.id = "v23-container";
+    container.innerHTML = `
+      <div class="v23-card">
+        <h3>🎰 Quantum Gacha <span class="v23-badge">v2.3</span></h3>
+        <div class="v23-gacha-box" id="v23GachaResult">
+          <div style="color:var(--cyan);font-weight:700;">Ready to Spin</div>
+        </div>
+        <div class="v23-grid-2">
+          <button id="v23Spin1Btn" class="v23-skin-btn" type="button">1x Spin (2.5 $SAIH)</button>
+          <button id="v23Spin5Btn" class="v23-skin-btn" type="button">5x Spin (10 $SAIH)</button>
+        </div>
+      </div>
+
+      <div class="v23-card">
+        <h3>🎨 Orb Skins <span class="v23-badge">COSMETIC</span></h3>
+        <div class="v23-grid-2" id="v23SkinGrid"></div>
+      </div>
+
+      <div class="v23-card">
+        <h3>🚀 Raid Weapons <span class="v23-badge">BOSS</span></h3>
+        <div class="v23-grid-2">
+          <button id="v23Weapon1Btn" class="v23-skin-btn" type="button">EMP Blast<br><small style="color:var(--cyan);">1 $SAIH (-50K HP)</small></button>
+          <button id="v23Weapon2Btn" class="v23-skin-btn" type="button">Orbital Nuke<br><small style="color:var(--cyan);">5 $SAIH (-300K HP)</small></button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(container);
+
+    document.getElementById("v23Spin1Btn").onclick = () => rollGacha(1);
+    document.getElementById("v23Spin5Btn").onclick = () => rollGacha(5);
+    document.getElementById("v23Weapon1Btn").onclick = () => fireRaidWeapon(1, 50000, "EMP Blast");
+    document.getElementById("v23Weapon2Btn").onclick = () => fireRaidWeapon(5, 300000, "Orbital Nuke");
+    renderSkinButtons();
+    applyOrbSkin(v23State.activeSkin);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", injectV23UI);
+  } else {
+    injectV23UI();
+  }
+})();
+</script>
+<!-- [END v2.3 MODULE] -->
 
 </html>
