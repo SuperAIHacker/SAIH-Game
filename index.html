@@ -1772,52 +1772,47 @@
 
 </script>
 </body>
-  function injectSiahStaking() {
+    function injectSiahStaking() {
     if (document.getElementById("saih-staking-panel")) return;
 
     const panel = document.createElement("div");
     panel.id = "saih-staking-panel";
-    panel.style.marginBottom = "90px"; // Ruang aman agar tidak tertutup menu navigasi bawah
-    panel.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px; flex-wrap:wrap;">
-        <strong style="font-size:18px; color:#00f0ff;">💎 $SIAH QUANTUM STAKING</strong>
-        <div style="display:flex; gap:6px;">
-          <span style="background:#4ade80; color:#04101d; font-weight:800; padding:4px 10px; border-radius:8px; font-size:13px;">FLEXIBLE</span>
-          <span style="background:#00f0ff; color:#04101d; font-weight:800; padding:4px 10px; border-radius:8px; font-size:13px;">50% APY</span>
-        </div>
-      </div>
+    panel.style.marginBottom = "95px";
+    panel.innerHTML = [
+      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px; flex-wrap:wrap;">',
+      '  <strong style="font-size:18px; color:#00f0ff;">💎 $SIAH QUANTUM STAKING</strong>',
+      '  <div style="display:flex; gap:6px;">',
+      '    <span style="background:#4ade80; color:#04101d; font-weight:800; padding:4px 10px; border-radius:8px; font-size:13px;">FLEXIBLE</span>',
+      '    <span style="background:#00f0ff; color:#04101d; font-weight:800; padding:4px 10px; border-radius:8px; font-size:13px;">50% APY</span>',
+      '  </div>',
+      '</div>',
+      '<div class="staking-mc-badge">',
+      '  ⚡ <strong>IN-GAME STAKING VAULT:</strong> Lock your <strong>$SIAH</strong> game tokens to earn passive yield with flexible unstaking anytime.',
+      '</div>',
+      '<div class="staking-grid">',
+      '  <div class="staking-stat-box">',
+      '    <div style="font-size:14px; color:#94a3b8;">STAKED $SIAH</div>',
+      '    <div id="ui-siah-staked" style="font-size:20px; font-weight:800; color:#fff; margin-top:4px;">' + siahStaked.toFixed(2) + '</div>',
+      '  </div>',
+      '  <div class="staking-stat-box">',
+      '    <div style="font-size:14px; color:#94a3b8;">PENDING YIELD ($SIAH)</div>',
+      '    <div id="ui-siah-reward" style="font-size:20px; font-weight:800; color:#4ade80; margin-top:4px;">' + siahReward.toFixed(4) + '</div>',
+      '  </div>',
+      '</div>',
+      '<div class="staking-input-row">',
+      '  <input type="number" id="siah-stake-input" placeholder="Enter $SIAH amount..." min="0.1" step="0.1" />',
+      '  <button class="staking-btn" id="btn-stake-siah">STAKE</button>',
+      '</div>',
+      '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">',
+      '  <button class="staking-btn-outline" id="btn-claim-siah">CLAIM YIELD</button>',
+      '  <button class="staking-btn-outline" id="btn-unstake-siah" style="border-color:#f43f5e; color:#f43f5e;">UNSTAKE ALL</button>',
+      '</div>'
+    ].join("");
 
-      <div class="staking-mc-badge">
-        ⚡ <strong>IN-GAME STAKING VAULT:</strong> Lock your <strong>$SIAH</strong> game tokens to earn passive yield with flexible unstaking anytime.
-      </div>
-
-      <div class="staking-grid">
-        <div class="staking-stat-box">
-          <div style="font-size:14px; color:#94a3b8;">STAKED $SIAH</div>
-          <div id="ui-siah-staked" style="font-size:20px; font-weight:800; color:#fff; margin-top:4px;">${siahStaked.toFixed(2)}</div>
-        </div>
-        <div class="staking-stat-box">
-          <div style="font-size:14px; color:#94a3b8;">PENDING YIELD ($SIAH)</div>
-          <div id="ui-siah-reward" style="font-size:20px; font-weight:800; color:#4ade80; margin-top:4px;">${siahReward.toFixed(4)}</div>
-        </div>
-      </div>
-
-      <div class="staking-input-row">
-        <input type="number" id="siah-stake-input" placeholder="Enter $SIAH amount..." min="0.1" step="0.1" />
-        <button class="staking-btn" id="btn-stake-siah">STAKE</button>
-      </div>
-
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button class="staking-btn-outline" id="btn-claim-siah">CLAIM YIELD</button>
-        <button class="staking-btn-outline" id="btn-unstake-siah" style="border-color:#f43f5e; color:#f43f5e;">UNSTAKE ALL</button>
-      </div>
-    `;
-
-    // Tempelkan langsung ke kontainer utama atau ke document.body paling bawah
     const mainTarget = document.querySelector("main, #app, .app-container, .container") || document.body;
     mainTarget.appendChild(panel);
 
-    document.getElementById("btn-stake-siah").onclick = () => {
+    document.getElementById("btn-stake-siah").onclick = function () {
       const val = parseFloat(document.getElementById("siah-stake-input").value);
       if (!val || val <= 0) return alert("Please enter a valid $SIAH amount.");
       if (typeof window.saihBalance === "number") {
@@ -1830,19 +1825,19 @@
       refreshStakingUI();
     };
 
-    document.getElementById("btn-claim-siah").onclick = () => {
+    document.getElementById("btn-claim-siah").onclick = function () {
       if (siahReward <= 0) return alert("No yield available to claim yet.");
       if (typeof window.saihBalance === "number") window.saihBalance += siahReward;
-      alert(`Claimed ${siahReward.toFixed(4)} $SIAH yield!`);
+      alert("Claimed " + siahReward.toFixed(4) + " $SIAH yield!");
       siahReward = 0;
       localStorage.setItem("siah_staked_reward", "0");
       refreshStakingUI();
     };
 
-    document.getElementById("btn-unstake-siah").onclick = () => {
+    document.getElementById("btn-unstake-siah").onclick = function () {
       if (siahStaked <= 0) return alert("No staked $SIAH to unstake.");
       if (typeof window.saihBalance === "number") window.saihBalance += siahStaked + siahReward;
-      alert(`Flexibly unstaked ${siahStaked.toFixed(2)} $SIAH + ${siahReward.toFixed(4)} $SIAH yield!`);
+      alert("Flexibly unstaked " + siahStaked.toFixed(2) + " $SIAH + " + siahReward.toFixed(4) + " $SIAH yield!");
       siahStaked = 0;
       siahReward = 0;
       localStorage.setItem("siah_staked_amount", "0");
