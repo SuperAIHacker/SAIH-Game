@@ -1772,7 +1772,7 @@
 
 </script>
 </body>
-<!-- SAIH CYBER TAP: CLEAN LIGHT THEME + $SIAH 50% APY STAKING + 2X ICONS -->
+!-- SAIH CYBER TAP: CLEAN LIGHT THEME + $SIAH 50% APY STAKING + 2X ICONS -->
 <style>
   /* 1. TEMA TERANG & NYAMAN DI MATA (SOFT CYBER LIGHT) */
   html, body, #app, main, .app-container, .container {
@@ -1934,6 +1934,150 @@
   }
 </style>
 
+<<!-- SAIH CYBER TAP: BRIGHT CYBER DARK + $SIAH 50% APY STAKING + 2X ICONS -->
+<style>
+  /* 1. KEMBALIKAN TEMA GELAP ASLI NAMUN LEBIH CERAH & KONTRAST TINGGI */
+  html, body, #app, main, .app-container, .container {
+    background: #07111f !important;
+    background-image: radial-gradient(circle at top, #0f2442 0%, #060e1a 100%) !important;
+    color: #f8fafc !important;
+  }
+
+  /* Cerahkan teks yang tadinya redup/abu-abu gelap agar mudah dibaca */
+  p, span, div, label, small {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+
+  /* 2. IKON NAVIGASI BAWAH 2X TETAP RAPI */
+  nav button svg,
+  nav button img,
+  nav button i,
+  .nav-item svg,
+  .nav-item img {
+    width: 36px !important;
+    height: 36px !important;
+    transform: scale(1.25) !important;
+    margin-bottom: 4px !important;
+  }
+
+  nav button > span:first-child,
+  nav button > div:first-child {
+    font-size: 30px !important;
+    line-height: 1 !important;
+    display: inline-block !important;
+    margin-bottom: 4px !important;
+  }
+
+  /* 3. KOTAK STAKING $SIAH 50% APY (NEON CYBER GLASS) */
+  #siah-main-staking-box {
+    background: linear-gradient(155deg, #0b1c33 0%, #102847 100%) !important;
+    border: 1.5px solid #00f0ff !important;
+    border-radius: 16px !important;
+    padding: 16px !important;
+    margin: 16px 12px 115px 12px !important;
+    box-shadow: 0 0 24px rgba(0, 240, 255, 0.22) !important;
+    color: #f8fafc !important;
+    position: relative;
+    z-index: 10;
+  }
+
+  .siah-stk-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .siah-stk-badges {
+    display: flex;
+    gap: 6px;
+  }
+
+  .siah-badge-flex {
+    background: #4ade80 !important;
+    color: #04101d !important;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-shadow: none !important;
+  }
+
+  .siah-badge-apy {
+    background: #00f0ff !important;
+    color: #04101d !important;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-shadow: none !important;
+  }
+
+  .siah-stk-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .siah-stk-card {
+    background: rgba(6, 15, 28, 0.9) !important;
+    border: 1px solid rgba(0, 240, 255, 0.4) !important;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .siah-stk-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .siah-stk-input-row input {
+    flex: 1;
+    background: #060f1c !important;
+    border: 1.5px solid #00f0ff !important;
+    border-radius: 10px;
+    padding: 12px;
+    color: #ffffff !important;
+    font-size: 16px;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .siah-stk-btn-primary {
+    background: linear-gradient(90deg, #00f0ff, #0284c7) !important;
+    color: #04101d !important;
+    font-weight: 800;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 15px;
+    cursor: pointer;
+    text-shadow: none !important;
+  }
+
+  .siah-stk-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .siah-stk-btn-outline {
+    background: rgba(6, 15, 28, 0.8) !important;
+    color: #00f0ff !important;
+    border: 1.5px solid #00f0ff !important;
+    border-radius: 10px;
+    padding: 11px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+</style>
+
 <script>
 (function () {
   var stakedAmt = parseFloat(localStorage.getItem("siah_staked_v2") || "0");
@@ -1947,23 +2091,23 @@
     box.id = "siah-main-staking-box";
     box.innerHTML = [
       '<div class="siah-stk-header">',
-      '  <strong style="font-size:17px; color:#0369a1 !important;">💎 $SIAH STAKING VAULT</strong>',
+      '  <strong style="font-size:17px; color:#00f0ff;">💎 $SIAH STAKING VAULT</strong>',
       '  <div class="siah-stk-badges">',
       '    <span class="siah-badge-flex">FLEXIBLE</span>',
       '    <span class="siah-badge-apy">50% APY</span>',
       '  </div>',
       '</div>',
-      '<div style="font-size:14px; color:#334155 !important; margin-bottom:12px; line-height:1.4;">',
+      '<div style="font-size:14px; color:#e2e8f0; margin-bottom:12px; line-height:1.4;">',
       '  Stake your <strong>$SIAH</strong> tokens to earn <strong>50% APY</strong> passive yield. Unstake anytime with zero lock-up.',
       '</div>',
       '<div class="siah-stk-grid">',
       '  <div class="siah-stk-card">',
-      '    <div style="font-size:12px; color:#64748b !important; font-weight:700;">STAKED $SIAH</div>',
-      '    <div id="val-siah-staked" style="font-size:20px; font-weight:800; color:#0f172a !important; margin-top:4px;">' + stakedAmt.toFixed(2) + '</div>',
+      '    <div style="font-size:12px; color:#94a3b8; font-weight:700;">STAKED $SIAH</div>',
+      '    <div id="val-siah-staked" style="font-size:20px; font-weight:800; color:#ffffff; margin-top:4px;">' + stakedAmt.toFixed(2) + '</div>',
       '  </div>',
       '  <div class="siah-stk-card">',
-      '    <div style="font-size:12px; color:#64748b !important; font-weight:700;">EARNED YIELD</div>',
-      '    <div id="val-siah-reward" style="font-size:20px; font-weight:800; color:#16a34a !important; margin-top:4px;">' + rewardAmt.toFixed(4) + '</div>',
+      '    <div style="font-size:12px; color:#94a3b8; font-weight:700;">EARNED YIELD</div>',
+      '    <div id="val-siah-reward" style="font-size:20px; font-weight:800; color:#4ade80; margin-top:4px;">' + rewardAmt.toFixed(4) + '</div>',
       '  </div>',
       '</div>',
       '<div class="siah-stk-input-row">',
@@ -1972,7 +2116,7 @@
       '</div>',
       '<div class="siah-stk-actions">',
       '  <button class="siah-stk-btn-outline" id="act-claim-siah">CLAIM YIELD</button>',
-      '  <button class="siah-stk-btn-outline" id="act-unstake-siah" style="border-color:#e11d48 !important; color:#e11d48 !important;">UNSTAKE ALL</button>',
+      '  <button class="siah-stk-btn-outline" id="act-unstake-siah" style="border-color:#f43f5e !important; color:#f43f5e !important;">UNSTAKE ALL</button>',
       '</div>'
     ].join("");
 
