@@ -1773,5 +1773,167 @@
   setInterval(renderConquestModule, 1000);
 })();
 </script>
+<!-- SAIH CYBER TAP: 28-BOSS 7-DAY ROTATION (EVERY 6H) + 3X DAILY KILL LIMIT + SCALING HP -->
+<script>
+(function () {
+  // 28 Boss unik untuk 7 hari penuh (4 Boss per hari, berganti setiap 6 jam)
+  var BOSS_ROSTER_7DAYS = [
+    // DAY 1 (Sunday)
+    { name: "QUANTUM LEVIATHAN", color: "#00f0ff" },
+    { name: "CYBER HYDRA CORE", color: "#f59e0b" },
+    { name: "OMEGA FIREWALL DRAGON", color: "#f43f5e" },
+    { name: "VOID OVERLORD PRIME", color: "#a855f7" },
+    // DAY 2 (Monday)
+    { name: "NEON KRAKEN PROTOCOL", color: "#38bdf8" },
+    { name: "PLASMA TITAN MK-IV", color: "#fb923c" },
+    { name: "DARKNET PHANTOM LORD", color: "#c084fc" },
+    { name: "CRIMSON MECHA SERAPH", color: "#fb7185" },
+    // DAY 3 (Tuesday)
+    { name: "SOLAR FLARE SENTINEL", color: "#facc15" },
+    { name: "ABYSSAL DATA WORM", color: "#2dd4bf" },
+    { name: "HYPERION WAR GOLEM", color: "#f87171" },
+    { name: "ASTRAL CIPHER SPHINX", color: "#818cf8" },
+    // DAY 4 (Wednesday)
+    { name: "ZERO-DAY REAPER", color: "#e879f9" },
+    { name: "COBALT DREADNOUGHT", color: "#60a5fa" },
+    { name: "INFERNO MAINFRAME BEAST", color: "#fb7185" },
+    { name: "CHRONO PARADOX WARDEN", color: "#34d399" },
+    // DAY 5 (Thursday)
+    { name: "OBSIDIAN VALKYRIE AI", color: "#a78bfa" },
+    { name: "THUNDERBOLT COLOSSUS", color: "#fde047" },
+    { name: "VENOMOUS TROJAN VIPER", color: "#4ade80" },
+    { name: "ECLIPSE NEBULA EMPEROR", color: "#f472b6" },
+    // DAY 6 (Friday)
+    { name: "TITANIUM BASILISK", color: "#94a3b8" },
+    { name: "SUPERNOVA ARCHON", color: "#fb923c" },
+    { name: "SHADOWNET SPECTRE KING", color: "#c084fc" },
+    { name: "VORTEX SINGULARITY", color: "#22d3ee" },
+    // DAY 7 (Saturday)
+    { name: "GALACTIC CORE DEVOURER", color: "#f43f5e" },
+    { name: "APEX QUANTUM CHIMERA", color: "#f59e0b" },
+    { name: "ETERNAL NEXUS GUARDIAN", color: "#38bdf8" },
+    { name: "OMEGA GOD-MACHINE SAIH", color: "#fde047" }
+  ];
+
+  var ALL_BOSS_NAMES = BOSS_ROSTER_7DAYS.map(function (b) { return b.name; });
+  var MAX_DAILY_KILLS = 3;
+  var BASE_HP = 10000000;
+
+  function getTodayKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+
+  function getDailyKills() {
+    var savedDate = localStorage.getItem("saih_boss_date");
+    var today = getTodayKey();
+    if (savedDate !== today) {
+      localStorage.setItem("saih_boss_date", today);
+      localStorage.setItem("saih_boss_daily_kills", "0");
+      return 0;
+    }
+    return parseInt(localStorage.getItem("saih_boss_daily_kills") || "0", 10);
+  }
+
+  function getTotalKills() {
+    return parseInt(localStorage.getItem("saih_boss_total_kills") || "0", 10);
+  }
+
+  function getWeeklySlotBoss() {
+    var now = new Date();
+    var dayOfWeek = now.getDay(); // 0 (Minggu) - 6 (Sabtu)
+    var slotInDay = Math.floor(now.getHours() / 6); // 0, 1, 2, 3
+    var index28 = (dayOfWeek * 4 + slotInDay) % BOSS_ROSTER_7DAYS.length;
+    return {
+      boss: BOSS_ROSTER_7DAYS[index28],
+      dayNum: dayOfWeek + 1,
+      slotNum: slotInDay + 1
+    };
+  }
+
+  function getNextRotationText() {
+    var now = new Date();
+    var nextHour = (Math.floor(now.getHours() / 6) + 1) * 6;
+    var target = new Date(now);
+    target.setHours(nextHour, 0, 0, 0);
+    var diffMs = target - now;
+    var hrs = Math.floor(diffMs / 3600000);
+    var mins = Math.floor((diffMs % 3600000) / 60000);
+    return hrs + "h " + mins + "m";
+  }
+
+  function enforceBossSystem() {
+    var slotData = getWeeklySlotBoss();
+    var currentBoss = slotData.boss;
+    var dailyKills = getDailyKills();
+    var totalKills = getTotalKills();
+    var bossLevel = totalKills + 1;
+    var scaledMaxHp = Math.round(BASE_HP * Math.pow(1.5, totalKills));
+
+    if (typeof window.maxBossHP === "number" && window.maxBossHP !== scaledMaxHp) {
+      window.maxBossHP = scaledMaxHp;
+      if (typeof window.bossHP === "number" && window.bossHP > scaledMaxHp) {
+        window.bossHP = scaledMaxHp;
+      }
+    }
+
+    document.querySelectorAll("div, span, h2, h3, strong").forEach(function (el) {
+      if (el.children.length === 0) {
+        var txt = el.textContent.trim();
+        if (ALL_BOSS_NAMES.indexOf(txt) !== -1) {
+          el.textContent = currentBoss.name;
+          el.style.color = currentBoss.color;
+        }
+        if (/^Lv\.\s*\d+$/i.test(txt)) {
+          el.textContent = "Lv. " + bossLevel;
+        }
+        if (/^KILLS:\s*\d+$/i.test(txt)) {
+          var currentShownKills = parseInt(txt.replace(/\D/g, ""), 10);
+          if (currentShownKills > totalKills) {
+            var diff = currentShownKills - totalKills;
+            localStorage.setItem("saih_boss_total_kills", currentShownKills.toString());
+            localStorage.setItem("saih_boss_daily_kills", Math.min(MAX_DAILY_KILLS, dailyKills + diff).toString());
+          }
+        }
+      }
+    });
+
+    var bossHpLabel = Array.from(document.querySelectorAll("div, span")).find(function (el) {
+      return el.children.length === 0 && el.textContent.trim() === "BOSS HP";
+    });
+
+    if (bossHpLabel && bossHpLabel.parentElement) {
+      var infoBanner = document.getElementById("saih-boss-meta-bar");
+      if (!infoBanner) {
+        infoBanner = document.createElement("div");
+        infoBanner.id = "saih-boss-meta-bar";
+        infoBanner.style.cssText =
+          "display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:rgba(0,240,255,0.08); border:1px solid rgba(0,240,255,0.35); border-radius:8px; padding:8px 10px; margin:8px 0; font-size:13px; color:#e2e8f0;";
+        bossHpLabel.parentElement.parentElement.insertBefore(infoBanner, bossHpLabel.parentElement);
+      }
+
+      var isLocked = dailyKills >= MAX_DAILY_KILLS;
+      infoBanner.innerHTML =
+        "<span>📅 Day " + slotData.dayNum + "/7 • Next: <strong>" + getNextRotationText() + "</strong></span>" +
+        "<span style='color:" + (isLocked ? "#f43f5e" : "#4ade80") + "; font-weight:800;'>" +
+        "DAILY KILLS: " + dailyKills + "/" + MAX_DAILY_KILLS + (isLocked ? " (LOCKED)" : "") +
+        "</span>";
+
+      document.querySelectorAll("button").forEach(function (btn) {
+        if (btn.textContent && btn.textContent.indexOf("FIRE (") !== -1) {
+          if (isLocked) {
+            btn.disabled = true;
+            btn.style.opacity = "0.45";
+            btn.style.cursor = "not-allowed";
+            btn.textContent = "DAILY LIMIT REACHED (3/3)";
+          }
+        }
+      });
+    }
+  }
+
+  setInterval(enforceBossSystem, 1000);
+})();
+</script>
 
 </html>
