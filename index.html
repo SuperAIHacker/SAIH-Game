@@ -993,4 +993,83 @@
     })();
   </script>
 </body>
+<!-- SAIH v2.2 GLOBAL +50% SCALE & EN PATCH -->
+<style id="saih-scale-50-patch">
+  body { font-size: 22px !important; }
+  .brand { font-size: 22px !important; }
+  .brand span { font-size: 16px !important; padding: 2px 7px !important; }
+  .vip-badge, .sfx-btn { font-size: 15px !important; padding: 5px 11px !important; }
+
+  .live-bar { font-size: 17px !important; padding: 9px 14px !important; }
+  .live-text { max-width: 74% !important; }
+  .live-toggle { font-size: 14px !important; padding: 5px 10px !important; }
+
+  main { padding: 14px 14px 115px !important; max-width: 520px !important; }
+  .rank-pill { font-size: 17px !important; padding: 4px 14px !important; }
+  .points-val { font-size: 62px !important; line-height: 1.08 !important; }
+  .sub-stats { font-size: 17px !important; flex-wrap: wrap !important; gap: 6px !important; }
+
+  .diff-btn { font-size: 14px !important; padding: 9px 2px !important; }
+  .oc-btn { font-size: 17px !important; padding: 11px 4px !important; }
+  .combo-badge { font-size: 17px !important; }
+
+  .orb-ico-big { font-size: 68px !important; }
+  .orb-val { font-size: 23px !important; }
+  .orb > div:nth-child(3) { font-size: 16px !important; }
+  .orb > div:nth-child(5) { font-size: 14px !important; }
+
+  .meter-head { font-size: 17px !important; }
+  .meter-bar-bg, .bar-bg { height: 15px !important; }
+  .energy-head { font-size: 18px !important; }
+
+  .card h3 { font-size: 19px !important; }
+  .card p { font-size: 17px !important; line-height: 1.45 !important; }
+  .btn { font-size: 19px !important; padding: 13px 10px !important; }
+  .input-box { font-size: 19px !important; padding: 12px !important; }
+
+  .chat-tab { font-size: 16px !important; padding: 10px 4px !important; }
+  .chat-feed { height: 175px !important; }
+  .chat-feed.expanded { height: 360px !important; }
+  .chat-msg { font-size: 17px !important; padding: 8px 10px !important; }
+  .chat-msg b { font-size: 16px !important; }
+
+  .squad-btn { font-size: 16px !important; padding: 10px 6px !important; }
+  .lb-row { font-size: 17px !important; padding: 9px 0 !important; }
+  .vote-btn { font-size: 17px !important; padding: 13px 8px !important; }
+  .fx-pop { font-size: 28px !important; }
+
+  nav { padding: 9px 4px !important; }
+  .nav-item { font-size: 15px !important; gap: 4px !important; }
+  .nav-item span.ico-nav { font-size: 33px !important; }
+  #toast { top: 72px !important; font-size: 17px !important; padding: 11px 18px !important; }
+
+  /* Perbesar inline font-size pada daftar Rig, Market, dan P2P */
+  #rigList > div, #hybridMarketList > div, #wardrobeBar, #p2pFeed > div { font-size: 16px !important; }
+  #tab-raid span[style*="font-size:11px"], #tab-earn p[style*="font-size:11px"] { font-size: 15px !important; }
+</style>
+
+<script id="saih-en-toast-patch">
+(function() {
+  const map = {
+    "Semua 7 portal vote hari ini sudah selesai!": "All 7 daily voting portals completed!",
+    "Sweep bonus hari ini sudah diklaim.": "Today's sweep bonus has already been claimed.",
+    "Gas vote 7 portal + sweep bonus!": "Let's clear all 7 voting portals + sweep bonus!",
+    "Siapkan energi untuk World Boss Raid.": "Save your Cyber Energy for the World Boss Raid."
+  };
+  const fix = (el) => {
+    if (!el || !el.textContent) return;
+    let t = el.textContent;
+    if (t.includes("Selesaikan ") && t.includes(" vote dulu.")) {
+      el.textContent = t.replace("Selesaikan ", "Complete ").replace(" vote dulu.", " votes first.");
+      return;
+    }
+    for (const [id, en] of Object.entries(map)) {
+      if (t.includes(id)) { el.textContent = t.replace(id, en); break; }
+    }
+  };
+  const obs = new MutationObserver((muts) => muts.forEach((m) => m.addedNodes.forEach(fix) || fix(m.target)));
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+
 </html>
