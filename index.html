@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SAIH Cyber Tap v2.1 | Quantum Overlord</title>
+  <title>SAIH Cyber Tap v2.2 | Quantum Overlord</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -12,138 +12,162 @@
       --bg: #05080f; --panel: #0c1322; --panel-2: #121c33;
       --cyan: #00f3ff; --purple: #9d4edd; --green: #00ff88;
       --amber: #ffb703; --red: #ff2a5f; --text: #e6f1ff;
-      --muted: #8ea0c2; --border: rgba(0, 243, 255, 0.35);
+      --muted: #8ea0c2; --border: rgba(0, 243, 255, 0.32);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     body {
       margin: 0; padding: 0;
-      background: radial-gradient(circle at top, #0d182e 0%, var(--bg) 65%);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(0, 243, 255, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 30%, rgba(157, 78, 221, 0.12), transparent 40%),
+        var(--bg);
       color: var(--text); font-family: 'Courier New', Courier, monospace;
       min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
-      font-size: 16px;
+      font-size: 15px;
     }
     header {
-      padding: 14px 16px; background: rgba(12, 19, 34, 0.94);
-      border-bottom: 2px solid var(--border); display: flex;
-      justify-content: space-between; align-items: center;
-      position: sticky; top: 0; z-index: 50; backdrop-filter: blur(8px);
+      padding: 12px 14px; background: rgba(10, 16, 30, 0.94);
+      border-bottom: 1.5px solid var(--border); display: flex;
+      justify-content: space-between; align-items: center; gap: 8px;
+      position: sticky; top: 0; z-index: 50; backdrop-filter: blur(10px);
     }
-    .brand { font-weight: 900; font-size: 18px; color: var(--cyan); letter-spacing: 1px; text-shadow: 0 0 8px var(--cyan); }
-    .brand span { color: var(--green); font-size: 13px; border: 1.5px solid var(--green); padding: 2px 7px; border-radius: 6px; margin-left: 6px; text-shadow: 0 0 6px var(--green); }
-    .vip-badge { font-size: 13px; padding: 5px 12px; border-radius: 999px; background: rgba(157, 78, 221, 0.25); border: 1.5px solid var(--purple); color: #e0aaff; font-weight: 900; text-shadow: 0 0 8px var(--purple); }
-    .vip-badge.active { background: rgba(0, 255, 136, 0.22); border-color: var(--green); color: var(--green); box-shadow: 0 0 14px rgba(0,255,136,0.5); }
-    
-    .live-bar { background: #080d18; border-bottom: 1.5px solid rgba(0,243,255,0.22); padding: 8px 14px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
-    .live-text { color: var(--green); font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 76%; text-shadow: 0 0 6px var(--green); }
-    .live-toggle { background: transparent; border: 1.5px solid var(--cyan); color: var(--cyan); font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 6px; cursor: pointer; font-family: inherit; text-shadow: 0 0 5px var(--cyan); }
-    
-    main { flex: 1; padding: 14px 16px 100px; max-width: 480px; width: 100%; margin: 0 auto; }
+    .brand { font-weight: 900; font-size: 16px; color: var(--cyan); letter-spacing: 0.8px; text-shadow: 0 0 10px rgba(0,243,255,0.65); }
+    .brand span { color: var(--green); font-size: 11px; border: 1px solid var(--green); padding: 1px 6px; border-radius: 6px; margin-left: 5px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .vip-badge { font-size: 11px; padding: 4px 10px; border-radius: 999px; background: rgba(157, 78, 221, 0.22); border: 1px solid var(--purple); color: #e9c4ff; font-weight: 900; white-space: nowrap; }
+    .vip-badge.active { background: rgba(0, 255, 136, 0.2); border-color: var(--green); color: var(--green); box-shadow: 0 0 12px rgba(0,255,136,0.4); }
+    .sfx-btn { background: rgba(12,19,34,0.9); border: 1px solid var(--border); color: var(--cyan); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 900; cursor: pointer; font-family: inherit; }
+    .sfx-btn.muted { border-color: rgba(255,42,95,0.6); color: #ff7597; }
+
+    .live-bar { background: #070c16; border-bottom: 1px solid rgba(0,243,255,0.18); padding: 7px 14px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .live-text { color: var(--green); font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 78%; }
+    .live-toggle { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); font-size: 10px; font-weight: 900; padding: 3px 9px; border-radius: 6px; cursor: pointer; font-family: inherit; }
+
+    main { flex: 1; padding: 12px 14px 96px; max-width: 490px; width: 100%; margin: 0 auto; }
     .tab-page { display: none; }
     .tab-page.active { display: block; }
-    
-    /* BIG SCORE CARD */
-    .score-card { background: var(--panel); border: 1.5px solid var(--border); border-radius: 16px; padding: 18px; text-align: center; margin-bottom: 14px; box-shadow: 0 0 20px rgba(0,243,255,0.12); }
-    .rank-pill { display: inline-block; font-size: 13px; font-weight: 900; color: var(--amber); border: 1.5px solid rgba(255,183,3,0.5); padding: 3px 14px; border-radius: 999px; margin-bottom: 8px; text-shadow: 0 0 8px rgba(255,183,3,0.5); }
-    .points-val { font-size: 46px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 16px rgba(0,243,255,0.65); letter-spacing: 0.5px; }
-    .sub-stats { display: flex; justify-content: space-around; margin-top: 10px; font-size: 13px; font-weight: bold; color: var(--muted); border-top: 1.5px solid rgba(255,255,255,0.08); padding-top: 10px; }
-    .sub-stats b { color: var(--cyan); font-size: 14px; }
-    
-    /* BIG OVERCLOCK & COMBO */
-    .oc-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-    .oc-btn { background: var(--panel); border: 1.5px solid var(--border); color: var(--muted); padding: 10px 4px; border-radius: 10px; font-weight: 900; font-size: 13px; cursor: pointer; font-family: inherit; transition: all 0.12s; }
-    .oc-btn.active { background: rgba(0, 243, 255, 0.22); border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 14px rgba(0,243,255,0.35); text-shadow: 0 0 6px var(--cyan); }
-    .combo-badge { text-align: center; font-size: 13px; font-weight: 900; color: #34d399; margin: 6px 0 10px; text-shadow: 0 0 8px rgba(52,211,153,0.4); }
-    
-    /* 2X LARGER ORBS & ELECTRIC NEON */
-    .dual-arena { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0 16px; padding: 16px 12px; border-radius: 20px; background: radial-gradient(circle at center, rgba(14,165,233,0.22), rgba(15,23,42,0.6)); border: 1.5px solid rgba(56,189,248,0.38); }
-    .orb { position: relative; aspect-ratio: 1 / 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.07s cubic-bezier(0.175, 0.885, 0.32, 1.275); overflow: hidden; }
-    .orb:active { transform: scale(0.88); }
-    
+
+    .score-card { background: linear-gradient(180deg, rgba(18,28,51,0.95), rgba(10,16,30,0.95)); border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; text-align: center; margin-bottom: 12px; box-shadow: 0 0 24px rgba(0,243,255,0.12); }
+    .rank-pill { display: inline-block; font-size: 12px; font-weight: 900; color: var(--amber); border: 1px solid rgba(255,183,3,0.55); background: rgba(255,183,3,0.08); padding: 3px 12px; border-radius: 999px; margin-bottom: 6px; }
+    .points-val { font-size: 42px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgba(0,243,255,0.65); }
+    .sub-stats { display: flex; justify-content: space-around; margin-top: 10px; font-size: 12px; color: var(--muted); border-top: 1px solid rgba(255,255,255,0.08); padding-top: 9px; }
+    .sub-stats b { color: var(--cyan); }
+
+    /* DIFFICULTY SELECTOR */
+    .diff-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
+    .diff-btn { background: var(--panel); border: 1px solid rgba(255,255,255,0.14); color: var(--muted); padding: 7px 2px; border-radius: 9px; font-size: 10px; font-weight: 900; cursor: pointer; font-family: inherit; }
+    .diff-btn.active { border-color: var(--amber); color: var(--amber); background: rgba(255,183,3,0.16); box-shadow: 0 0 10px rgba(255,183,3,0.28); }
+
+    .oc-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 10px; }
+    .oc-btn { background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 9px 4px; border-radius: 10px; font-weight: 900; font-size: 12px; cursor: pointer; font-family: inherit; }
+    .oc-btn.active { background: rgba(0, 243, 255, 0.2); border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 12px rgba(0,243,255,0.35); }
+    .combo-badge { text-align: center; font-size: 12px; font-weight: 900; color: var(--green); margin: 4px 0 8px; }
+
+    /* DUAL ORBS + GLOW */
+    .dual-arena {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0 14px; padding: 16px 12px;
+      border-radius: 22px;
+      background: radial-gradient(circle at 25% 50%, rgba(0,243,255,0.16), transparent 55%),
+                  radial-gradient(circle at 75% 50%, rgba(255,183,3,0.16), transparent 55%),
+                  rgba(10, 16, 30, 0.85);
+      border: 1.5px solid rgba(0,243,255,0.34);
+    }
+    .orb {
+      position: relative; aspect-ratio: 1 / 1; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 0.08s ease; overflow: visible;
+    }
+    .orb:active, .orb.hit { transform: scale(0.91); }
     .orb-pts {
-      background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7 55%, #0f172a 92%);
-      border: 3px solid #7dd3fc;
-      box-shadow: 0 0 38px rgba(56,189,248,0.75), inset 0 0 22px rgba(186,230,253,0.5);
-      animation: glowCyan 1.8s infinite ease-in-out;
+      background: radial-gradient(circle at 30% 25%, #67e8f9, #0284c7 55%, #071326 95%);
+      border: 3px solid #a5f3fc;
+      animation: pulseCyan 2.1s infinite ease-in-out;
     }
     .orb-saih {
-      background: radial-gradient(circle at 30% 30%, #f59e0b, #9333ea 60%, #1e1b4b 92%);
+      background: radial-gradient(circle at 30% 25%, #fef08a, #d97706 48%, #6b21a8 84%, #120b24 98%);
       border: 3px solid #fde047;
-      box-shadow: 0 0 38px rgba(245,158,11,0.75), inset 0 0 22px rgba(254,240,138,0.5);
-      animation: glowGold 1.8s infinite ease-in-out 0.9s;
+      animation: pulseGold 2.1s infinite ease-in-out 0.6s;
     }
-    @keyframes glowCyan {
-      0%, 100% { box-shadow: 0 0 28px rgba(56,189,248,0.65), inset 0 0 18px rgba(186,230,253,0.45); }
-      50% { box-shadow: 0 0 46px rgba(56,189,248,1), inset 0 0 28px rgba(186,230,253,0.75); }
+    @keyframes pulseCyan {
+      0%, 100% { box-shadow: 0 0 24px rgba(0,243,255,0.6), inset 0 0 18px rgba(255,255,255,0.35); }
+      50% { box-shadow: 0 0 46px rgba(0,243,255,1), 0 0 70px rgba(2,132,199,0.45), inset 0 0 26px rgba(255,255,255,0.65); }
     }
-    @keyframes glowGold {
-      0%, 100% { box-shadow: 0 0 28px rgba(245,158,11,0.65), inset 0 0 18px rgba(254,240,138,0.45); }
-      50% { box-shadow: 0 0 46px rgba(245,158,11,1), inset 0 0 28px rgba(254,240,138,0.75); }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 24px rgba(255,183,3,0.62), inset 0 0 18px rgba(255,255,255,0.35); }
+      50% { box-shadow: 0 0 46px rgba(255,224,102,1), 0 0 70px rgba(157,78,221,0.5), inset 0 0 26px rgba(255,255,255,0.65); }
     }
-    .orb-ico-big { font-size: 42px; filter: drop-shadow(0 0 12px currentColor); margin-bottom: 2px; }
-    .orb-val { font-size: 18px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; margin-top: 3px; text-shadow: 0 0 6px #000; }
-    
-    /* 2 METERS: HEAT & BLAZZ OVERDRIVE */
-    .meter-row { margin-bottom: 10px; }
-    .meter-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 900; margin-bottom: 4px; }
-    .meter-bar-bg { width: 100%; height: 12px; background: #060a12; border-radius: 999px; overflow: hidden; border: 1.5px solid rgba(255,255,255,0.08); }
-    .meter-fill-heat { height: 100%; background: linear-gradient(90deg, #f97316, #ef4444); width: 0%; transition: width 0.15s ease; box-shadow: 0 0 10px #ef4444; }
-    .meter-fill-blazz { height: 100%; background: linear-gradient(90deg, #a855f7, var(--cyan)); width: 0%; transition: width 0.15s ease; box-shadow: 0 0 10px var(--cyan); }
-    .blazz-active { animation: blinkBlazz 0.6s infinite alternate; }
-    @keyframes blinkBlazz { from { opacity: 0.8; } to { opacity: 1; filter: brightness(1.2); } }
-    
-    .energy-box, .card { background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 0 14px rgba(0,0,0,0.3); }
-    .card h3 { margin: 0 0 8px; font-size: 14px; font-weight: 900; color: var(--cyan); display: flex; justify-content: space-between; align-items: center; text-shadow: 0 0 6px var(--cyan); }
-    .card p { margin: 0 0 10px; font-size: 13px; color: var(--muted); line-height: 1.4; }
-    
-    .btn { width: 100%; padding: 12px; border-radius: 10px; border: 1.5px solid var(--cyan); background: rgba(0,243,255,0.16); color: var(--cyan); font-weight: 900; font-size: 14px; cursor: pointer; font-family: inherit; text-shadow: 0 0 6px var(--cyan); }
+    .orb-ico-big { font-size: 46px; line-height: 1; filter: drop-shadow(0 0 14px rgba(255,255,255,0.85)); margin-bottom: 4px; }
+    .orb-val { font-size: 16px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 2px 6px rgba(0,0,0,0.85); }
+    .orb-ring {
+      position: absolute; inset: -6px; border-radius: 50%; pointer-events: none;
+      border: 2px solid rgba(255,255,255,0.75); opacity: 0;
+    }
+    .orb-ring.active { animation: ringBurst 0.45s ease-out forwards; }
+    @keyframes ringBurst {
+      0% { transform: scale(0.92); opacity: 0.95; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+
+    .meter-row { margin-bottom: 9px; }
+    .meter-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 900; margin-bottom: 4px; }
+    .meter-bar-bg, .bar-bg { width: 100%; height: 11px; background: #060b14; border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+    .meter-fill-heat { height: 100%; background: linear-gradient(90deg, #f97316, #ef4444); width: 0%; transition: width 0.15s ease; }
+    .meter-fill-blazz { height: 100%; background: linear-gradient(90deg, #a855f7, var(--cyan)); width: 0%; transition: width 0.15s ease; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--green)); width: 100%; transition: width 0.2s ease; }
+    .energy-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 900; margin-bottom: 5px; }
+
+    .energy-box, .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 11px; }
+    .card h3 { margin: 0 0 8px; font-size: 13px; font-weight: 900; color: var(--cyan); display: flex; justify-content: space-between; align-items: center; }
+    .card p { margin: 0 0 9px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    .btn { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--cyan); background: rgba(0,243,255,0.14); color: var(--cyan); font-weight: 900; font-size: 13px; cursor: pointer; font-family: inherit; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-green { border-color: var(--green); background: rgba(0,255,136,0.16); color: var(--green); text-shadow: 0 0 6px var(--green); }
-    .btn-purple { border-color: var(--purple); background: rgba(157,78,221,0.2); color: #e0aaff; text-shadow: 0 0 6px var(--purple); }
-    .btn-amber { border-color: var(--amber); background: rgba(255,183,3,0.18); color: var(--amber); text-shadow: 0 0 6px var(--amber); }
+    .btn-green { border-color: var(--green); background: rgba(0,255,136,0.14); color: var(--green); }
+    .btn-purple { border-color: var(--purple); background: rgba(157,78,221,0.18); color: #e9c4ff; }
+    .btn-amber { border-color: var(--amber); background: rgba(255,183,3,0.16); color: var(--amber); }
     .btn-done { background: #10b981 !important; color: #022c22 !important; border-color: #a7f3d0 !important; }
-    .input-box { width: 100%; padding: 11px; border-radius: 10px; border: 1.5px solid var(--border); background: #060b14; color: var(--text); font-family: inherit; font-size: 14px; margin-bottom: 8px; }
-    
-    /* EXPANDABLE CHAT */
-    .chat-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 10px; }
-    .chat-tab { background: #131f30; border: 1.5px solid #263849; color: #94a3b8; padding: 9px; border-radius: 8px; font-size: 13px; font-weight: 900; cursor: pointer; }
-    .chat-tab.active { background: #083344; border-color: var(--cyan); color: var(--cyan); text-shadow: 0 0 5px var(--cyan); }
-    .chat-feed { height: 130px; transition: height 0.25s ease-in-out; overflow-y: auto; background: #050a10; border: 1.5px solid #172334; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
-    .chat-feed.expanded { height: 340px; }
-    .chat-msg { background: #111d2c; border-left: 3.5px solid var(--cyan); padding: 7px 10px; border-radius: 6px; font-size: 13px; line-height: 1.4; }
-    
-    /* VOTE GRID */
-    .vote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .vote-btn { padding: 14px 10px; border-radius: 12px; border: 1.5px solid #0284c7; background: rgba(56,189,248,0.12); color: #fff; font-family: inherit; font-weight: 900; font-size: 13px; cursor: pointer; text-shadow: 0 0 5px #0284c7; }
-    .vote-btn.voted { border-color: #10b981; background: rgba(16,185,129,0.22); color: #34d399; text-shadow: 0 0 6px #10b981; }
-    
-    /* FX EFFECTS */
-    .fx-pop { position: fixed; z-index: 9999; pointer-events: none; font-weight: 900; font-size: 20px; animation: popUp 0.75s ease-out forwards; text-shadow: 0 0 8px #000; }
-    @keyframes popUp { 0% { opacity: 1; transform: translateY(0) scale(0.95); } 100% { opacity: 0; transform: translateY(-60px) scale(1.35); } }
-    
-    .fx-rocket { position: fixed; left: -120px; top: 68%; z-index: 9999; pointer-events: none; font-size: 42px; font-weight: 900; color: #fde047; text-shadow: 0 0 14px #f59e0b; animation: flyJet 1.2s ease-out forwards; }
-    @keyframes flyJet { 0% { opacity: 1; transform: rotate(-18deg); } 100% { opacity: 0; left: 110%; top: 18%; transform: rotate(-18deg) scale(1.35); } }
-    
-    .fx-hammer { position: fixed; z-index: 9999; pointer-events: none; font-size: 38px; animation: hammerHit 0.45s ease-out forwards; }
-    @keyframes hammerHit { 0% { transform: rotate(-45deg) scale(0.8); opacity: 1; } 50% { transform: rotate(25deg) scale(1.4); opacity: 1; } 100% { transform: translateY(-35px) rotate(0deg) scale(1); opacity: 0; } }
-    
-    /* GIANT BOTTOM NAV BAR */
-    nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(10,16,28,0.96); border-top: 2px solid var(--border); display: grid; grid-template-columns: repeat(5,1fr); padding: 8px 4px; z-index: 60; backdrop-filter: blur(10px); }
-    .nav-item { background: transparent; border: none; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 900; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
-    .nav-item span.ico-nav { font-size: 26px; filter: drop-shadow(0 0 4px var(--muted)); transition: transform 0.15s; }
+    .input-box { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: #060b14; color: var(--text); font-family: inherit; font-size: 13px; margin-bottom: 8px; }
+
+    .chat-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-bottom: 8px; }
+    .chat-tab { background: #111b2c; border: 1px solid #24364d; color: #94a3b8; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 900; cursor: pointer; font-family: inherit; }
+    .chat-tab.active { background: rgba(0,243,255,0.14); border-color: var(--cyan); color: var(--cyan); }
+    .chat-feed { height: 135px; overflow-y: auto; background: #050a12; border: 1px solid #18263a; border-radius: 10px; padding: 9px; display: flex; flex-direction: column; gap: 7px; margin-bottom: 8px; transition: height 0.22s ease; }
+    .chat-feed.expanded { height: 320px; }
+    .chat-msg { background: #0f1a2b; border-left: 3px solid var(--cyan); padding: 6px 9px; border-radius: 6px; font-size: 12px; }
+
+    .squad-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .squad-btn { background: #09101d; border: 1px solid rgba(255,255,255,0.14); color: var(--muted); padding: 8px; border-radius: 8px; font-size: 11px; font-weight: 900; cursor: pointer; font-family: inherit; }
+    .squad-btn.selected { border-color: var(--green); color: var(--green); background: rgba(0,255,136,0.12); }
+    .lb-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px; }
+
+    .vote-toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 9px; }
+    .vote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .vote-btn { padding: 11px 8px; border-radius: 10px; border: 1px solid rgba(0,243,255,0.35); background: rgba(0,243,255,0.08); color: #fff; font-family: inherit; font-weight: 900; font-size: 12px; cursor: pointer; text-align: center; }
+    .vote-btn.voted { border-color: var(--green); background: rgba(0,255,136,0.18); color: var(--green); }
+
+    .fx-pop { position: fixed; z-index: 9999; pointer-events: none; font-weight: 900; font-size: 19px; animation: popUp 0.72s ease-out forwards; text-shadow: 0 2px 8px #000; }
+    @keyframes popUp { 0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); } 100% { opacity: 0; transform: translate(-50%, -64px) scale(1.25); } }
+
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(8,14,26,0.96); border-top: 1.5px solid var(--border); display: grid; grid-template-columns: repeat(5,1fr); padding: 7px 4px; z-index: 60; backdrop-filter: blur(10px); }
+    .nav-item { background: transparent; border: none; color: var(--muted); font-family: inherit; font-size: 10px; font-weight: 900; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .nav-item span.ico-nav { font-size: 22px; transition: transform 0.15s; }
     .nav-item.active { color: var(--cyan); }
-    .nav-item.active span.ico-nav { filter: drop-shadow(0 0 10px var(--cyan)); transform: scale(1.15); }
-    
-    #toast { position: fixed; top: 65px; left: 50%; transform: translateX(-50%); background: #0d1b33; border: 2px solid var(--green); color: var(--green); padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 900; z-index: 100; display: none; max-width: 90%; text-align: center; box-shadow: 0 0 15px rgba(0,255,136,0.4); }
+    .nav-item.active span.ico-nav { transform: scale(1.14); filter: drop-shadow(0 0 8px var(--cyan)); }
+
+    #toast { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); background: #0c1b30; border: 1.5px solid var(--green); color: var(--green); padding: 9px 16px; border-radius: 10px; font-size: 12px; font-weight: 900; z-index: 120; display: none; max-width: 92%; text-align: center; box-shadow: 0 0 18px rgba(0,255,136,0.35); }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">SAIH CYBER TAP <span>v2.1</span></div>
-    <div id="vipBadge" class="vip-badge">STANDARD NODE</div>
+    <div class="brand">SAIH CYBER TAP <span>v2.2</span></div>
+    <div class="header-actions">
+      <button id="muteToggleBtn" class="sfx-btn" type="button">🔊 SFX</button>
+      <div id="vipBadge" class="vip-badge">STANDARD</div>
+    </div>
   </header>
 
   <div class="live-bar">
-    <div id="liveFeedText" class="live-text">NET: Quantum Node v2.1 Online • $SAIH Ready</div>
+    <div id="liveFeedText" class="live-text">NET: Quantum Node v2.2 Online • Difficulty Boost Active</div>
     <button id="toggleLiveBtn" class="live-toggle" type="button">HIDE</button>
   </div>
 
@@ -162,6 +186,15 @@
         </div>
       </div>
 
+      <!-- DIFFICULTY TIERS -->
+      <div class="diff-row">
+        <button class="diff-btn active" data-diff="easy" type="button">EASY 0.9x</button>
+        <button class="diff-btn" data-diff="normal" type="button">NORM 1.0x</button>
+        <button class="diff-btn" data-diff="hard" type="button">HARD 1.35x</button>
+        <button class="diff-btn" data-diff="overlord" type="button">LORD 1.8x</button>
+        <button class="diff-btn" data-diff="nightmare" type="button">NIGHT 2.5x</button>
+      </div>
+
       <div class="oc-row">
         <button class="oc-btn active" data-oc="1" type="button">1x NORM</button>
         <button class="oc-btn" data-oc="2" type="button">2x OC</button>
@@ -169,7 +202,6 @@
         <button class="oc-btn" data-oc="10" type="button">10x OC</button>
       </div>
 
-      <!-- 2 BARS: HEAT & BLAZZ OVERDRIVE -->
       <div class="card" style="padding:10px 12px;margin-bottom:10px;">
         <div class="meter-row">
           <div class="meter-head"><span style="color:#f97316;">🔥 CORE HEAT <span id="heatStatus">NORMAL</span></span><span id="heatVal">0%</span></div>
@@ -181,20 +213,22 @@
         </div>
       </div>
 
-      <div id="comboBadge" class="combo-badge">🔥 RHYTHM COMBO: 1.00x</div>
+      <div id="comboBadge" class="combo-badge">🔥 RHYTHM COMBO: 1.00x (0 HITS)</div>
 
       <div class="dual-arena">
         <div id="orbPtsBtn" class="orb orb-pts">
+          <div id="ringPts" class="orb-ring"></div>
           <div class="orb-ico-big">⚡</div>
-          <div style="font-size:12px;font-weight:900;">CYBER PTS</div>
+          <div style="font-size:11px;font-weight:900;">CYBER PTS</div>
           <div id="orbPtsVal" class="orb-val">0</div>
-          <div style="font-size:10px;opacity:.85;font-weight:bold;">TAP NODE</div>
+          <div style="font-size:10px;opacity:.9;font-weight:bold;">TAP NODE</div>
         </div>
         <div id="orbSaihBtn" class="orb orb-saih">
+          <div id="ringSaih" class="orb-ring"></div>
           <div id="pickaxeIcon" class="orb-ico-big">⛏️</div>
-          <div style="font-size:12px;font-weight:900;">$SAIH CORE</div>
+          <div style="font-size:11px;font-weight:900;">$SAIH CORE</div>
           <div id="orbSaihVal" class="orb-val">0.0000</div>
-          <div style="font-size:10px;opacity:.85;font-weight:bold;">EXTRACT</div>
+          <div style="font-size:10px;opacity:.9;font-weight:bold;">EXTRACT</div>
         </div>
       </div>
 
@@ -205,21 +239,20 @@
 
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <b style="color:var(--amber);font-size:14px;">🔐 DAILY QUANTUM CIPHER</b>
+          <b style="color:var(--amber);font-size:13px;">🔐 DAILY QUANTUM CIPHER</b>
           <button id="toggleCipherBtn" class="live-toggle" type="button">+25K ▼</button>
         </div>
-        <div id="cipherBody" style="display:none;margin-top:10px;">
+        <div id="cipherBody" style="display:none;margin-top:9px;">
           <p>Enter terminal code (Hint: <b>SAIH2032</b>).</p>
           <div style="display:flex;gap:6px;">
             <input id="cipherInput" class="input-box" style="margin:0;" placeholder="Enter cipher code..." />
-            <button id="claimCipherBtn" class="btn btn-green" style="width:95px;" type="button">HACK</button>
+            <button id="claimCipherBtn" class="btn btn-green" style="width:92px;" type="button">HACK</button>
           </div>
         </div>
       </div>
 
-      <!-- QUANTUM SWAP -->
       <div class="card">
-        <h3>🔄 QUANTUM DEX SWAP <span style="color:var(--amber);font-size:12px;">100K ⇄ 1 $SAIH</span></h3>
+        <h3>🔄 QUANTUM DEX SWAP <span style="color:var(--amber);font-size:11px;">100K ⇄ 1 $SAIH</span></h3>
         <div style="display:flex;gap:6px;margin-bottom:8px;">
           <input id="swapAmount" type="number" class="input-box" style="margin:0;" value="100000" />
           <button id="swapDirBtn" class="live-toggle" type="button">PTS ➔ $SAIH</button>
@@ -227,13 +260,12 @@
         <button id="swapExecBtn" class="btn btn-amber" type="button">EXECUTE SWAP</button>
       </div>
 
-      <!-- EXPANDABLE CHAT -->
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <h3>💬 SAIH LIVE NETWORK</h3>
-          <span style="color:var(--green);font-size:12px;font-weight:bold;">● 28 ONLINE</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+          <h3 style="margin:0;">💬 SAIH LIVE NETWORK</h3>
+          <span style="color:var(--green);font-size:11px;font-weight:bold;">● 28 ONLINE</span>
         </div>
-        <button id="expandChatBtn" class="btn btn-purple" style="padding:6px;font-size:12px;margin-bottom:8px;" type="button">↕ EXPAND VIEW (20+ CHATS)</button>
+        <button id="expandChatBtn" class="btn btn-purple" style="padding:6px;font-size:11px;margin-bottom:8px;" type="button">↕ EXPAND VIEW (20+ CHATS)</button>
         <div class="chat-tabs">
           <button class="chat-tab active" data-room="global" type="button">🌐 GLOBAL</button>
           <button class="chat-tab" data-room="regional" type="button">🇮🇩 REGIONAL</button>
@@ -242,7 +274,7 @@
         <div id="chatFeed" class="chat-feed"></div>
         <div style="display:flex;gap:6px;">
           <input id="chatInput" class="input-box" style="margin:0;" maxlength="160" placeholder="Write a message..." />
-          <button id="chatSendBtn" class="btn" style="width:84px;" type="button">SEND</button>
+          <button id="chatSendBtn" class="btn" style="width:80px;" type="button">SEND</button>
         </div>
       </div>
     </section>
@@ -283,7 +315,7 @@
     <section id="tab-raid" class="tab-page">
       <div class="card">
         <h3>👾 DARKNET WORLD BOSS <span style="color:var(--red);font-size:11px;">ACTIVE</span></h3>
-        <p>Every tap damages the Global Firewall Boss. Defeat it for +50,000 PTS!</p>
+        <p>Every tap on Cyber PTS orb damages the Global Firewall Boss. Defeat it for +50,000 PTS!</p>
         <div class="energy-head"><span>BOSS HP</span><span id="bossHpText">10,000,000 / 10,000,000</span></div>
         <div class="bar-bg" style="margin-bottom:8px;"><div id="bossHpFill" class="bar-fill" style="background:linear-gradient(90deg,var(--red),var(--amber));"></div></div>
         <div style="font-size:11px;color:var(--muted);">Your Raid Damage: <b id="myBossDmg" style="color:var(--cyan);">0</b></div>
@@ -296,12 +328,10 @@
         <h3>🏆 GLOBAL LIVE LEADERBOARD <span id="dbModeBadge" style="font-size:10px;color:var(--amber);">LOCAL SYNC</span></h3>
         <div id="leaderboardList"></div>
       </div>
-      
-      <!-- 10 P2P PREMIUM ACCESSORIES -->
       <div class="card">
         <h3>🌐 P2P ACCESSORY BLACK MARKET (10 PREMIUM ITEMS)</h3>
         <div id="wardrobeBar" style="margin-bottom:8px;font-size:11px;color:var(--muted);font-weight:bold;"></div>
-        <select id="p2pGearSelect" class="input-box" style="font-size:13px;"></select>
+        <select id="p2pGearSelect" class="input-box" style="font-size:12px;"></select>
         <div style="display:flex;gap:6px;">
           <input id="p2pPriceInput" type="number" step="0.01" class="input-box" placeholder="Price" />
           <select id="p2pCurrSelect" class="input-box" style="width:105px;">
@@ -348,10 +378,14 @@
       </div>
       <div class="card">
         <h3>📡 OFFICIAL $SAIH MISSIONS</h3>
-        <div id="missionList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="missionList" style="display:flex;flex-direction:column;gap:7px;"></div>
       </div>
       <div class="card">
-        <h3>🚀 DAILY VOTING MISSION <span style="color:var(--amber);">+0.5 $SAIH</span></h3>
+        <h3>🚀 DAILY VOTING MISSION <span id="voteProgressLabel" style="color:var(--amber);">0/7 VOTED</span></h3>
+        <div class="vote-toolbar">
+          <button id="openNextVoteBtn" class="btn btn-amber" type="button">▶ OPEN NEXT VOTE</button>
+          <button id="claimVoteSweepBtn" class="btn btn-green" type="button">🎁 CLAIM SWEEP (+1.5)</button>
+        </div>
         <div id="voteGrid" class="vote-grid"></div>
       </div>
       <div class="card">
@@ -369,6 +403,7 @@
     <button class="nav-item" data-tab="vault" type="button"><span class="ico-nav">💎</span>VAULT</button>
     <button class="nav-item" data-tab="earn" type="button"><span class="ico-nav">📡</span>EARN</button>
   </nav>
+
   <script>
     (() => {
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -385,9 +420,17 @@
         measurementId: "G-N7T5MCSWKC"
       };
       const SAIH_MINT = "89CGycpYxvLy5FS1kit8NrhJ5WH1TB3hCk1zFE9apump";
-      const STORAGE_KEY = "SAIH_CYBER_TAP_V21_STATE";
-      const OLD_KEY = "SAIH_CYBER_TAP_V2_STATE";
+      const STORAGE_KEY = "SAIH_CYBER_TAP_V22_STATE";
+      const OLD_KEYS = ["SAIH_CYBER_TAP_V21_STATE", "SAIH_CYBER_TAP_V2_STATE"];
       const todayKey = new Date().toISOString().slice(0, 10);
+
+      const DIFFICULTIES = {
+        easy:      { label: "EASY",      mult: 0.90, heatGain: 0.35, energyMult: 0.75, cooldown: 2.2 },
+        normal:    { label: "NORMAL",    mult: 1.00, heatGain: 0.65, energyMult: 1.00, cooldown: 1.6 },
+        hard:      { label: "HARD",      mult: 1.35, heatGain: 1.20, energyMult: 1.20, cooldown: 1.2 },
+        overlord:  { label: "OVERLORD",  mult: 1.80, heatGain: 2.00, energyMult: 1.40, cooldown: 0.9 },
+        nightmare: { label: "NIGHTMARE", mult: 2.50, heatGain: 3.10, energyMult: 1.75, cooldown: 0.6 }
+      };
 
       const SQUADS = [
         "🇮🇩 INDO SQUAD", "🇺🇸 USA SQUAD", "🌏 ASIA SQUAD", "🇪🇺 EURO SQUAD",
@@ -405,8 +448,6 @@
         { id: "sync", name: "⚡ Dual-Sync", pts: 5000, saih: 0.35, max: 10 },
         { id: "relic", name: "👑 Genesis Relic", pts: 50000, saih: 2.5, max: 5 }
       ];
-      
-      // 10 HIGH-VALUE P2P ACCESSORIES
       const GEAR = [
         { id: "visor", name: "🥽 Quantum Neon Visor (1.2M PTS)" },
         { id: "gloves", name: "🧤 Plasma Matrix Gloves (1.5M PTS)" },
@@ -426,25 +467,35 @@
         { id: "yt", label: "YOUTUBE (+15,000)", reward: 15000, url: "https://www.youtube.com/@SuperAIHacker" },
         { id: "tt", label: "TIKTOK (+15,000)", reward: 15000, url: "https://www.tiktok.com/@superaihacker" }
       ];
-      const VOTES = ["Coinscope", "CoinCatapult", "Coinvote", "CoinBuzzer", "CoinMooner", "CoinSniper", "CoinMun"];
+      // URL UNIK PER PLATFORM VOTE
+      const VOTES = [
+        { name: "Coinscope",   url: "https://www.coinscope.co/" },
+        { name: "CoinCatapult",url: "https://coincatapult.com/" },
+        { name: "Coinvote",    url: "https://coinvote.cc/" },
+        { name: "CoinBuzzer",  url: "https://coinbuzzer.com/" },
+        { name: "CoinMooner",  url: "https://coinmooner.com/" },
+        { name: "CoinSniper",  url: "https://coinsniper.net/" },
+        { name: "CoinMun",     url: "https://coinmun.com/" }
+      ];
 
       const defaultState = {
         points: 33894, saihBalance: 15.9958, energy: 500, tapLvl: 1, energyLvl: 1, regenLvl: 1, autoLvl: 0,
-        overclock: 1, shards: 0, squad: "NONE", wallet: "", isVip: false, bossDmg: 0, bossHp: 10000000,
-        cipherClaimed: false, quests: {}, votes: {}, rigs: [0, 0, 0], market: { cryo: 0, sync: 0, relic: 0 },
-        inventory: [], equipped: {}, lastSave: Date.now()
+        overclock: 1, difficulty: "easy", shards: 0, squad: "NONE", wallet: "", isVip: false,
+        bossDmg: 0, bossHp: 10000000, cipherClaimed: false, voteSweepClaimed: {},
+        quests: {}, votes: {}, rigs: [0, 0, 0], market: { cryo: 0, sync: 0, relic: 0 },
+        inventory: [], equipped: {}, muted: false, lastSave: Date.now()
       };
 
       const state = (() => {
         try {
-          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(OLD_KEY) || "null");
-          const oldBalance = parseFloat(localStorage.getItem("SAIH_EXTRACTED_BALANCE_V2") || "0") || 0;
+          const rawStr = localStorage.getItem(STORAGE_KEY) || OLD_KEYS.map(k => localStorage.getItem(k)).find(Boolean);
+          const raw = rawStr ? JSON.parse(rawStr) : null;
           return {
             ...defaultState, ...(raw || {}),
-            points: raw ? Number(raw.points || defaultState.points) : defaultState.points,
-            saihBalance: raw ? Number(raw.saihBalance || oldBalance || defaultState.saihBalance) : (oldBalance || defaultState.saihBalance),
+            difficulty: DIFFICULTIES[raw && raw.difficulty] ? raw.difficulty : "easy",
             quests: { ...(raw && raw.quests || {}) },
             votes: { ...(raw && raw.votes || {}) },
+            voteSweepClaimed: { ...(raw && raw.voteSweepClaimed || {}) },
             rigs: Array.isArray(raw && raw.rigs) ? raw.rigs : [0, 0, 0],
             market: { cryo: 0, sync: 0, relic: 0, ...(raw && raw.market || {}) },
             inventory: Array.isArray(raw && raw.inventory) ? raw.inventory : [],
@@ -454,19 +505,16 @@
       })();
 
       let db = null, comboHits = 0, comboTimer = null, swapDir = "PTS_SAIH", curRoom = "global", liveHidden = false, audioCtx = null;
-      let coreHeat = 0, blazzOverdrive = 0, isBlazzActive = false;
+      let coreHeat = 0, blazzOverdrive = 0, isBlazzActive = false, cooldownUntil = 0;
 
       const chats = {
         global: [
-          { u: "SAIH_Mod ✓", m: "Welcome to SAIH Cyber Tap v2.1!" },
+          { u: "SAIH_Mod ✓", m: "Welcome to SAIH Cyber Tap v2.2!" },
           { u: "Node_882 [VIP]", m: "Swapped 100K PTS to 1.0 $SAIH!" },
-          { u: "Garuda_Hacker", m: "Raid boss HP down 2M, let's go!" },
-          { u: "CryptoK1ng", m: "Just unlocked Sovereign Crown!" },
-          { u: "IndoNinja", m: "Siap raid malam ini klan!" },
-          { u: "ZeroCool", m: "Heat bar at 95%, ready for BLAST mode!" },
-          { u: "CyberQueen", m: "Trading Genesis Key on P2P market..." }
+          { u: "Garuda_Hacker", m: "Nightmare mode hits hard, watch Core Heat!" },
+          { u: "CryptoK1ng", m: "Unique vote links fixed — easy +0.5 $SAIH each." }
         ],
-        regional: [{ u: "Garuda_Hacker", m: "Gas vote harian +0.5 $SAIH!" }],
+        regional: [{ u: "Garuda_Hacker", m: "Gas vote 7 portal + sweep bonus!" }],
         clan: [{ u: "SyndicateLead", m: "Siapkan energi untuk World Boss Raid." }]
       };
 
@@ -477,17 +525,15 @@
 
       function saveState() {
         state.lastSave = Date.now();
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          localStorage.setItem("SAIH_EXTRACTED_BALANCE_V2", state.saihBalance.toFixed(4));
-        } catch {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
       }
       function toast(msg) {
         const el = document.getElementById("toast");
         el.textContent = msg; el.style.display = "block";
-        clearTimeout(el._t); el._t = setTimeout(() => { el.style.display = "none"; }, 2400);
+        clearTimeout(el._t); el._t = setTimeout(() => { el.style.display = "none"; }, 2300);
       }
       function sfx(type) {
+        if (state.muted) return;
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return;
@@ -495,35 +541,33 @@
           if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
           const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime;
           o.connect(g); g.connect(audioCtx.destination);
-          o.type = type === "hit" ? "triangle" : "sine";
-          o.frequency.setValueAtTime(type === "hit" ? 210 : 540, t);
-          o.frequency.exponentialRampToValueAtTime(type === "hit" ? 65 : 820, t + 0.08);
-          g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-          o.start(t); o.stop(t + 0.09);
+          if (type === "saih") {
+            o.type = "triangle"; o.frequency.setValueAtTime(840, t); o.frequency.exponentialRampToValueAtTime(1480, t + 0.11);
+          } else if (type === "blazz") {
+            o.type = "sawtooth"; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(980, t + 0.25);
+          } else {
+            o.type = "sine"; o.frequency.setValueAtTime(320, t); o.frequency.exponentialRampToValueAtTime(620, t + 0.08);
+          }
+          g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          o.start(t); o.stop(t + 0.15);
         } catch {}
       }
       function popFx(x, y, text, color) {
         const d = document.createElement("div");
         d.className = "fx-pop"; d.textContent = text; d.style.color = color;
-        d.style.left = (x || 160) + "px"; d.style.top = (y || 340) + "px";
-        document.body.appendChild(d); setTimeout(() => d.remove(), 760);
+        d.style.left = x + "px"; d.style.top = y + "px";
+        document.body.appendChild(d); setTimeout(() => d.remove(), 730);
       }
-      function launchJet(mult) {
-        const j = document.createElement("div");
-        j.className = "fx-rocket"; j.textContent = `🚀 ${mult}X`;
-        document.body.appendChild(j); setTimeout(() => j.remove(), 1250);
-      }
-      function hammerFx(x, y) {
-        const h = document.createElement("div");
-        h.className = "fx-hammer"; h.textContent = "🔨💎";
-        h.style.left = (x || 260) + "px"; h.style.top = (y || 340) + "px";
-        document.body.appendChild(h); setTimeout(() => h.remove(), 450);
+      function triggerRing(ringEl, orbEl) {
+        ringEl.classList.remove("active"); void ringEl.offsetWidth; ringEl.classList.add("active");
+        orbEl.classList.add("hit"); setTimeout(() => orbEl.classList.remove("hit"), 90);
       }
 
+      const diffCfg = () => DIFFICULTIES[state.difficulty] || DIFFICULTIES.normal;
       const maxEnergy = () => 500 + (state.energyLvl - 1) * 250;
       const regenRate = () => 1 + (state.regenLvl - 1);
       const relicMult = () => 1 + (state.market.relic || 0) * 0.5;
-      const globalMult = () => (1 + state.shards * 0.25) * (state.isVip ? 1.25 : 1) * relicMult() * (isBlazzActive ? 2.0 : 1.0);
+      const globalMult = () => (1 + state.shards * 0.25) * (state.isVip ? 1.25 : 1) * relicMult() * diffCfg().mult * (isBlazzActive ? 2.0 : 1.0);
       const comboMult = () => Math.min(3, 1 + Math.floor(comboHits / 8) * 0.25);
       const tapGain = () => Math.max(1, Math.floor(state.tapLvl * state.overclock * globalMult() * comboMult()));
       const rigRate = () => RIGS.reduce((s, r, i) => s + (state.rigs[i] || 0) * r.rate, 0) * relicMult();
@@ -553,6 +597,7 @@
         } catch {}
       }
 
+      // Offline progress
       const elapsed = Math.max(0, Math.min(10800, Math.floor((Date.now() - (state.lastSave || Date.now())) / 1000)));
       if (elapsed > 10) {
         if (state.autoLvl > 0) state.points += Math.floor(elapsed * state.autoLvl * 2 * globalMult());
@@ -560,49 +605,77 @@
         state.energy = Math.min(maxEnergy(), state.energy + elapsed * regenRate());
       }
 
-      function handleTappingHeat() {
-        const heatInc = state.overclock >= 5 ? 4 : (state.overclock >= 2 ? 2 : 0.5);
-        coreHeat = Math.min(100, coreHeat + heatInc);
+      // Heat hanya naik dari ketukan di dalam 2 orb
+      function applyOrbHeat(ocBoost) {
+        if (isBlazzActive) return;
+        const inc = (diffCfg().heatGain + (state.overclock - 1) * 0.45) * ocBoost;
+        coreHeat = Math.min(100, coreHeat + inc);
         if (coreHeat >= 100) {
-          if (!isBlazzActive) {
-            isBlazzActive = true;
-            blazzOverdrive = 100;
-            toast("🔥 BLAST OVERDRIVE ACTIVE! 2X TAP SPEED!");
-          }
+          isBlazzActive = true;
+          blazzOverdrive = 100;
+          sfx("blazz");
+          toast("⚡ BLAZZ OVERDRIVE ACTIVE (2X BOOST)!");
         }
       }
 
+      function orbCoords(orbEl, e) {
+        const rect = orbEl.getBoundingClientRect();
+        const x = e.clientX || (rect.left + rect.width / 2);
+        const y = e.clientY || (rect.top + rect.height / 2);
+        return { x, y };
+      }
+
       document.getElementById("orbPtsBtn").addEventListener("pointerdown", (e) => {
-        const cost = state.overclock;
+        if (Date.now() < cooldownUntil) return toast("❄️ Core cooling down...");
+        const cost = Math.max(1, Math.round(state.overclock * diffCfg().energyMult));
         if (state.energy < cost) return toast(`⚡ Need ${cost} Energy!`);
         comboHits++; clearTimeout(comboTimer);
-        comboTimer = setTimeout(() => { comboHits = 0; updateUI(); }, 2000);
+        comboTimer = setTimeout(() => { comboHits = 0; updateUI(); }, 2200);
+
         const g = tapGain();
         state.energy -= cost; state.points += g; state.bossDmg += g;
         state.bossHp = Math.max(0, state.bossHp - g);
-        handleTappingHeat();
+        applyOrbHeat(1.0);
         if (state.market.sync > 0) state.saihBalance += 0.0004 * state.market.sync * comboMult() * relicMult();
         if (db) db.ref("worldBoss/hp").transaction((curr) => Math.max(0, (curr || 1e7) - g)).catch(() => {});
         if (state.bossHp === 0) { state.points += 50000; state.bossHp = 10000000; toast("🎉 BOSS DEFEATED +50,000 PTS!"); }
-        sfx("tap"); popFx(e.clientX, e.clientY, `+${g}`, "#7dd3fc");
-        if (state.overclock >= 2) launchJet(state.overclock);
+
+        const pos = orbCoords(e.currentTarget, e);
+        triggerRing(document.getElementById("ringPts"), e.currentTarget);
+        sfx("pts");
+        popFx(pos.x, pos.y - 12, `⚡ +${g.toLocaleString()}`, "#67e8f9");
         updateUI(); saveState();
       });
 
       document.getElementById("orbSaihBtn").addEventListener("pointerdown", (e) => {
+        if (Date.now() < cooldownUntil) return toast("❄️ Core cooling down...");
         const gain = 0.0025 * state.overclock * globalMult();
         state.saihBalance += gain;
-        handleTappingHeat();
-        sfx("hit"); hammerFx(e.clientX, e.clientY); popFx(e.clientX, e.clientY, `+${gain.toFixed(4)}`, "#fde047");
-        if (state.overclock >= 2) launchJet(state.overclock);
+        applyOrbHeat(1.25);
+
+        const pos = orbCoords(e.currentTarget, e);
+        triggerRing(document.getElementById("ringSaih"), e.currentTarget);
+        sfx("saih");
+        popFx(pos.x, pos.y - 12, `💎 +${gain.toFixed(4)}`, "#fde047");
         updateUI(); saveState();
       });
 
-      document.querySelectorAll(".oc-btn").forEach((b) => b.addEventListener("click", () => {
-        state.overclock = parseInt(b.dataset.oc, 10);
-        launchJet(state.overclock);
+      document.querySelectorAll(".diff-btn").forEach((b) => b.addEventListener("click", () => {
+        state.difficulty = b.dataset.diff;
+        coreHeat = Math.min(coreHeat, 50);
+        toast(`🎯 Difficulty: ${diffCfg().label} (${diffCfg().mult}x)`);
         updateUI(); saveState();
       }));
+
+      document.querySelectorAll(".oc-btn").forEach((b) => b.addEventListener("click", () => {
+        state.overclock = parseInt(b.dataset.oc, 10);
+        sfx("pts"); updateUI(); saveState();
+      }));
+
+      document.getElementById("muteToggleBtn").addEventListener("click", () => {
+        state.muted = !state.muted;
+        saveState(); updateUI();
+      });
 
       document.getElementById("toggleCipherBtn").addEventListener("click", () => {
         const body = document.getElementById("cipherBody");
@@ -789,13 +862,35 @@
         if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
         if (!state.quests.inv) { state.quests.inv = true; state.points += 10000; toast("🤝 +10,000 PTS!"); updateUI(); saveState(); }
       });
+
+      // VOTE GRID DENGAN LINK UNIK + TOMBOL RINGKAS
       const vGrid = document.getElementById("voteGrid");
-      vGrid.innerHTML = VOTES.map((v) => `<button class="vote-btn" data-v="${v}" type="button">🔥 ${v}<br><small>+0.5 $SAIH</small></button>`).join("");
-      vGrid.querySelectorAll(".vote-btn").forEach((b) => b.onclick = () => {
-        const k = b.dataset.v + "_" + todayKey;
-        window.open("https://coinvote.cc", "_blank");
-        if (!state.votes[k]) { state.votes[k] = true; state.saihBalance += 0.5; toast("🚀 +0.5 $SAIH!"); updateUI(); saveState(); }
+      vGrid.innerHTML = VOTES.map((v) => `<button class="vote-btn" data-v="${v.name}" data-url="${v.url}" type="button">🔥 ${v.name}<br><small>+0.5 $SAIH</small></button>`).join("");
+      function markVote(name, url) {
+        if (tg?.openLink) tg.openLink(url); else window.open(url, "_blank", "noopener,noreferrer");
+        const k = name + "_" + todayKey;
+        if (!state.votes[k]) {
+          state.votes[k] = true; state.saihBalance += 0.5;
+          toast(`🚀 ${name} voted! +0.5 $SAIH`);
+          updateUI(); saveState();
+        }
+      }
+      vGrid.querySelectorAll(".vote-btn").forEach((b) => b.onclick = () => markVote(b.dataset.v, b.dataset.url));
+      document.getElementById("openNextVoteBtn").addEventListener("click", () => {
+        const next = VOTES.find(v => !state.votes[v.name + "_" + todayKey]);
+        if (!next) return toast("✅ Semua 7 portal vote hari ini sudah selesai!");
+        markVote(next.name, next.url);
       });
+      document.getElementById("claimVoteSweepBtn").addEventListener("click", () => {
+        const doneCount = VOTES.filter(v => !!state.votes[v.name + "_" + todayKey]).length;
+        if (doneCount < VOTES.length) return toast(`⚠️ Selesaikan ${doneCount}/${VOTES.length} vote dulu.`);
+        if (state.voteSweepClaimed[todayKey]) return toast("✅ Sweep bonus hari ini sudah diklaim.");
+        state.voteSweepClaimed[todayKey] = true;
+        state.saihBalance += 1.5;
+        toast("🎁 Sweep Bonus +1.5 $SAIH!");
+        updateUI(); saveState();
+      });
+
       document.getElementById("copyCaBtn").addEventListener("click", () => { navigator.clipboard?.writeText(SAIH_MINT).catch(() => {}); toast("📋 CA copied!"); });
 
       document.getElementById("toggleLiveBtn").addEventListener("click", function () {
@@ -813,6 +908,8 @@
 
       function updateUI() {
         const maxE = maxEnergy(), pts = Math.floor(state.points);
+        const doneVotes = VOTES.filter(v => !!state.votes[v.name + "_" + todayKey]).length;
+
         document.getElementById("pointsDisplay").textContent = pts.toLocaleString();
         document.getElementById("orbPtsVal").textContent = pts.toLocaleString();
         document.getElementById("orbSaihVal").textContent = state.saihBalance.toFixed(4);
@@ -820,11 +917,14 @@
         document.getElementById("rankPill").textContent = "RANK: " + rankTitle(pts);
         document.getElementById("statTap").textContent = "+" + tapGain();
         document.getElementById("statAuto").textContent = Math.floor(state.autoLvl * 2 * 3600 * globalMult()).toLocaleString();
-        document.getElementById("comboBadge").textContent = `🔥 RHYTHM COMBO: ${comboMult().toFixed(2)}x (${comboHits} HITS)`;
+        document.getElementById("comboBadge").textContent = `🔥 RHYTHM COMBO: ${comboMult().toFixed(2)}x (${comboHits} HITS) • ${diffCfg().label}`;
         document.getElementById("energyText").textContent = `${Math.floor(state.energy)} / ${maxE}`;
         document.getElementById("energyFill").style.width = Math.min(100, (state.energy / maxE) * 100) + "%";
-        document.getElementById("vipBadge").textContent = state.isVip ? "💎 VIP NODE (+25%)" : "STANDARD NODE";
+        document.getElementById("vipBadge").textContent = state.isVip ? "💎 VIP (+25%)" : "STANDARD";
         document.getElementById("vipBadge").classList.toggle("active", state.isVip);
+        document.getElementById("muteToggleBtn").textContent = state.muted ? "🔇 OFF" : "🔊 SFX";
+        document.getElementById("muteToggleBtn").classList.toggle("muted", state.muted);
+
         document.getElementById("lvlTap").textContent = "Lv. " + state.tapLvl;
         document.getElementById("upgTapBtn").textContent = `UPGRADE (${costOf(100, state.tapLvl).toLocaleString()} PTS)`;
         document.getElementById("lvlEnergy").textContent = "Lv. " + state.energyLvl;
@@ -833,6 +933,7 @@
         document.getElementById("upgRegenBtn").textContent = `UPGRADE (${costOf(200, state.regenLvl).toLocaleString()} PTS)`;
         document.getElementById("lvlAuto").textContent = "Lv. " + state.autoLvl;
         document.getElementById("upgAutoBtn").textContent = `UPGRADE (${costOf(500, state.autoLvl + 1).toLocaleString()} PTS)`;
+
         document.getElementById("bossHpText").textContent = `${Math.floor(state.bossHp).toLocaleString()} / 10,000,000`;
         document.getElementById("bossHpFill").style.width = (state.bossHp / 1e7) * 100 + "%";
         document.getElementById("myBossDmg").textContent = Math.floor(state.bossDmg).toLocaleString();
@@ -840,23 +941,28 @@
         document.querySelectorAll(".squad-btn").forEach((b) => b.classList.toggle("selected", b.dataset.s === state.squad));
         document.getElementById("shardCountBadge").textContent = `${state.shards} SHARDS (+${state.shards * 25}%)`;
         document.getElementById("prestigeBtn").disabled = state.points < 1e6;
+
+        document.querySelectorAll(".diff-btn").forEach((b) => b.classList.toggle("active", b.dataset.diff === state.difficulty));
         document.querySelectorAll(".oc-btn").forEach((b) => b.classList.toggle("active", +b.dataset.oc === state.overclock));
         document.querySelectorAll(".quest-btn").forEach((b) => b.classList.toggle("btn-done", !!state.quests[b.dataset.id]));
         document.querySelectorAll(".vote-btn").forEach((b) => b.classList.toggle("voted", !!state.votes[b.dataset.v + "_" + todayKey]));
-        
-        // 2 BARS UPDATE
+
+        document.getElementById("voteProgressLabel").textContent = `${doneVotes}/${VOTES.length} VOTED`;
+        const sweepBtn = document.getElementById("claimVoteSweepBtn");
+        sweepBtn.disabled = doneVotes < VOTES.length || !!state.voteSweepClaimed[todayKey];
+        sweepBtn.textContent = state.voteSweepClaimed[todayKey] ? "✅ SWEEP CLAIMED" : "🎁 CLAIM SWEEP (+1.5)";
+
+        const cooling = Date.now() < cooldownUntil;
         document.getElementById("heatFill").style.width = coreHeat + "%";
         document.getElementById("heatVal").textContent = Math.floor(coreHeat) + "%";
-        document.getElementById("heatStatus").textContent = coreHeat >= 80 ? "OVERHEAT" : "NORMAL";
-        document.getElementById("heatStatus").style.color = coreHeat >= 80 ? "var(--red)" : "#f97316";
+        document.getElementById("heatStatus").textContent = cooling ? "COOLING" : (coreHeat >= 80 ? "HOT" : "NORMAL");
+        document.getElementById("heatStatus").style.color = cooling ? "var(--cyan)" : (coreHeat >= 80 ? "var(--red)" : "#f97316");
 
         document.getElementById("blazzFill").style.width = blazzOverdrive + "%";
         document.getElementById("blazzVal").textContent = Math.floor(blazzOverdrive) + "%";
         document.getElementById("blazzStatus").textContent = isBlazzActive ? "ACTIVE (2X)" : "OFF";
         document.getElementById("blazzStatus").style.color = isBlazzActive ? "var(--cyan)" : "#7f92b0";
 
-        document.body.classList.toggle("skin-shield", !!state.equipped.shield || !!state.equipped.aegis);
-        document.body.classList.toggle("skin-plasma", !!state.equipped.plasma || !!state.equipped.booster);
         document.getElementById("pickaxeIcon").textContent = (state.equipped.key || state.equipped.blade) ? "🗡️" : "⛏️";
         document.getElementById("wardrobeBar").textContent = state.inventory.length ? "Owned: " + state.inventory.join(", ") : "No accessories yet.";
         renderRigsAndMarket();
@@ -867,14 +973,16 @@
         state.points += state.autoLvl * 2 * globalMult();
         state.saihBalance += rigRate();
 
-        // HEAT COOLING & BLAZZ DECAY
-        if (coreHeat > 0 && !isBlazzActive) coreHeat = Math.max(0, coreHeat - 1.5);
+        if (coreHeat > 0 && !isBlazzActive) {
+          coreHeat = Math.max(0, coreHeat - diffCfg().cooldown);
+        }
         if (isBlazzActive) {
-          blazzOverdrive = Math.max(0, blazzOverdrive - 4);
+          blazzOverdrive = Math.max(0, blazzOverdrive - 5);
           if (blazzOverdrive <= 0) {
             isBlazzActive = false;
             coreHeat = 0;
-            toast("❄️ BLAST OVERDRIVE ENDED — COOLING CORE...");
+            cooldownUntil = Date.now() + 3000;
+            toast("❄️ Overdrive ended — 3s thermal cooldown.");
           }
         }
         updateUI(); saveState();
@@ -884,573 +992,5 @@
       renderChat(); renderLeaderboard(null); renderP2P([]); updateUI();
     })();
   </script>
-</body>
-<script id="saih-v21-autohook-penalty">
-(function() {
-  const MAX_OVERDRIVE_DAILY = 3;
-  const BREAKDOWN_DURATION_MS = 15 * 60 * 1000; // 15 Menit rusak
-  const HC_KEY = 'saih_hardcore_state_v21';
-
-  function getHCState() {
-    const today = new Date().toDateString();
-    let data = JSON.parse(localStorage.getItem(HC_KEY) || '{}');
-    if (data.date !== today) {
-      data = { date: today, overdriveUsed: 0, brokenUntil: 0, penalties: 0 };
-      localStorage.setItem(HC_KEY, JSON.stringify(data));
-    }
-    return data;
-  }
-
-  function saveHCState(data) {
-    localStorage.setItem(HC_KEY, JSON.stringify(data));
-  }
-
-  // AUTO-HOOK: Potong saldo PTS & $SAIH langsung di localStorage & variabel global
-  function deductPlayerBalance(ptsFine, saihFine) {
-    // 1. Pindai & potong di semua key localStorage milik game SAIH
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (!key || key === HC_KEY) continue;
-      try {
-        const raw = localStorage.getItem(key);
-        if (raw && raw.startsWith('{')) {
-          const obj = JSON.parse(raw);
-          let modified = false;
-          // Cek berbagai kemungkinan nama field skor/poin
-          ['pts', 'points', 'score', 'cyberPts', 'balance'].forEach(k => {
-            if (typeof obj[k] === 'number') {
-              obj[k] = Math.max(0, obj[k] - ptsFine);
-              modified = true;
-            }
-          });
-          // Cek berbagai kemungkinan nama field token $SAIH
-          ['saih', 'saihBalance', 'token', 'tokens', 'coins'].forEach(k => {
-            if (typeof obj[k] === 'number') {
-              obj[k] = Math.max(0, +(obj[k] - saihFine).toFixed(4));
-              modified = true;
-            }
-          });
-          if (modified) {
-            localStorage.setItem(key, JSON.stringify(obj));
-          }
-        }
-      } catch (err) {}
-    }
-
-    // 2. Pindai & potong juga jika tersimpan di variabel global window
-    ['pts', 'points', 'score', 'cyberPts'].forEach(v => {
-      if (typeof window[v] === 'number') window[v] = Math.max(0, window[v] - ptsFine);
-    });
-    ['saih', 'saihBalance', 'tokens'].forEach(v => {
-      if (typeof window[v] === 'number') window[v] = Math.max(0, +(window[v] - saihFine).toFixed(4));
-    });
-    if (window.state && typeof window.state === 'object') {
-      if (typeof window.state.pts === 'number') window.state.pts = Math.max(0, window.state.pts - ptsFine);
-      if (typeof window.state.saih === 'number') window.state.saih = Math.max(0, +(window.state.saih - saihFine).toFixed(4));
-    }
-
-    // Paksa UI refresh jika fungsi render/updateUI tersedia
-    if (typeof window.updateUI === 'function') window.updateUI();
-    if (typeof window.render === 'function') window.render();
-  }
-
-  function showToast(msg) {
-    let toast = document.getElementById('saih-hc-toast');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'saih-hc-toast';
-      toast.style.cssText = `
-        position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
-        background: #991b1b; color: #fff; border: 1px solid #f87171;
-        padding: 10px 14px; border-radius: 8px; font-size: 12px; font-weight: bold;
-        z-index: 999999; box-shadow: 0 4px 20px rgba(220,38,38,0.65);
-        text-align: center; max-width: 90%; pointer-events: none;
-      `;
-      document.body.appendChild(toast);
-    }
-    toast.textContent = msg;
-    toast.style.display = 'block';
-    clearTimeout(window._hcToastTmr);
-    window._hcToastTmr = setTimeout(() => { toast.style.display = 'none'; }, 4000);
-  }
-
-  function applyPenalty(reason, ptsFine, saihFine) {
-    const state = getHCState();
-    state.penalties += 1;
-    saveHCState(state);
-    deductPlayerBalance(ptsFine, saihFine);
-    showToast(`⚠️ PENALTY: ${reason} (-${ptsFine.toLocaleString()} PTS | -${saihFine} $SAIH)`);
-  }
-
-  // AUTO-HOOK: Mencegat semua klik pada tombol OVERDRIVE, TAP NODE, & EXTRACT
-  let tapHistory = [];
-  document.addEventListener('pointerdown', function(e) {
-    const now = Date.now();
-    const state = getHCState();
-    const targetEl = e.target.closest('button, div, span');
-    const text = (targetEl?.innerText || '').toUpperCase();
-
-    // A. Cek apakah pemain mengklik area BLAZZ OVERDRIVE
-    if (text.includes('OVERDRIVE')) {
-      if (state.brokenUntil > now) {
-        e.stopImmediatePropagation();
-        e.preventDefault();
-        showToast('🔧 ENGINE BROKEN! Cannot activate Overdrive.');
-        return;
-      }
-      if (state.overdriveUsed >= MAX_OVERDRIVE_DAILY) {
-        // Lebih dari 3x -> MESIN RUSAK 15 MENIT + DENDA BESAR!
-        e.stopImmediatePropagation();
-        e.preventDefault();
-        state.brokenUntil = now + BREAKDOWN_DURATION_MS;
-        saveHCState(state);
-        applyPenalty('HYPERDRIVE OVER-LIMIT (3/3)! ENGINE DAMAGED', 10000, 0.15);
-        return;
-      }
-      // Masih punya kuota -> Catat pemakaian
-      state.overdriveUsed += 1;
-      saveHCState(state);
-      showToast(`⚡ HYPERDRIVE ACTIVATED (${state.overdriveUsed}/${MAX_OVERDRIVE_DAILY} USED TODAY)`);
-      return;
-    }
-
-    // B. Cek jika mesin sedang RUSAK saat pemain mencoba TAP / EXTRACT
-    const isMiningArea = text.includes('TAP NODE') || text.includes('EXTRACT') || text.includes('CYBER PTS') || text.includes('$SAIH CORE');
-    if (isMiningArea) {
-      if (state.brokenUntil > now) {
-        e.stopImmediatePropagation();
-        e.preventDefault();
-        const minsLeft = Math.ceil((state.brokenUntil - now) / 60000);
-        showToast(`🔧 ENGINE DAMAGED! System locked for ${minsLeft}m.`);
-        return;
-      }
-
-      // C. Anti Auto-Clicker (> 14 tap dalam 1 detik)
-      tapHistory.push(now);
-      tapHistory = tapHistory.filter(t => now - t < 1000);
-      if (tapHistory.length > 14) {
-        tapHistory = [];
-        e.stopImmediatePropagation();
-        e.preventDefault();
-        applyPenalty('AUTO-CLICKER / BOT SPEED DETECTED', 5000, 0.05);
-        return;
-      }
-
-      // D. Cek tulisan CORE HEAT di layar (jika muncul 95% - 100%)
-      const bodyText = document.body.innerText;
-      const heatMatch = bodyText.match(/CORE HEAT[^\d]*(\d+)%/i);
-      if (heatMatch && parseInt(heatMatch[1], 10) >= 98) {
-        applyPenalty('CORE OVERHEAT CRITICAL (98%+)', 2500, 0.02);
-      }
-    }
-  }, true);
-
-  // Suntikkan Panel Indikator Kuota & Status Mesin di bawah bar Overdrive
-  function updateHardcorePanel() {
-    let panel = document.getElementById('saih-hc-panel');
-    if (!panel) {
-      // Cari elemen yang berisi teks BLAZZ OVERDRIVE
-      const allDivs = Array.from(document.querySelectorAll('div'));
-      const overdriveBox = allDivs.find(el => el.children.length > 0 && el.innerText.includes('BLAZZ OVERDRIVE') && el.innerText.includes('CORE HEAT'));
-      if (overdriveBox) {
-        panel = document.createElement('div');
-        panel.id = 'saih-hc-panel';
-        panel.style.cssText = `
-          margin-top: 8px; padding: 7px 10px; border-radius: 8px;
-          background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45);
-          font-family: monospace; font-size: 11px; color: #fecaca;
-          display: flex; justify-content: space-between; align-items: center;
-        `;
-        panel.innerHTML = `<span id="hc-quota-txt"></span><span id="hc-status-txt" style="font-weight:bold;"></span>`;
-        overdriveBox.appendChild(panel);
-      }
-    }
-
-    const qEl = document.getElementById('hc-quota-txt');
-    const sEl = document.getElementById('hc-status-txt');
-    if (!qEl || !sEl) return;
-
-    const state = getHCState();
-    const left = Math.max(0, MAX_OVERDRIVE_DAILY - state.overdriveUsed);
-    qEl.textContent = `⚡ HYPERDRIVE: ${left}/${MAX_OVERDRIVE_DAILY} LEFT`;
-
-    if (state.brokenUntil > Date.now()) {
-      const sec = Math.ceil((state.brokenUntil - Date.now()) / 1000);
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      sEl.textContent = `BROKEN (${m}:${s < 10 ? '0' : ''}${s})`;
-      sEl.style.color = '#f87171';
-    } else if (left === 0) {
-      sEl.textContent = '0 LEFT (DO NOT CLICK!)';
-      sEl.style.color = '#fbbf24';
-    } else {
-      sEl.textContent = 'SYSTEM OK';
-      sEl.style.color = '#4ade80';
-    }
-  }
-
-  setInterval(updateHardcorePanel, 1000);
-})();
-</script>
-<script
-id="saih-v21-clean-energy-text">
-(function() {
-  function fixEnergyText() {
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    let node;
-    while ((node = walker.nextNode())) {
-      const val = node.nodeValue;
-      if (val && /CYBER ENERGY/i.test(val) && !/CYBER ENERGY:\s/.test(val)) {
-        node.nodeValue = val
-          .replace(/CYBER ENERGY\s*:?\s*$/i, 'CYBER ENERGY: ')
-          .replace(/CYBER ENERGY\s*:?\s*(\d)/i, 'CYBER ENERGY: $1');
-      }
-    }
-  }
-
-  fixEnergyText();
-  setInterval(fixEnergyText, 300);
-})();
-</script>
-<!-- SAIH CYBER TAP v2.1: SENSORY FX + MUTE BUTTON + BIG HERO ICONS -->
-<style id="saih-sensory-fx-style">
-  /* Efek Pendaran Aura pada Bola Energi & Ikon */
-  @keyframes saihOrbGlow {
-    0%, 100% { filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.6)); transform: scale(1); }
-    50% { filter: drop-shadow(0 0 30px rgba(168, 85, 247, 0.9)); transform: scale(1.025); }
-  }
-  .saih-glow-orb {
-    animation: saihOrbGlow 2.3s infinite ease-in-out !important;
-    transition: transform 0.08s ease-out !important;
-  }
-  .saih-glow-orb:active {
-    transform: scale(0.92) !important;
-  }
-
-  /* Perbesar Ikon Petir & Beliung Berlian di Dalam Bola Utama */
-  .saih-big-hero-icon {
-    font-size: 54px !important;
-    line-height: 1.05 !important;
-    display: inline-block !important;
-    filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.75)) !important;
-    transform: scale(1.15);
-    transition: transform 0.1s ease !important;
-  }
-
-  /* Tombol Mute / Unmute Mengambang di Pojok Kanan Atas */
-  #saih-mute-btn {
-    position: fixed;
-    top: 54px;
-    right: 12px;
-    z-index: 999999;
-    background: rgba(10, 18, 36, 0.88);
-    border: 1px solid rgba(56, 189, 248, 0.55);
-    color: #38bdf8;
-    border-radius: 999px;
-    padding: 5px 11px;
-    font-size: 13px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
-    backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-  #saih-mute-btn.is-muted {
-    border-color: rgba(248, 113, 113, 0.55);
-    color: #f87171;
-    box-shadow: none;
-  }
-
-  /* Teks Terbang Besar (+PTS / +$SAIH / ⚡ / 🚀) */
-  @keyframes saihFloatBurst {
-    0% { opacity: 1; transform: translate(-50%, 0) scale(0.75); }
-    25% { opacity: 1; transform: translate(-50%, -24px) scale(1.22); }
-    100% { opacity: 0; transform: translate(-50%, -90px) scale(0.95); }
-  }
-  .saih-fx-popup {
-    position: fixed;
-    pointer-events: none;
-    z-index: 999998;
-    font-weight: 900;
-    font-family: 'Segoe UI', Roboto, monospace, sans-serif;
-    letter-spacing: 0.6px;
-    white-space: nowrap;
-    animation: saihFloatBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    user-select: none;
-  }
-
-  /* Cincin Gelombang Kejut (Shockwave Ring) saat Tap */
-  @keyframes saihShockwave {
-    0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.2); }
-    100% { opacity: 0; transform: translate(-50%, -50%) scale(2.5); }
-  }
-  .saih-shock-ring {
-    position: fixed;
-    width: 68px;
-    height: 68px;
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 999997;
-    animation: saihShockwave 0.55s ease-out forwards;
-  }
-</style>
-
-<script id="saih-sensory-audio-engine">
-(function() {
-  // Status Mute (tersimpan otomatis di browser pemain)
-  let isMuted = localStorage.getItem('saih_audio_muted') === 'true';
-  let audioCtx = null;
-
-  function getAudio() {
-    if (isMuted) return null;
-    if (!audioCtx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) audioCtx = new Ctx();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    return audioCtx;
-  }
-
-  // 1. Buat Tombol Mute/Unmute (🔊 / 🔇)
-  function injectMuteButton() {
-    if (document.getElementById('saih-mute-btn')) return;
-    const btn = document.createElement('button');
-    btn.id = 'saih-mute-btn';
-    btn.type = 'button';
-    const updateBtnVisual = () => {
-      btn.innerHTML = isMuted ? '🔇 OFF' : '🔊 SFX';
-      btn.classList.toggle('is-muted', isMuted);
-    };
-    updateBtnVisual();
-
-    btn.addEventListener('click', function(e) {
-      e.stopPropagation();
-      isMuted = !isMuted;
-      localStorage.setItem('saih_audio_muted', String(isMuted));
-      updateBtnVisual();
-      if (!isMuted) playCyberSound('ui');
-    });
-    document.body.appendChild(btn);
-  }
-
-  // 2. Mesin Suara Elektronik Futuristik (Web Audio API)
-  function playCyberSound(type) {
-    if (isMuted) return;
-    const ctx = getAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    if (type === 'pts') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(270, now);
-      osc.frequency.exponentialRampToValueAtTime(85, now + 0.11);
-      gain.gain.setValueAtTime(0.24, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-      osc.start(now);
-      osc.stop(now + 0.12);
-    } else if (type === 'saih') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(920, now);
-      osc.frequency.exponentialRampToValueAtTime(1540, now + 0.14);
-      gain.gain.setValueAtTime(0.25, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      osc.start(now);
-      osc.stop(now + 0.15);
-    } else if (type === 'rocket') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(125, now);
-      osc.frequency.exponentialRampToValueAtTime(760, now + 0.36);
-      gain.gain.setValueAtTime(0.28, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-      osc.start(now);
-      osc.stop(now + 0.38);
-    } else {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(540, now);
-      osc.frequency.exponentialRampToValueAtTime(820, now + 0.06);
-      gain.gain.setValueAtTime(0.15, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-      osc.start(now);
-      osc.stop(now + 0.07);
-    }
-  }
-
-  // 3. Efek Visual Pendaran, Cincin Kejut, & Ikon Besar Terbang
-  function spawnVisualBurst(x, y, mode) {
-    const ring = document.createElement('div');
-    ring.className = 'saih-shock-ring';
-    ring.style.left = x + 'px';
-    ring.style.top = y + 'px';
-    ring.style.border = mode === 'saih'
-      ? '3px solid #facc15'
-      : mode === 'rocket'
-      ? '3px solid #f43f5e'
-      : '3px solid #38bdf8';
-    ring.style.boxShadow = mode === 'saih'
-      ? '0 0 20px #f59e0b'
-      : '0 0 20px #0ea5e9';
-    document.body.appendChild(ring);
-    setTimeout(() => ring.remove(), 560);
-
-    const pop = document.createElement('div');
-    pop.className = 'saih-fx-popup';
-    const offsetX = (Math.random() - 0.5) * 36;
-    pop.style.left = (x + offsetX) + 'px';
-    pop.style.top = (y - 20) + 'px';
-
-    if (mode === 'saih') {
-      pop.innerHTML = '💎 +$SAIH';
-      pop.style.fontSize = '22px';
-      pop.style.color = '#fde047';
-      pop.style.textShadow = '0 0 14px #f59e0b, 0 2px 4px #000';
-    } else if (mode === 'rocket') {
-      pop.innerHTML = '🚀 BLAZZ OVERDRIVE! 🔥';
-      pop.style.fontSize = '23px';
-      pop.style.color = '#fb7185';
-      pop.style.textShadow = '0 0 16px #e11d48, 0 2px 4px #000';
-    } else {
-      pop.innerHTML = '⚡ +PTS';
-      pop.style.fontSize = '22px';
-      pop.style.color = '#38bdf8';
-      pop.style.textShadow = '0 0 14px #0284c7, 0 2px 4px #000';
-    }
-    document.body.appendChild(pop);
-    setTimeout(() => pop.remove(), 860);
-  }
-
-  // 4. Perbesar Ikon di Dalam Bola Utama & Pasang Aura Pendaran
-  function enhanceHeroOrbs() {
-    injectMuteButton();
-    document.querySelectorAll('div, button').forEach(el => {
-      const txt = (el.innerText || '').toUpperCase();
-      if ((txt.includes('TAP NODE') || txt.includes('EXTRACT')) && el.offsetWidth > 90 && el.offsetWidth < 240) {
-        el.classList.add('saih-glow-orb');
-        // Cari elemen ikon di dalam bola tersebut (emoji petir / beliung / svg)
-        el.querySelectorAll('span, div, i, svg').forEach(child => {
-          if (child.children.length === 0 && /[⚡⛏💎]/.test(child.textContent)) {
-            child.classList.add('saih-big-hero-icon');
-          } else if (child.tagName.toLowerCase() === 'svg') {
-            child.style.transform = 'scale(1.35)';
-            child.style.filter = 'drop-shadow(0 0 12px rgba(255,255,255,0.75))';
-          }
-        });
-      }
-    });
-  }
-  setInterval(enhanceHeroOrbs, 800);
-
-  // 5. Dengarkan Semua Sentuhan Layar
-  document.addEventListener('pointerdown', function(e) {
-    if (e.target.closest('#saih-mute-btn')) return;
-    const x = e.clientX || window.innerWidth / 2;
-    const y = e.clientY || window.innerHeight / 2;
-    const target = e.target.closest('button, div');
-    const txt = (target?.innerText || '').toUpperCase();
-
-    if (txt.includes('$SAIH CORE') || txt.includes('EXTRACT')) {
-      playCyberSound('saih');
-      spawnVisualBurst(x, y, 'saih');
-      if (navigator.vibrate) navigator.vibrate(18);
-    } else if (txt.includes('CYBER PTS') || txt.includes('TAP NODE')) {
-      playCyberSound('pts');
-      spawnVisualBurst(x, y, 'pts');
-      if (navigator.vibrate) navigator.vibrate(15);
-    } else if (txt.includes('OVERDRIVE') || txt.includes('OC')) {
-      playCyberSound('rocket');
-      spawnVisualBurst(x, y, 'rocket');
-      if (navigator.vibrate) navigator.vibrate([25, 30, 45]);
-    } else if (e.target.closest('button')) {
-      playCyberSound('ui');
-    }
-  }, true);
-})();
-</script>
-<script id="saih-strict-orb-tap-patch-v2">
-(function() {
-  // 1. Matikan klik/sentuhan pada elemen melayang "BLAZZ OVERDRIVE" yang ada di tengah layar
-  function disableFloatingOverdrive() {
-    document.querySelectorAll('div, button, span').forEach(function(el) {
-      const txt = (el.innerText || '').trim().toUpperCase();
-      // Cari elemen yang hanya berisi teks BLAZZ OVERDRIVE (bukan bar status)
-      if (txt === 'BLAZZ OVERDRIVE' && !el.closest('.status-bar, .heat-bar')) {
-        el.style.pointerEvents = 'none';
-      }
-    });
-  }
-
-  // Jalankan berkala untuk menangkap elemen dinamis
-  setInterval(disableFloatingOverdrive, 500);
-  disableFloatingOverdrive();
-
-  // 2. Fungsi deteksi akurat: cek apakah koordinat sentuhan (X, Y) masuk ke dalam lingkaran 2 bola
-  function isTouchInsideTwoOrbs(clientX, clientY) {
-    // Cari semua elemen yang berpotensi menjadi 2 bola utama
-    const candidates = Array.from(document.querySelectorAll('div, button, canvas')).filter(function(el) {
-      const rect = el.getBoundingClientRect();
-      // Ukuran bola biasanya persegi sekitar 110px - 220px dan berada di bagian bawah layar
-      const isSquare = Math.abs(rect.width - rect.height) < 25;
-      const isRightSize = rect.width >= 100 && rect.width <= 230;
-      const isLowerScreen = rect.top > window.innerHeight * 0.45;
-      const txt = (el.innerText || '').toUpperCase();
-      const hasOrbLabel = txt.includes('CYBER PTS') || txt.includes('$SAIH CORE');
-      return (isSquare && isRightSize && isLowerScreen) || (hasOrbLabel && rect.height < 250);
-    });
-
-    for (let i = 0; i < candidates.length; i++) {
-      const rect = candidates[i].getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      const radius = Math.min(rect.width, rect.height) / 2;
-
-      // Hitung jarak sentuhan dari titik tengah bola (rumus lingkaran)
-      const dx = clientX - centerX;
-      const dy = clientY - centerY;
-      if ((dx * dx + dy * dy) <= (radius * radius)) {
-        return true; // Sentuhan sah di dalam lingkaran bola
-      }
-    }
-    return false;
-  }
-
-  // 3. Cegat semua sentuhan layar di fase paling awal (window capture)
-  ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function(evtName) {
-    window.addEventListener(evtName, function(e) {
-      // Izinkan tombol menu bawah (MINE, UPGRADE, RAID, VAULT, EARN), tombol OC (1x-10x), SFX, HIDE
-      const allowedBtn = e.target.closest('nav, .nav, .bottom-nav, button, a, input, select');
-      if (allowedBtn) {
-        const btnText = (allowedBtn.innerText || '').toUpperCase();
-        // Blokir jika tombol tersebut adalah trigger Overdrive
-        if (btnText.includes('BLAZZ') || btnText.includes('OVERDRIVE')) {
-          e.stopImmediatePropagation();
-          e.preventDefault();
-        }
-        return;
-      }
-
-      // Ambil koordinat sentuhan
-      let x = e.clientX;
-      let y = e.clientY;
-      if (e.touches && e.touches.length > 0) {
-        x = e.touches[0].clientX;
-        y = e.touches[0].clientY;
-      }
-
-      // Jika koordinat sentuhan berada di luar lingkaran kedua bola, blokir total!
-      if (typeof x === 'number' && typeof y === 'number') {
-        if (!isTouchInsideTwoOrbs(x, y)) {
-          e.stopImmediatePropagation();
-          e.preventDefault();
-        }
-      }
-    }, true);
-  });
-})();
-</script>
 </body>
 </html>
