@@ -25,7 +25,6 @@
       min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
       font-size: 15px;
     }
-    /* Dashboard & Frame Cosmetics */
     body.dash-hypernova {
       background:
         radial-gradient(circle at 20% 10%, rgba(251, 191, 36, 0.16), transparent 48%),
@@ -165,7 +164,6 @@
     .vote-btn { padding: 11px 8px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.32); background: rgba(56,189,248,0.08); color: #f1f5f9; font-family: inherit; font-weight: 900; font-size: 12px; cursor: pointer; text-align: center; }
     .vote-btn.voted { border-color: var(--green); background: rgba(52,211,153,0.16); color: var(--green); }
 
-    /* v2.5 Module + Accessory Shop */
     .v23-panel { margin-top: 12px; }
     .v23-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
     .v23-tab { background: #0c1729; border: 1px solid rgba(56,189,248,0.25); color: var(--muted); padding: 8px 4px; border-radius: 8px; font-size: 11px; font-weight: 900; cursor: pointer; font-family: inherit; }
@@ -188,7 +186,6 @@
 
     #toast { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); background: #102038; border: 1.5px solid var(--green); color: var(--green); padding: 9px 16px; border-radius: 10px; font-size: 12px; font-weight: 900; z-index: 120; display: none; max-width: 92%; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
 
-    /* Dual Orb Tap Glow & Ripple */
     .saih-orb-glow-pulse {
       box-shadow: 0 0 28px #38bdf8, 0 0 54px rgba(56, 189, 248, 0.75), inset 0 0 22px #ffffff !important;
       filter: brightness(1.35) drop-shadow(0 0 16px #38bdf8) !important;
@@ -196,65 +193,38 @@
       transition: all 0.08s ease-out !important;
     }
     .saih-tap-ripple {
-      position: fixed;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      pointer-events: none;
+      position: fixed; width: 26px; height: 26px; border-radius: 50%; pointer-events: none;
       transform: translate(-50%, -50%) scale(0.4);
       background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(56,189,248,0.7) 45%, rgba(167,139,250,0) 75%);
       box-shadow: 0 0 24px #38bdf8, 0 0 44px #a78bfa;
-      animation: saihRippleBoom 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      z-index: 999999;
+      animation: saihRippleBoom 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; z-index: 999999;
     }
     @keyframes saihRippleBoom {
       0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
       100% { opacity: 0; transform: translate(-50%, -50%) scale(6); }
     }
 
-    /* Revamped Upgrade System v2.5 */
     #saih-revamped-upgrade-box {
       background: linear-gradient(160deg, #0d1829 0%, #13233b 100%);
-      border: 1.5px solid var(--cyan);
-      border-radius: 16px;
-      padding: 16px;
-      margin: 14px 0;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-      color: var(--text);
+      border: 1.5px solid var(--cyan); border-radius: 16px; padding: 16px; margin: 14px 0;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25); color: var(--text);
     }
     .upg-v25-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
     .upg-v25-card {
-      background: rgba(8, 16, 28, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      background: rgba(8, 16, 28, 0.9); border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .upg-v25-info h4 { margin: 0 0 4px 0; color: var(--cyan); }
     .upg-v25-info p { margin: 0; color: var(--muted); }
     .upg-v25-btn {
-      background: linear-gradient(90deg, #f59e0b, #d97706);
-      color: #08101c;
-      font-weight: 800;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 12px;
-      min-width: 112px;
-      cursor: pointer;
+      background: linear-gradient(90deg, #f59e0b, #d97706); color: #08101c;
+      font-weight: 800; border: none; border-radius: 10px; padding: 10px 12px; min-width: 112px; cursor: pointer;
     }
 
-    /* $SIAH Staking Vault */
-    #siah-main-staking-box {
+    #saih-main-staking-box {
       background: linear-gradient(155deg, #101d32 0%, #162844 100%);
-      border: 1.5px solid var(--cyan);
-      border-radius: 16px;
-      padding: 15px;
-      margin: 14px 0;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-      color: var(--text);
+      border: 1.5px solid var(--cyan); border-radius: 16px; padding: 15px; margin: 14px 0;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25); color: var(--text);
     }
     .siah-stk-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
     .siah-stk-badges { display: flex; gap: 6px; }
@@ -276,6 +246,74 @@
       background: rgba(8, 16, 28, 0.7); color: var(--cyan);
       border: 1.5px solid var(--cyan); border-radius: 10px; padding: 10px; font-weight: 700; cursor: pointer;
     }
+
+    /* Cyber Node Conquest */
+    #saih-conquest-box {
+      background: linear-gradient(160deg, #081526 0%, #0d233f 100%);
+      border: 1.5px solid #00f0ff; border-radius: 16px; padding: 16px; margin: 14px 0;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.16); color: #f8fafc;
+    }
+    .cq-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .cq-badge-live { background: #f43f5e; color: #ffffff; font-weight: 800; padding: 4px 10px; border-radius: 8px; font-size: 12px; letter-spacing: 0.5px; }
+    .cq-squad-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 14px;
+    }
+    .cq-node-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .cq-node-card { background: rgba(5, 12, 22, 0.92); border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 12px; padding: 12px; }
+    .cq-node-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .cq-progress-bg { width: 100%; height: 10px; background: #1e293b; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .cq-progress-fill { height: 100%; background: linear-gradient(90deg, #00f0ff, #4ade80); border-radius: 99px; transition: width 0.3s ease; }
+    .cq-btn-attack {
+      background: linear-gradient(90deg, #00f0ff, #0284c7); color: #04101d;
+      font-weight: 800; border: none; border-radius: 8px; padding: 9px 14px; font-size: 14px; cursor: pointer; width: 100%; margin-top: 6px;
+    }
+    .cq-btn-claim {
+      background: linear-gradient(90deg, #4ade80, #16a34a); color: #04101d;
+      font-weight: 800; border: none; border-radius: 10px; padding: 12px; font-size: 15px; cursor: pointer; width: 100%; margin-top: 12px;
+    }
+
+    /* Syndicate / Guild HQ */
+    #saih-syndicate-hq {
+      background: linear-gradient(160deg, #0b1729 0%, #132540 100%);
+      border: 1.5px solid #38bdf8; border-radius: 16px; padding: 14px; margin: 12px 0;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32); color: #f1f5f9; font-family: 'Courier New', Courier, monospace;
+    }
+    .syn-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .syn-head h3 { margin: 0; font-size: 14px; font-weight: 900; color: #38bdf8; display: flex; align-items: center; gap: 6px; }
+    .syn-pill { font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 999px; border: 1px solid #34d399; color: #34d399; background: rgba(52, 211, 153, 0.14); }
+    .syn-active-card {
+      display: flex; align-items: center; gap: 11px; background: rgba(7, 15, 28, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 12px; padding: 10px; margin-bottom: 10px;
+    }
+    .syn-crest-box {
+      width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(56, 189, 248, 0.12); border: 1.5px solid #38bdf8;
+    }
+    .syn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 12px; }
+    .syn-btn {
+      display: flex; align-items: center; gap: 8px; text-align: left;
+      background: #091322; border: 1px solid rgba(148, 163, 184, 0.25); color: #cbd5e1;
+      border-radius: 10px; padding: 8px; cursor: pointer; font-family: inherit; font-size: 11px; font-weight: 900;
+    }
+    .syn-btn.active { border-color: #34d399; color: #34d399; background: rgba(52, 211, 153, 0.14); box-shadow: 0 0 12px rgba(52, 211, 153, 0.2); }
+    .syn-btn-ico { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.05); }
+    .syn-subtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .syn-subtab { padding: 8px; border-radius: 9px; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer; border: 1px solid rgba(56, 189, 248, 0.3); background: #081220; color: #94a3b8; }
+    .syn-subtab.active { border-color: #fbbf24; color: #fbbf24; background: rgba(251, 191, 36, 0.14); }
+    .syn-quest-list { display: flex; flex-direction: column; gap: 8px; }
+    .syn-quest-card { background: #07101d; border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 11px; padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .syn-q-title { font-size: 12px; font-weight: 900; color: #f8fafc; }
+    .syn-q-desc { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .syn-q-reward { font-size: 11px; color: #fbbf24; font-weight: 900; margin-top: 3px; }
+    .syn-q-bar { height: 6px; background: #17263b; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .syn-q-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #34d399); transition: width 0.25s ease; }
+    .syn-q-btn { min-width: 86px; padding: 8px 10px; border-radius: 9px; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0; border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(148, 163, 184, 0.12); color: #94a3b8; }
+    .syn-q-btn.ready { border-color: #34d399; background: #34d399; color: #041510; }
+    .syn-q-btn.done { border-color: #38bdf8; background: rgba(56, 189, 248, 0.15); color: #38bdf8; cursor: default; }
+    .syn-roster-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 10px; background: #07101d; border: 1px solid rgba(255, 255, 255, 0.08); font-size: 12px; margin-bottom: 6px; }
   </style>
 </head>
 <body>
@@ -515,7 +553,7 @@
       </div>
     </section>
 
-    <!-- v2.5 MODULE HOST (Tactical Raid Arsenal, Gacha, Skins, Accessory Shop) -->
+    <!-- v2.5 MODULE HOST -->
     <section id="v23-module-host" class="v23-panel"></section>
   </main>
 
@@ -657,7 +695,6 @@
         } catch { return { ...defaultState }; }
       })();
 
-      // Expose state safely for add-on modules
       window.saihState = state;
 
       let db = null, comboHits = 0, comboTimer = null, swapDir = "PTS_SAIH", curRoom = "global", liveHidden = false, audioCtx = null;
@@ -806,7 +843,6 @@
         } catch {}
       }
 
-      // Offline progress (clamped)
       const nowMs = Date.now();
       const rawElapsed = Math.floor((nowMs - (state.lastSave || nowMs)) / 1000);
       const elapsed = rawElapsed > 10 && rawElapsed <= 86400 ? Math.min(10800, rawElapsed) : 0;
@@ -1306,10 +1342,9 @@
     })();
   </script>
 
-  <!-- v2.5 ADD-ON ENGINE: DUAL ORB GLOW + QUANTUM UPGRADES + $SIAH STAKING -->
+  <!-- v2.5 ADD-ON ENGINE: DUAL ORB GLOW + QUANTUM UPGRADES + $SAIH STAKING -->
   <script id="saih-v25-auto-engine">
     (() => {
-      // 1. Dual Orb Glow & Ripple
       function attachDualOrbGlow() {
         document.querySelectorAll("#orbPtsBtn, #orbSaihBtn").forEach((orb) => {
           if (orb.dataset.v25OrbBound === "1") return;
@@ -1333,11 +1368,8 @@
         });
       }
 
-      // 2. Quantum Upgrade System v2.5
       const upgState = JSON.parse(localStorage.getItem("saih_v25_upgrades") || '{"tap":1,"bot":0,"energy":1,"crit":1}');
-      function saveUpg() {
-        localStorage.setItem("saih_v25_upgrades", JSON.stringify(upgState));
-      }
+      function saveUpg() { localStorage.setItem("saih_v25_upgrades", JSON.stringify(upgState)); }
 
       function injectRevampedUpgrades() {
         const upgradeTarget = document.getElementById("tab-upgrade");
@@ -1398,7 +1430,6 @@
         renderUpgCards();
       }
 
-      // 3. $SIAH Staking Vault (50% APY | Flexible)
       let stakedAmt = parseFloat(localStorage.getItem("siah_staked_v2") || "0");
       let rewardAmt = parseFloat(localStorage.getItem("siah_reward_v2") || "0");
       const APY_RATE = 0.50;
@@ -1419,18 +1450,18 @@
         box.id = "siah-main-staking-box";
         box.innerHTML = `
           <div class="siah-stk-header">
-            <strong style="color:var(--cyan);">💎 $SIAH STAKING VAULT</strong>
+            <strong style="color:var(--cyan);">💎 $SAIH STAKING VAULT</strong>
             <div class="siah-stk-badges">
               <span class="siah-badge-flex">FLEXIBLE</span>
               <span class="siah-badge-apy">50% APY</span>
             </div>
           </div>
           <div style="font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.4;">
-            Stake your <strong>$SIAH</strong> tokens to earn <strong>50% APY</strong> passive yield. Unstake anytime with zero lock-up.
+            Stake your <strong>$SAIH</strong> tokens to earn <strong>50% APY</strong> passive yield. Unstake anytime with zero lock-up.
           </div>
           <div class="siah-stk-grid">
             <div class="siah-stk-card">
-              <div style="font-size:11px; color:var(--muted); font-weight:700;">STAKED $SIAH</div>
+              <div style="font-size:11px; color:var(--muted); font-weight:700;">STAKED $SAIH</div>
               <div id="val-siah-staked" style="font-size:18px; font-weight:800; color:#f8fafc; margin-top:3px;">${stakedAmt.toFixed(2)}</div>
             </div>
             <div class="siah-stk-card">
@@ -1439,7 +1470,7 @@
             </div>
           </div>
           <div class="siah-stk-input-row">
-            <input type="number" id="inp-siah-amount" placeholder="Amount of $SIAH..." min="0.1" step="0.1" />
+            <input type="number" id="inp-siah-amount" placeholder="Amount of $SAIH..." min="0.1" step="0.1" />
             <button class="siah-stk-btn-primary" id="act-stake-siah" type="button">STAKE</button>
           </div>
           <div class="siah-stk-actions">
@@ -1452,8 +1483,8 @@
         document.getElementById("act-stake-siah").onclick = () => {
           const v = parseFloat(document.getElementById("inp-siah-amount").value);
           const s = window.saihState;
-          if (!v || v <= 0) return alert("Enter a valid $SIAH amount.");
-          if (!s || s.saihBalance < v) return alert("Insufficient $SIAH balance!");
+          if (!v || v <= 0) return alert("Enter a valid $SAIH amount.");
+          if (!s || s.saihBalance < v) return alert("Insufficient $SAIH balance!");
           s.saihBalance -= v;
           stakedAmt += v;
           localStorage.setItem("siah_staked_v2", stakedAmt.toString());
@@ -1467,7 +1498,7 @@
           const s = window.saihState;
           if (rewardAmt <= 0) return alert("No yield available to claim yet.");
           if (s) s.saihBalance += rewardAmt;
-          alert("Claimed " + rewardAmt.toFixed(4) + " $SIAH yield!");
+          alert("Claimed " + rewardAmt.toFixed(4) + " $SAIH yield!");
           rewardAmt = 0;
           localStorage.setItem("siah_reward_v2", "0");
           if (window.saihUpdateUI) window.saihUpdateUI();
@@ -1477,11 +1508,10 @@
 
         document.getElementById("act-unstake-siah").onclick = () => {
           const s = window.saihState;
-          if (stakedAmt <= 0) return alert("No staked $SIAH to unstake.");
+          if (stakedAmt <= 0) return alert("No staked $SAIH to unstake.");
           if (s) s.saihBalance += stakedAmt + rewardAmt;
-          alert("Unstaked " + stakedAmt.toFixed(2) + " $SIAH + " + rewardAmt.toFixed(4) + " $SIAH yield!");
-          stakedAmt = 0;
-          rewardAmt = 0;
+          alert("Unstaked " + stakedAmt.toFixed(2) + " $SAIH + " + rewardAmt.toFixed(4) + " $SAIH yield!");
+          stakedAmt = 0; rewardAmt = 0;
           localStorage.setItem("siah_staked_v2", "0");
           localStorage.setItem("siah_reward_v2", "0");
           if (window.saihUpdateUI) window.saihUpdateUI();
@@ -1503,1181 +1533,441 @@
       }, 1000);
     })();
   </script>
-</body>
-<!-- SAIH CYBER TAP: CYBER NODE CONQUEST (SQUAD TERRITORY WAR) -->
-<style>
-  #saih-conquest-box {
-    background: linear-gradient(160deg, #081526 0%, #0d233f 100%);
-    border: 1.5px solid #00f0ff;
-    border-radius: 16px;
-    padding: 16px;
-    margin: 14px 0;
-    box-shadow: 0 0 24px rgba(0, 240, 255, 0.16);
-    color: #f8fafc;
-  }
-  .cq-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .cq-badge-live {
-    background: #f43f5e;
-    color: #ffffff;
-    font-weight: 800;
-    padding: 4px 10px;
-    border-radius: 8px;
-    font-size: 12px;
-    letter-spacing: 0.5px;
-  }
-  .cq-squad-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(0, 240, 255, 0.08);
-    border: 1px solid rgba(0, 240, 255, 0.35);
-    border-radius: 10px;
-    padding: 10px 12px;
-    margin-bottom: 12px;
-    font-size: 14px;
-  }
-  .cq-node-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-  .cq-node-card {
-    background: rgba(5, 12, 22, 0.92);
-    border: 1px solid rgba(148, 163, 184, 0.3);
-    border-radius: 12px;
-    padding: 12px;
-  }
-  .cq-node-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 6px;
-  }
-  .cq-progress-bg {
-    width: 100%;
-    height: 10px;
-    background: #1e293b;
-    border-radius: 99px;
-    overflow: hidden;
-    margin: 8px 0;
-  }
-  .cq-progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #00f0ff, #4ade80);
-    border-radius: 99px;
-    transition: width 0.3s ease;
-  }
-  .cq-btn-attack {
-    background: linear-gradient(90deg, #00f0ff, #0284c7);
-    color: #04101d;
-    font-weight: 800;
-    border: none;
-    border-radius: 8px;
-    padding: 9px 14px;
-    font-size: 14px;
-    cursor: pointer;
-    width: 100%;
-    margin-top: 6px;
-  }
-  .cq-btn-claim {
-    background: linear-gradient(90deg, #4ade80, #16a34a);
-    color: #04101d;
-    font-weight: 800;
-    border: none;
-    border-radius: 10px;
-    padding: 12px;
-    font-size: 15px;
-    cursor: pointer;
-    width: 100%;
-    margin-top: 12px;
-  }
-</style>
 
-<script>
-(function () {
-  var NODES = [
-    { id: "tokyo", name: "🗼 TOKYO QUANTUM CORE", buff: "+15% Tap Power", defaultHolder: "JAPAN SQUAD", basePower: 4200 },
-    { id: "sg", name: "🇸🇬 SINGAPORE DARKNET HUB", buff: "+15% Auto-Miner", defaultHolder: "INDO SQUAD", basePower: 4800 },
-    { id: "zurich", name: "🇨🇭 ZURICH VAULT NODE", buff: "+10% Staking APY", defaultHolder: "EURO SQUAD", basePower: 3900 },
-    { id: "sv", name: "🇺🇸 SILICON VALLEY MAINFRAME", buff: "+20% Crit Chance", defaultHolder: "USA SQUAD", basePower: 5100 },
-    { id: "dubai", name: "🇦🇪 DUBAI CYBER CITADEL", buff: "+25% Raid Damage", defaultHolder: "ARAB SQUAD", basePower: 4500 }
-  ];
+  <!-- CYBER NODE CONQUEST -->
+  <script>
+    (() => {
+      const NODES = [
+        { id: "tokyo",  name: "🗼 TOKYO QUANTUM CORE",        buff: "+15% Tap Power",    defaultHolder: "JAPAN SQUAD", basePower: 4200 },
+        { id: "sg",     name: "🇸🇬 SINGAPORE DARKNET HUB",   buff: "+15% Auto-Miner",   defaultHolder: "INDO SQUAD",  basePower: 4800 },
+        { id: "zurich", name: "🇨🇭 ZURICH VAULT NODE",       buff: "+10% Staking APY",  defaultHolder: "EURO SQUAD",  basePower: 3900 },
+        { id: "sv",     name: "🇺🇸 SILICON VALLEY MAINFRAME",buff: "+20% Crit Chance",  defaultHolder: "USA SQUAD",   basePower: 5100 },
+        { id: "dubai",  name: "🇦🇪 DUBAI CYBER CITADEL",     buff: "+25% Raid Damage",  defaultHolder: "ARAB SQUAD",  basePower: 4500 }
+      ];
+      const MAX_DAILY_DEPLOY = 5;
 
-  var MAX_DAILY_DEPLOY = 5;
-
-  function getTodayStr() {
-    var d = new Date();
-    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-  }
-
-  function getConquestState() {
-    var today = getTodayStr();
-    var saved = JSON.parse(localStorage.getItem("saih_conquest_v1") || "null");
-    if (!saved || saved.date !== today) {
-      saved = {
-        date: today,
-        deploysLeft: MAX_DAILY_DEPLOY,
-        claimedToday: false,
-        scores: { tokyo: 4200, sg: 4800, zurich: 3900, sv: 5100, dubai: 4500 },
-        holders: {
-          tokyo: "JAPAN SQUAD",
-          sg: "INDO SQUAD",
-          zurich: "EURO SQUAD",
-          sv: "USA SQUAD",
-          dubai: "ARAB SQUAD"
+      function getTodayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+      }
+      function getConquestState() {
+        const today = getTodayStr();
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem("saih_conquest_v1") || "null"); } catch {}
+        if (!saved || saved.date !== today) {
+          saved = {
+            date: today,
+            deploysLeft: MAX_DAILY_DEPLOY,
+            claimedToday: false,
+            scores: { tokyo: 4200, sg: 4800, zurich: 3900, sv: 5100, dubai: 4500 },
+            holders: { tokyo: "JAPAN SQUAD", sg: "INDO SQUAD", zurich: "EURO SQUAD", sv: "USA SQUAD", dubai: "ARAB SQUAD" }
+          };
+          localStorage.setItem("saih_conquest_v1", JSON.stringify(saved));
         }
-      };
-      localStorage.setItem("saih_conquest_v1", JSON.stringify(saved));
-    }
-    return saved;
-  }
-
-  function saveConquestState(st) {
-    localStorage.setItem("saih_conquest_v1", JSON.stringify(st));
-  }
-
-  function detectPlayerSquad() {
-    // Cari squad yang aktif di kartu HACKER SYNDICATE
-    var header = Array.from(document.querySelectorAll("div, span")).find(function (el) {
-      return el.children.length === 0 && el.textContent.trim() === "HACKER SYNDICATE";
-    });
-    if (header && header.parentElement) {
-      var badge = header.parentElement.querySelector("span:last-child, div:last-child");
-      if (badge && badge.textContent && badge.textContent.trim() !== "NONE" && badge.textContent.trim() !== "HACKER SYNDICATE") {
-        return badge.textContent.trim().toUpperCase();
+        return saved;
       }
-    }
-    return localStorage.getItem("saih_selected_squad") || "INDO SQUAD";
-  }
+      function saveConquestState(st) { localStorage.setItem("saih_conquest_v1", JSON.stringify(st)); }
+      function detectPlayerSquad() {
+        const sq = window.saihState?.squad;
+        if (sq && sq !== "NONE") return sq.replace(/^[^\w]+/, "").trim().toUpperCase();
+        return localStorage.getItem("saih_selected_squad") || "INDO SQUAD";
+      }
 
-  <!-- SAIH CYBER TAP: CYBER NODE CONQUEST (SQUAD TERRITORY WAR) -->
-<style>
-  #saih-conquest-box {
-    background: linear-gradient(160deg, #081526 0%, #0d233f 100%);
-    border: 1.5px solid #00f0ff;
-    border-radius: 16px;
-    padding: 16px;
-    margin: 14px 0;
-    box-shadow: 0 0 24px rgba(0, 240, 255, 0.16);
-    color: #f8fafc;
-  }
-  .cq-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .cq-badge-live {
-    background: #f43f5e;
-    color: #ffffff;
-    font-weight: 800;
-    padding: 4px 10px;
-    border-radius: 8px;
-    font-size: 12px;
-    letter-spacing: 0.5px;
-  }
-  .cq-squad-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(0, 240, 255, 0.08);
-    border: 1px solid rgba(0, 240, 255, 0.35);
-    border-radius: 10px;
-    padding: 10px 12px;
-    margin-bottom: 12px;
-    font-size: 14px;
-  }
-  .cq-node-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-  .cq-node-card {
-    background: rgba(5, 12, 22, 0.92);
-    border: 1px solid rgba(148, 163, 184, 0.3);
-    border-radius: 12px;
-    padding: 12px;
-  }
-  .cq-node-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 6px;
-  }
-  .cq-progress-bg {
-    width: 100%;
-    height: 10px;
-    background: #1e293b;
-    border-radius: 99px;
-    overflow: hidden;
-    margin: 8px 0;
-  }
-  .cq-progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #00f0ff, #4ade80);
-    border-radius: 99px;
-    transition: width 0.3s ease;
-  }
-  .cq-btn-attack {
-    background: linear-gradient(90deg, #00f0ff, #0284c7);
-    color: #04101d;
-    font-weight: 800;
-    border: none;
-    border-radius: 8px;
-    padding: 9px 14px;
-    font-size: 14px;
-    cursor: pointer;
-    width: 100%;
-    margin-top: 6px;
-  }
-  .cq-btn-claim {
-    background: linear-gradient(90deg, #4ade80, #16a34a);
-    color: #04101d;
-    font-weight: 800;
-    border: none;
-    border-radius: 10px;
-    padding: 12px;
-    font-size: 15px;
-    cursor: pointer;
-    width: 100%;
-    margin-top: 12px;
-  }
-</style>
-
-<script>
-(function () {
-  var NODES = [
-    { id: "tokyo", name: "🗼 TOKYO QUANTUM CORE", buff: "+15% Tap Power", defaultHolder: "JAPAN SQUAD", basePower: 4200 },
-    { id: "sg", name: "🇸🇬 SINGAPORE DARKNET HUB", buff: "+15% Auto-Miner", defaultHolder: "INDO SQUAD", basePower: 4800 },
-    { id: "zurich", name: "🇨🇭 ZURICH VAULT NODE", buff: "+10% Staking APY", defaultHolder: "EURO SQUAD", basePower: 3900 },
-    { id: "sv", name: "🇺🇸 SILICON VALLEY MAINFRAME", buff: "+20% Crit Chance", defaultHolder: "USA SQUAD", basePower: 5100 },
-    { id: "dubai", name: "🇦🇪 DUBAI CYBER CITADEL", buff: "+25% Raid Damage", defaultHolder: "ARAB SQUAD", basePower: 4500 }
-  ];
-
-  var MAX_DAILY_DEPLOY = 5;
-
-  function getTodayStr() {
-    var d = new Date();
-    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-  }
-
-  function getConquestState() {
-    var today = getTodayStr();
-    var saved = JSON.parse(localStorage.getItem("saih_conquest_v1") || "null");
-    if (!saved || saved.date !== today) {
-      saved = {
-        date: today,
-        deploysLeft: MAX_DAILY_DEPLOY,
-        claimedToday: false,
-        scores: { tokyo: 4200, sg: 4800, zurich: 3900, sv: 5100, dubai: 4500 },
-        holders: {
-          tokyo: "JAPAN SQUAD",
-          sg: "INDO SQUAD",
-          zurich: "EURO SQUAD",
-          sv: "USA SQUAD",
-          dubai: "ARAB SQUAD"
+      function renderConquestModule() {
+        const raidTab = document.getElementById("tab-raid");
+        if (!raidTab) return;
+        let box = document.getElementById("saih-conquest-box");
+        if (!box) {
+          box = document.createElement("div");
+          box.id = "saih-conquest-box";
+          const lbCard = raidTab.querySelector("#leaderboardList")?.closest(".card");
+          if (lbCard && lbCard.parentNode) lbCard.parentNode.insertBefore(box, lbCard.nextSibling);
+          else raidTab.appendChild(box);
         }
-      };
-      localStorage.setItem("saih_conquest_v1", JSON.stringify(saved));
-    }
-    return saved;
-  }
 
-  function saveConquestState(st) {
-    localStorage.setItem("saih_conquest_v1", JSON.stringify(st));
-  }
-
-  function detectPlayerSquad() {
-    var header = Array.from(document.querySelectorAll("div, span")).find(function (el) {
-      return el.children.length === 0 && el.textContent.indexOf("HACKER SYNDICATE") !== -1;
-    });
-    if (header && header.parentElement) {
-      var badge = header.parentElement.querySelector("span:last-child, div:last-child");
-      if (badge && badge.textContent) {
-        var clean = badge.textContent.replace(/^[^\w]+/, "").trim().toUpperCase();
-        if (clean && clean !== "NONE" && clean.indexOf("HACKER") === -1) {
-          return clean;
-        }
-      }
-    }
-    return localStorage.getItem("saih_selected_squad") || "ASIA SQUAD";
-  }
-
-  function renderConquestModule() {
-    if (document.getElementById("saih-conquest-box")) return;
-
-    // Cari kartu HACKER SYNDICATE secara fleksibel (mengabaikan ikon perisai di depan teks)
-    var syndicateLabel = Array.from(document.querySelectorAll("div, span")).find(function (el) {
-      return el.children.length === 0 && el.textContent.indexOf("HACKER SYNDICATE") !== -1;
-    });
-
-    var anchorCard = null;
-    if (syndicateLabel) {
-      var p = syndicateLabel.parentElement;
-      while (p && p.parentElement) {
-        if (p.textContent.indexOf("RUSSIA SQUAD") !== -1) {
-          anchorCard = p;
-          break;
-        }
-        p = p.parentElement;
-      }
-    }
-
-    if (!anchorCard || !anchorCard.parentElement) return;
-
-    var box = document.createElement("div");
-    box.id = "saih-conquest-box";
-
-    function buildInner() {
-      var state = getConquestState();
-      var mySquad = detectPlayerSquad();
-
-      var nodesHtml = NODES.map(function (n) {
-        var holder = state.holders[n.id] || n.defaultHolder;
-        var pts = state.scores[n.id] || n.basePower;
-        var isOwned = holder === mySquad;
-        var pct = Math.min(100, Math.round((pts / 8000) * 100));
-
-        return [
-          '<div class="cq-node-card">',
-          '  <div class="cq-node-top">',
-          '    <strong style="font-size:15px; color:#ffffff;">' + n.name + '</strong>',
-          '    <span style="font-size:12px; font-weight:800; color:' + (isOwned ? "#4ade80" : "#f59e0b") + ';">' + holder + '</span>',
-          '  </div>',
-          '  <div style="display:flex; justify-content:space-between; font-size:13px; color:#94a3b8;">',
-          '    <span>Buff: <strong style="color:#00f0ff;">' + n.buff + '</strong></span>',
-          '    <span>Control: <strong>' + pts.toLocaleString() + ' CP</strong></span>',
-          '  </div>',
-          '  <div class="cq-progress-bg"><div class="cq-progress-fill" style="width:' + pct + '%;"></div></div>',
-          '  <button class="cq-btn-attack" data-node="' + n.id + '"' + (state.deploysLeft <= 0 ? ' disabled style="opacity:0.45;"' : '') + '>',
-          state.deploysLeft > 0
-            ? (isOwned ? "🛡️ REINFORCE NODE (+650 CP)" : "⚔️ CAPTURE FOR " + mySquad + " (+650 CP)")
-            : "⏳ DAILY DEPLOY LIMIT REACHED (0/5)",
-          '  </button>',
-          '</div>'
-        ].join("");
-      }).join("");
-
-      var controlsAnyNode = NODES.some(function (n) {
-        return state.holders[n.id] === mySquad;
-      });
-
-      box.innerHTML = [
-        '<div class="cq-header">',
-        '  <strong style="font-size:18px; color:#00f0ff;">⚔️ CYBER NODE CONQUEST</strong>',
-        '  <span class="cq-badge-live">SQUAD WAR LIVE</span>',
-        '</div>',
-        '<div class="cq-squad-bar">',
-        '  <span>Squad: <strong style="color:#4ade80;">' + mySquad + '</strong></span>',
-        '  <span>Attacks Left: <strong style="color:#00f0ff;">' + state.deploysLeft + '/' + MAX_DAILY_DEPLOY + '</strong></span>',
-        '</div>',
-        '<div class="cq-node-list">' + nodesHtml + '</div>',
-        controlsAnyNode
-          ? '<button class="cq-btn-claim" id="cq-claim-reward-btn"' + (state.claimedToday ? ' disabled style="opacity:0.5;"' : '') + '>' +
-            (state.claimedToday ? "✅ DAILY TERRITORY BONUS CLAIMED (+25,000 PTS)" : "🎁 CLAIM DAILY TERRITORY BONUS (+25,000 PTS)") +
-            '</button>'
-          : ''
-      ].join("");
-
-      box.querySelectorAll(".cq-btn-attack").forEach(function (btn) {
-        btn.onclick = function () {
-          var st = getConquestState();
-          if (st.deploysLeft <= 0) return alert("Daily deployment limit reached (5/5). Come back tomorrow!");
-          var nid = btn.dataset.node;
-          var squad = detectPlayerSquad();
-          localStorage.setItem("saih_selected_squad", squad);
-
-          st.deploysLeft -= 1;
-          st.scores[nid] = (st.scores[nid] || 4000) + 650;
-          if (st.scores[nid] >= 5000 || st.holders[nid] === squad) {
-            st.holders[nid] = squad;
-          }
-          saveConquestState(st);
-          buildInner();
-        };
-      });
-
-      var claimBtn = document.getElementById("cq-claim-reward-btn");
-      if (claimBtn) {
-        claimBtn.onclick = function () {
-          var st = getConquestState();
-          if (st.claimedToday) return;
-          if (typeof window.points === "number") window.points += 25000;
-          if (typeof window.score === "number") window.score += 25000;
-          st.claimedToday = true;
-          saveConquestState(st);
-          alert("Claimed +25,000 PTS Territory Control Bonus for " + detectPlayerSquad() + "!");
-          buildInner();
-        };
-      }
-    }
-
-    buildInner();
-    anchorCard.parentElement.insertBefore(box, anchorCard.nextSibling);
-  }
-
-  document.addEventListener("click", function (e) {
-    var btn = e.target.closest("button");
-    if (btn && btn.textContent && btn.textContent.indexOf("SQUAD") !== -1) {
-      var sq = btn.textContent.replace(/^[^\w]+/, "").trim().toUpperCase();
-      if (sq) localStorage.setItem("saih_selected_squad", sq);
-    }
-  });
-
-  setInterval(renderConquestModule, 1000);
-})();
-</script>
-
-<!-- SAIH CYBER TAP: 28-BOSS 7-DAY ROTATION (EVERY 6H) + 3X DAILY KILL LIMIT + SCALING HP -->
-<script>
-(function () {
-  // 28 Boss unik untuk 7 hari penuh (4 Boss per hari, berganti setiap 6 jam)
-  var BOSS_ROSTER_7DAYS = [
-    // DAY 1 (Sunday)
-    { name: "QUANTUM LEVIATHAN", color: "#00f0ff" },
-    { name: "CYBER HYDRA CORE", color: "#f59e0b" },
-    { name: "OMEGA FIREWALL DRAGON", color: "#f43f5e" },
-    { name: "VOID OVERLORD PRIME", color: "#a855f7" },
-    // DAY 2 (Monday)
-    { name: "NEON KRAKEN PROTOCOL", color: "#38bdf8" },
-    { name: "PLASMA TITAN MK-IV", color: "#fb923c" },
-    { name: "DARKNET PHANTOM LORD", color: "#c084fc" },
-    { name: "CRIMSON MECHA SERAPH", color: "#fb7185" },
-    // DAY 3 (Tuesday)
-    { name: "SOLAR FLARE SENTINEL", color: "#facc15" },
-    { name: "ABYSSAL DATA WORM", color: "#2dd4bf" },
-    { name: "HYPERION WAR GOLEM", color: "#f87171" },
-    { name: "ASTRAL CIPHER SPHINX", color: "#818cf8" },
-    // DAY 4 (Wednesday)
-    { name: "ZERO-DAY REAPER", color: "#e879f9" },
-    { name: "COBALT DREADNOUGHT", color: "#60a5fa" },
-    { name: "INFERNO MAINFRAME BEAST", color: "#fb7185" },
-    { name: "CHRONO PARADOX WARDEN", color: "#34d399" },
-    // DAY 5 (Thursday)
-    { name: "OBSIDIAN VALKYRIE AI", color: "#a78bfa" },
-    { name: "THUNDERBOLT COLOSSUS", color: "#fde047" },
-    { name: "VENOMOUS TROJAN VIPER", color: "#4ade80" },
-    { name: "ECLIPSE NEBULA EMPEROR", color: "#f472b6" },
-    // DAY 6 (Friday)
-    { name: "TITANIUM BASILISK", color: "#94a3b8" },
-    { name: "SUPERNOVA ARCHON", color: "#fb923c" },
-    { name: "SHADOWNET SPECTRE KING", color: "#c084fc" },
-    { name: "VORTEX SINGULARITY", color: "#22d3ee" },
-    // DAY 7 (Saturday)
-    { name: "GALACTIC CORE DEVOURER", color: "#f43f5e" },
-    { name: "APEX QUANTUM CHIMERA", color: "#f59e0b" },
-    { name: "ETERNAL NEXUS GUARDIAN", color: "#38bdf8" },
-    { name: "OMEGA GOD-MACHINE SAIH", color: "#fde047" }
-  ];
-
-  var ALL_BOSS_NAMES = BOSS_ROSTER_7DAYS.map(function (b) { return b.name; });
-  var MAX_DAILY_KILLS = 3;
-  var BASE_HP = 10000000;
-
-  function getTodayKey() {
-    var d = new Date();
-    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-  }
-
-  function getDailyKills() {
-    var savedDate = localStorage.getItem("saih_boss_date");
-    var today = getTodayKey();
-    if (savedDate !== today) {
-      localStorage.setItem("saih_boss_date", today);
-      localStorage.setItem("saih_boss_daily_kills", "0");
-      return 0;
-    }
-    return parseInt(localStorage.getItem("saih_boss_daily_kills") || "0", 10);
-  }
-
-  function getTotalKills() {
-    return parseInt(localStorage.getItem("saih_boss_total_kills") || "0", 10);
-  }
-
-  function getWeeklySlotBoss() {
-    var now = new Date();
-    var dayOfWeek = now.getDay(); // 0 (Minggu) - 6 (Sabtu)
-    var slotInDay = Math.floor(now.getHours() / 6); // 0, 1, 2, 3
-    var index28 = (dayOfWeek * 4 + slotInDay) % BOSS_ROSTER_7DAYS.length;
-    return {
-      boss: BOSS_ROSTER_7DAYS[index28],
-      dayNum: dayOfWeek + 1,
-      slotNum: slotInDay + 1
-    };
-  }
-
-  function getNextRotationText() {
-    var now = new Date();
-    var nextHour = (Math.floor(now.getHours() / 6) + 1) * 6;
-    var target = new Date(now);
-    target.setHours(nextHour, 0, 0, 0);
-    var diffMs = target - now;
-    var hrs = Math.floor(diffMs / 3600000);
-    var mins = Math.floor((diffMs % 3600000) / 60000);
-    return hrs + "h " + mins + "m";
-  }
-
-  function enforceBossSystem() {
-    var slotData = getWeeklySlotBoss();
-    var currentBoss = slotData.boss;
-    var dailyKills = getDailyKills();
-    var totalKills = getTotalKills();
-    var bossLevel = totalKills + 1;
-    var scaledMaxHp = Math.round(BASE_HP * Math.pow(1.5, totalKills));
-
-    if (typeof window.maxBossHP === "number" && window.maxBossHP !== scaledMaxHp) {
-      window.maxBossHP = scaledMaxHp;
-      if (typeof window.bossHP === "number" && window.bossHP > scaledMaxHp) {
-        window.bossHP = scaledMaxHp;
-      }
-    }
-
-    document.querySelectorAll("div, span, h2, h3, strong").forEach(function (el) {
-      if (el.children.length === 0) {
-        var txt = el.textContent.trim();
-        if (ALL_BOSS_NAMES.indexOf(txt) !== -1) {
-          el.textContent = currentBoss.name;
-          el.style.color = currentBoss.color;
-        }
-        if (/^Lv\.\s*\d+$/i.test(txt)) {
-          el.textContent = "Lv. " + bossLevel;
-        }
-        if (/^KILLS:\s*\d+$/i.test(txt)) {
-          var currentShownKills = parseInt(txt.replace(/\D/g, ""), 10);
-          if (currentShownKills > totalKills) {
-            var diff = currentShownKills - totalKills;
-            localStorage.setItem("saih_boss_total_kills", currentShownKills.toString());
-            localStorage.setItem("saih_boss_daily_kills", Math.min(MAX_DAILY_KILLS, dailyKills + diff).toString());
-          }
-        }
-      }
-    });
-
-    var bossHpLabel = Array.from(document.querySelectorAll("div, span")).find(function (el) {
-      return el.children.length === 0 && el.textContent.trim() === "BOSS HP";
-    });
-
-    if (bossHpLabel && bossHpLabel.parentElement) {
-      var infoBanner = document.getElementById("saih-boss-meta-bar");
-      if (!infoBanner) {
-        infoBanner = document.createElement("div");
-        infoBanner.id = "saih-boss-meta-bar";
-        infoBanner.style.cssText =
-          "display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:rgba(0,240,255,0.08); border:1px solid rgba(0,240,255,0.35); border-radius:8px; padding:8px 10px; margin:8px 0; font-size:13px; color:#e2e8f0;";
-        bossHpLabel.parentElement.parentElement.insertBefore(infoBanner, bossHpLabel.parentElement);
-      }
-
-      var isLocked = dailyKills >= MAX_DAILY_KILLS;
-      infoBanner.innerHTML =
-        "<span>📅 Day " + slotData.dayNum + "/7 • Next: <strong>" + getNextRotationText() + "</strong></span>" +
-        "<span style='color:" + (isLocked ? "#f43f5e" : "#4ade80") + "; font-weight:800;'>" +
-        "DAILY KILLS: " + dailyKills + "/" + MAX_DAILY_KILLS + (isLocked ? " (LOCKED)" : "") +
-        "</span>";
-
-      document.querySelectorAll("button").forEach(function (btn) {
-        if (btn.textContent && btn.textContent.indexOf("FIRE (") !== -1) {
-          if (isLocked) {
-            btn.disabled = true;
-            btn.style.opacity = "0.45";
-            btn.style.cursor = "not-allowed";
-            btn.textContent = "DAILY LIMIT REACHED (3/3)";
-          }
-        }
-      });
-    }
-  }
-
-  setInterval(enforceBossSystem, 1000);
-})();
-</script>
-<!-- FIX TYPO $SIAH -> $SAIH -->
-<script>
-setInterval(function () {
-  document.querySelectorAll("#siah-main-staking-box *").forEach(function (el) {
-    if (el.children.length === 0 && el.textContent.indexOf("$SIAH") !== -1) {
-      el.textContent = el.textContent.replace(/\$SIAH/g, "$SAIH");
-    }
-    if (el.placeholder && el.placeholder.indexOf("$SIAH") !== -1) {
-      el.placeholder = el.placeholder.replace(/\$SIAH/g, "$SAIH");
-    }
-  });
-}, 500);
-</script>
-
-</html>
-  function renderConquestModule() {
-    if (document.getElementById("saih-conquest-box")) return;
-
-    // Cari judul GLOBAL LIVE LEADERBOARD yang selalu ada di tab RAID
-    var lbHeader = Array.from(document.querySelectorAll("div, span, h2, h3")).find(function (el) {
-      return el.textContent && el.textContent.indexOf("GLOBAL LIVE LEADERBOARD") !== -1 && el.offsetHeight < 80;
-    });
-
-    if (!lbHeader || !lbHeader.parentElement) return;
-
-    // Ambil kartu induk dari Leaderboard
-    var targetCard = lbHeader.parentElement;
-    if (targetCard.parentElement && targetCard.parentElement.tagName !== "BODY") {
-      targetCard = targetCard.parentElement;
-    }
-
-    var box = document.createElement("div");
-    box.id = "saih-conquest-box";
-
-    function buildInner() {
-      var state = getConquestState();
-      var mySquad = detectPlayerSquad();
-
-      var nodesHtml = NODES.map(function (n) {
-        var holder = state.holders[n.id] || n.defaultHolder;
-        var pts = state.scores[n.id] || n.basePower;
-        var isOwned = holder === mySquad;
-        var pct = Math.min(100, Math.round((pts / 8000) * 100));
-
-        return [
-          '<div class="cq-node-card">',
-          '  <div class="cq-node-top">',
-          '    <strong style="font-size:15px; color:#ffffff;">' + n.name + '</strong>',
-          '    <span style="font-size:12px; font-weight:800; color:' + (isOwned ? "#4ade80" : "#f59e0b") + ';">' + holder + '</span>',
-          '  </div>',
-          '  <div style="display:flex; justify-content:space-between; font-size:13px; color:#94a3b8;">',
-          '    <span>Buff: <strong style="color:#00f0ff;">' + n.buff + '</strong></span>',
-          '    <span>Control: <strong>' + pts.toLocaleString() + ' CP</strong></span>',
-          '  </div>',
-          '  <div class="cq-progress-bg"><div class="cq-progress-fill" style="width:' + pct + '%;"></div></div>',
-          '  <button class="cq-btn-attack" data-node="' + n.id + '"' + (state.deploysLeft <= 0 ? ' disabled style="opacity:0.45;"' : '') + '>',
-          state.deploysLeft > 0
-            ? (isOwned ? "🛡️ REINFORCE NODE (+650 CP)" : "⚔️ CAPTURE FOR " + mySquad + " (+650 CP)")
-            : "⏳ DAILY DEPLOY LIMIT REACHED (0/5)",
-          '  </button>',
-          '</div>'
-        ].join("");
-      }).join("");
-
-      var controlsAnyNode = NODES.some(function (n) {
-        return state.holders[n.id] === mySquad;
-      });
-
-      box.innerHTML = [
-        '<div class="cq-header">',
-        '  <strong style="font-size:18px; color:#00f0ff;">⚔️ CYBER NODE CONQUEST</strong>',
-        '  <span class="cq-badge-live">SQUAD WAR LIVE</span>',
-        '</div>',
-        '<div class="cq-squad-bar">',
-        '  <span>Squad: <strong style="color:#4ade80;">' + mySquad + '</strong></span>',
-        '  <span>Attacks Left: <strong style="color:#00f0ff;">' + state.deploysLeft + '/' + MAX_DAILY_DEPLOY + '</strong></span>',
-        '</div>',
-        '<div class="cq-node-list">' + nodesHtml + '</div>',
-        controlsAnyNode
-          ? '<button class="cq-btn-claim" id="cq-claim-reward-btn"' + (state.claimedToday ? ' disabled style="opacity:0.5;"' : '') + '>' +
-            (state.claimedToday ? "✅ DAILY TERRITORY BONUS CLAIMED (+25,000 PTS)" : "🎁 CLAIM DAILY TERRITORY BONUS (+25,000 PTS)") +
-            '</button>'
-          : ''
-      ].join("");
-
-      box.querySelectorAll(".cq-btn-attack").forEach(function (btn) {
-        btn.onclick = function () {
-          var st = getConquestState();
-          if (st.deploysLeft <= 0) return alert("Daily deployment limit reached (5/5). Come back tomorrow!");
-          var nid = btn.dataset.node;
-          var squad = detectPlayerSquad();
-          localStorage.setItem("saih_selected_squad", squad);
-
-          st.deploysLeft -= 1;
-          st.scores[nid] = (st.scores[nid] || 4000) + 650;
-          if (st.scores[nid] >= 5000 || st.holders[nid] === squad) {
-            st.holders[nid] = squad;
-          }
-          saveConquestState(st);
-          buildInner();
-        };
-      });
-
-      var claimBtn = document.getElementById("cq-claim-reward-btn");
-      if (claimBtn) {
-        claimBtn.onclick = function () {
-          var st = getConquestState();
-          if (st.claimedToday) return;
-          if (typeof window.points === "number") window.points += 25000;
-          if (typeof window.score === "number") window.score += 25000;
-          st.claimedToday = true;
-          saveConquestState(st);
-          alert("Claimed +25,000 PTS Territory Control Bonus for " + detectPlayerSquad() + "!");
-          buildInner();
-        };
-      }
-    }
-
-    buildInner();
-    targetCard.parentElement.insertBefore(box, targetCard.nextSibling);
-  }
-  function renderConquestModule() {
-    if (document.getElementById("saih-conquest-box")) return;
-
-    // Cari judul GLOBAL LIVE LEADERBOARD yang selalu ada di tab RAID
-    var lbHeader = Array.from(document.querySelectorAll("div, span, h2, h3")).find(function (el) {
-      return el.textContent && el.textContent.indexOf("GLOBAL LIVE LEADERBOARD") !== -1 && el.offsetHeight < 80;
-    });
-
-    if (!lbHeader || !lbHeader.parentElement) return;
-
-    // Ambil kartu induk dari Leaderboard
-    var targetCard = lbHeader.parentElement;
-    if (targetCard.parentElement && targetCard.parentElement.tagName !== "BODY") {
-      targetCard = targetCard.parentElement;
-    }
-
-    var box = document.createElement("div");
-    box.id = "saih-conquest-box";
-
-    function buildInner() {
-      var state = getConquestState();
-      var mySquad = detectPlayerSquad();
-
-      var nodesHtml = NODES.map(function (n) {
-        var holder = state.holders[n.id] || n.defaultHolder;
-        var pts = state.scores[n.id] || n.basePower;
-        var isOwned = holder === mySquad;
-        var pct = Math.min(100, Math.round((pts / 8000) * 100));
-
-        return [
-          '<div class="cq-node-card">',
-          '  <div class="cq-node-top">',
-          '    <strong style="font-size:15px; color:#ffffff;">' + n.name + '</strong>',
-          '    <span style="font-size:12px; font-weight:800; color:' + (isOwned ? "#4ade80" : "#f59e0b") + ';">' + holder + '</span>',
-          '  </div>',
-          '  <div style="display:flex; justify-content:space-between; font-size:13px; color:#94a3b8;">',
-          '    <span>Buff: <strong style="color:#00f0ff;">' + n.buff + '</strong></span>',
-          '    <span>Control: <strong>' + pts.toLocaleString() + ' CP</strong></span>',
-          '  </div>',
-          '  <div class="cq-progress-bg"><div class="cq-progress-fill" style="width:' + pct + '%;"></div></div>',
-          '  <button class="cq-btn-attack" data-node="' + n.id + '"' + (state.deploysLeft <= 0 ? ' disabled style="opacity:0.45;"' : '') + '>',
-          state.deploysLeft > 0
-            ? (isOwned ? "🛡️ REINFORCE NODE (+650 CP)" : "⚔️ CAPTURE FOR " + mySquad + " (+650 CP)")
-            : "⏳ DAILY DEPLOY LIMIT REACHED (0/5)",
-          '  </button>',
-          '</div>'
-        ].join("");
-      }).join("");
-
-      var controlsAnyNode = NODES.some(function (n) {
-        return state.holders[n.id] === mySquad;
-      });
-
-      box.innerHTML = [
-        '<div class="cq-header">',
-        '  <strong style="font-size:18px; color:#00f0ff;">⚔️ CYBER NODE CONQUEST</strong>',
-        '  <span class="cq-badge-live">SQUAD WAR LIVE</span>',
-        '</div>',
-        '<div class="cq-squad-bar">',
-        '  <span>Squad: <strong style="color:#4ade80;">' + mySquad + '</strong></span>',
-        '  <span>Attacks Left: <strong style="color:#00f0ff;">' + state.deploysLeft + '/' + MAX_DAILY_DEPLOY + '</strong></span>',
-        '</div>',
-        '<div class="cq-node-list">' + nodesHtml + '</div>',
-        controlsAnyNode
-          ? '<button class="cq-btn-claim" id="cq-claim-reward-btn"' + (state.claimedToday ? ' disabled style="opacity:0.5;"' : '') + '>' +
-            (state.claimedToday ? "✅ DAILY TERRITORY BONUS CLAIMED (+25,000 PTS)" : "🎁 CLAIM DAILY TERRITORY BONUS (+25,000 PTS)") +
-            '</button>'
-          : ''
-      ].join("");
-
-      box.querySelectorAll(".cq-btn-attack").forEach(function (btn) {
-        btn.onclick = function () {
-          var st = getConquestState();
-          if (st.deploysLeft <= 0) return alert("Daily deployment limit reached (5/5). Come back tomorrow!");
-          var nid = btn.dataset.node;
-          var squad = detectPlayerSquad();
-          localStorage.setItem("saih_selected_squad", squad);
-
-          st.deploysLeft -= 1;
-          st.scores[nid] = (st.scores[nid] || 4000) + 650;
-          if (st.scores[nid] >= 5000 || st.holders[nid] === squad) {
-            st.holders[nid] = squad;
-          }
-          saveConquestState(st);
-          buildInner();
-        };
-      });
-
-      var claimBtn = document.getElementById("cq-claim-reward-btn");
-      if (claimBtn) {
-        claimBtn.onclick = function () {
-          var st = getConquestState();
-          if (st.claimedToday) return;
-          if (typeof window.points === "number") window.points += 25000;
-          if (typeof window.score === "number") window.score += 25000;
-          st.claimedToday = true;
-          saveConquestState(st);
-          alert("Claimed +25,000 PTS Territory Control Bonus for " + detectPlayerSquad() + "!");
-          buildInner();
-        };
-      }
-    }
-
-    buildInner();
-    targetCard.parentElement.insertBefore(box, targetCard.nextSibling);
-  }
-  setInterval(injectConquestBox, 1500);
-})();
-
-</script>
-<!-- SAIH CYBER TAP v2.5: SYNDICATE / GUILD / CLAN + DAILY TASKS -->
-<style id="saih-syndicate-hq-style">
-  #saih-syndicate-hq {
-    background: linear-gradient(160deg, #0b1729 0%, #132540 100%);
-    border: 1.5px solid #38bdf8;
-    border-radius: 16px;
-    padding: 14px;
-    margin: 12px 0;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
-    color: #f1f5f9;
-    font-family: 'Courier New', Courier, monospace;
-  }
-  .syn-head {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 8px; margin-bottom: 10px;
-  }
-  .syn-head h3 {
-    margin: 0; font-size: 14px; font-weight: 900; color: #38bdf8;
-    display: flex; align-items: center; gap: 6px;
-  }
-  .syn-pill {
-    font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 999px;
-    border: 1px solid #34d399; color: #34d399; background: rgba(52, 211, 153, 0.14);
-  }
-  .syn-active-card {
-    display: flex; align-items: center; gap: 11px;
-    background: rgba(7, 15, 28, 0.85);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    border-radius: 12px; padding: 10px; margin-bottom: 10px;
-  }
-  .syn-crest-box {
-    width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    background: rgba(56, 189, 248, 0.12); border: 1.5px solid #38bdf8;
-  }
-  .syn-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px;
-    margin-bottom: 12px;
-  }
-  .syn-btn {
-    display: flex; align-items: center; gap: 8px; text-align: left;
-    background: #091322; border: 1px solid rgba(148, 163, 184, 0.25);
-    color: #cbd5e1; border-radius: 10px; padding: 8px; cursor: pointer;
-    font-family: inherit; font-size: 11px; font-weight: 900;
-  }
-  .syn-btn.active {
-    border-color: #34d399; color: #34d399;
-    background: rgba(52, 211, 153, 0.14);
-    box-shadow: 0 0 12px rgba(52, 211, 153, 0.2);
-  }
-  .syn-btn-ico {
-    width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
-    display: inline-flex; align-items: center; justify-content: center;
-    background: rgba(255, 255, 255, 0.05);
-  }
-  .syn-subtabs {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px;
-  }
-  .syn-subtab {
-    padding: 8px; border-radius: 9px; font-family: inherit; font-size: 11px;
-    font-weight: 900; cursor: pointer; border: 1px solid rgba(56, 189, 248, 0.3);
-    background: #081220; color: #94a3b8;
-  }
-  .syn-subtab.active {
-    border-color: #fbbf24; color: #fbbf24; background: rgba(251, 191, 36, 0.14);
-  }
-  .syn-quest-list { display: flex; flex-direction: column; gap: 8px; }
-  .syn-quest-card {
-    background: #07101d; border: 1px solid rgba(56, 189, 248, 0.22);
-    border-radius: 11px; padding: 10px;
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  }
-  .syn-q-title { font-size: 12px; font-weight: 900; color: #f8fafc; }
-  .syn-q-desc { font-size: 11px; color: #94a3b8; margin-top: 2px; }
-  .syn-q-reward { font-size: 11px; color: #fbbf24; font-weight: 900; margin-top: 3px; }
-  .syn-q-bar {
-    height: 6px; background: #17263b; border-radius: 999px;
-    overflow: hidden; margin-top: 6px;
-  }
-  .syn-q-fill {
-    height: 100%; background: linear-gradient(90deg, #38bdf8, #34d399);
-    transition: width 0.25s ease;
-  }
-  .syn-q-btn {
-    min-width: 86px; padding: 8px 10px; border-radius: 9px; font-family: inherit;
-    font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0;
-    border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(148, 163, 184, 0.12);
-    color: #94a3b8;
-  }
-  .syn-q-btn.ready {
-    border-color: #34d399; background: #34d399; color: #041510;
-  }
-  .syn-q-btn.done {
-    border-color: #38bdf8; background: rgba(56, 189, 248, 0.15); color: #38bdf8;
-    cursor: default;
-  }
-  .syn-roster-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 8px 10px; border-radius: 10px; background: #07101d;
-    border: 1px solid rgba(255, 255, 255, 0.08); font-size: 12px; margin-bottom: 6px;
-  }
-</style>
-
-<script id="saih-syndicate-hq-script">
-(() => {
-  const TODAY = new Date().toISOString().slice(0, 10);
-  const STORAGE_KEY = "SAIH_SYNDICATE_HQ_V1";
-
-  const FACTIONS = [
-    { id: "indo",    tag: "ID", name: "GARUDA SYNDICATE",  squad: "🇮🇩 INDO SQUAD",    color: "#fb7185", perk: "+10% Raid Crit & Boss Breach" },
-    { id: "usa",     tag: "US", name: "AEGIS COLLECTIVE",    squad: "🇺🇸 USA SQUAD",     color: "#38bdf8", perk: "+10% Manual Orb Strike" },
-    { id: "asia",    tag: "AS", name: "APEX NODE GUILD",     squad: "🌏 ASIA SQUAD",    color: "#34d399", perk: "+10% Auto-Miner & $SAIH Rig" },
-    { id: "euro",    tag: "EU", name: "CIPHER CITADEL",      squad: "🇪🇺 EURO SQUAD",    color: "#a78bfa", perk: "+8% $SAIH Staking Yield" },
-    { id: "japan",   tag: "JP", name: "RONIN PROTOCOL",      squad: "🇯🇵 JAPAN SQUAD",   color: "#e879f9", perk: "+12% Combo Multiplier" },
-    { id: "arab",    tag: "AE", name: "MIRAGE VAULT CLAN",   squad: "🇸🇦 ARAB SQUAD",    color: "#fbbf24", perk: "+12% Node Conquest CP" }
-  ];
-
-  const QUESTS = [
-    { id: "q_tap",    metric: "taps",    title: "⚡ Orb Strike Patrol",    desc: "Tap orb PTS atau $SAIH sebanyak 150x",    target: 150,     pts: 30000,  saih: 0.25 },
-    { id: "q_raid",   metric: "raidDmg", title: "👾 Firewall Breach",      desc: "Sumbang 1.500.000 damage ke Boss Raid",  target: 1500000, pts: 85000,  saih: 0.75 },
-    { id: "q_conq",   metric: "conq",    title: "⚔️ Territory Recon",      desc: "Deploy / serang Node Conquest 2x",        target: 2,       pts: 55000,  saih: 0.50 },
-    { id: "q_chat",   metric: "chats",   title: "💬 Clan Comms Relay",     desc: "Kirim 3 pesan di SAIH Live Network",       target: 3,       pts: 20000,  saih: 0.15 },
-    { id: "q_bonus",  metric: "bonus",   title: "🛡️ Syndicate Weekly Cap", desc: "Selesaikan minimal 3 tugas klan hari ini", target: 3,       pts: 150000, saih: 1.25 }
-  ];
-
-  function crestSvg(tag, color) {
-    return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <polygon points="12,2 21,6.5 18.5,18.5 12,22 5.5,18.5 3,6.5" stroke="${color}" stroke-width="2" fill="${color}28"/>
-      <text x="12" y="15" text-anchor="middle" fill="#f8fafc" font-size="8" font-weight="900" font-family="monospace">${tag}</text>
-    </svg>`;
-  }
-
-  function loadHq() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (raw && raw.date === TODAY) return raw;
-    } catch {}
-    return {
-      date: TODAY,
-      factionId: "indo",
-      tab: "quests",
-      stats: { taps: 0, raidDmg: 0, conq: 0, chats: 0, bonus: 0 },
-      claimed: {},
-      xp: 120
-    };
-  }
-
-  const hq = loadHq();
-  function saveHq() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(hq)); } catch {}
-  }
-
-  function grantReward(pts, saih, msg) {
-    const st = window.saihState;
-    if (st) {
-      st.points = (Number(st.points) || 0) + pts;
-      st.saihBalance = +((Number(st.saihBalance) || 0) + saih).toFixed(4);
-      if (typeof window.saihUpdateUI === "function") window.saihUpdateUI();
-      if (typeof window.saihSaveState === "function") window.saihSaveState();
-    } else {
-      const p = parseFloat(localStorage.getItem("saih_points_fallback") || "0") + pts;
-      localStorage.setItem("saih_points_fallback", String(p));
-    }
-    hq.xp += 65;
-    saveHq();
-    alert(msg);
-  }
-
-  function ensureHost() {
-    const raidTab = document.getElementById("tab-raid");
-    if (!raidTab) return null;
-    let host = document.getElementById("saih-syndicate-hq");
-    if (!host) {
-      host = document.createElement("div");
-      host.id = "saih-syndicate-hq";
-      const squadCard = raidTab.querySelector("#squadGrid")?.closest(".card");
-      if (squadCard && squadCard.parentNode) {
-        squadCard.parentNode.insertBefore(host, squadCard.nextSibling);
-      } else {
-        raidTab.prepend(host);
-      }
-    }
-    return host;
-  }
-
-  function recomputeBonusMetric() {
-    const completedIds = QUESTS.filter(q => q.metric !== "bonus" && hq.claimed[q.id]).length;
-    hq.stats.bonus = Math.max(hq.stats.bonus || 0, completedIds);
-  }
-
-  function renderHq() {
-    const host = ensureHost();
-    if (!host) return;
-    recomputeBonusMetric();
-
-    const active = FACTIONS.find(f => f.id === hq.factionId) || FACTIONS[0];
-    const level = Math.max(1, Math.floor(hq.xp / 150) + 1);
-    const doneCount = QUESTS.filter(q => !!hq.claimed[q.id]).length;
-
-    host.innerHTML = `
-      <div class="syn-head">
-        <h3>🛡️ SYNDICATE / GUILD HQ</h3>
-        <span class="syn-pill">LV.${level} • ${doneCount}/${QUESTS.length} TASKS</span>
-      </div>
-
-      <div class="syn-active-card">
-        <div class="syn-crest-box" style="border-color:${active.color};">${crestSvg(active.tag, active.color)}</div>
-        <div style="flex:1;">
-          <div style="font-size:13px;font-weight:900;color:#f8fafc;">${active.name}</div>
-          <div style="font-size:11px;color:${active.color};font-weight:700;">${active.squad} • ${active.perk}</div>
-          <div style="font-size:10px;color:#94a3b8;margin-top:2px;">XP Klan: ${hq.xp} • Reset Harian: ${TODAY}</div>
-        </div>
-      </div>
-
-      <div class="syn-grid">
-        ${FACTIONS.map(f => `
-          <button class="syn-btn ${f.id === active.id ? "active" : ""}" data-fid="${f.id}" type="button">
-            <span class="syn-btn-ico">${crestSvg(f.tag, f.color)}</span>
-            <span>${f.name}<br><small style="opacity:.75;">${f.squad}</small></span>
-          </button>
-        `).join("")}
-      </div>
-
-      <div class="syn-subtabs">
-        <button class="syn-subtab ${hq.tab === "quests" ? "active" : ""}" data-stab="quests" type="button">📋 TUGAS KLAN (${doneCount}/${QUESTS.length})</button>
-        <button class="syn-subtab ${hq.tab === "roster" ? "active" : ""}" data-stab="roster" type="button">🏆 RANKING GUILD</button>
-      </div>
-
-      ${hq.tab === "quests" ? `
-        <div class="syn-quest-list">
-          ${QUESTS.map(q => {
-            const cur = Math.min(q.target, Number(hq.stats[q.metric] || 0));
-            const pct = Math.min(100, Math.round((cur / q.target) * 100));
-            const claimed = !!hq.claimed[q.id];
-            const ready = !claimed && cur >= q.target;
-            return `
-              <div class="syn-quest-card">
-                <div style="flex:1;">
-                  <div class="syn-q-title">${q.title}</div>
-                  <div class="syn-q-desc">${q.desc}</div>
-                  <div class="syn-q-reward">+${q.pts.toLocaleString()} PTS &nbsp;•&nbsp; +${q.saih} $SAIH</div>
-                  <div style="font-size:10px;color:#cbd5e1;margin-top:3px;">${cur.toLocaleString()} / ${q.target.toLocaleString()} (${pct}%)</div>
-                  <div class="syn-q-bar"><div class="syn-q-fill" style="width:${pct}%;"></div></div>
-                </div>
-                <button class="syn-q-btn ${claimed ? "done" : ready ? "ready" : ""}" data-qid="${q.id}" ${!ready ? "disabled" : ""} type="button">
-                  ${claimed ? "CLAIMED" : ready ? "CLAIM" : "ACTIVE"}
-                </button>
+        const state = getConquestState();
+        const mySquad = detectPlayerSquad();
+
+        const nodesHtml = NODES.map((n) => {
+          const holder = state.holders[n.id] || n.defaultHolder;
+          const pts = state.scores[n.id] || n.basePower;
+          const isOwned = holder === mySquad;
+          const pct = Math.min(100, Math.round((pts / 8000) * 100));
+          return `
+            <div class="cq-node-card">
+              <div class="cq-node-top">
+                <strong style="font-size:15px; color:#ffffff;">${n.name}</strong>
+                <span style="font-size:12px; font-weight:800; color:${isOwned ? "#4ade80" : "#f59e0b"};">${holder}</span>
               </div>
-            `;
-          }).join("")}
-        </div>
-      ` : `
-        <div>
-          ${FACTIONS.map((f, idx) => {
-            const baseScore = (FACTIONS.length - idx) * 14500 + (f.id === active.id ? hq.xp * 25 : 0);
-            return `
-              <div class="syn-roster-row">
-                <span style="display:flex;align-items:center;gap:8px;">
-                  <b>#${idx + 1}</b> ${crestSvg(f.tag, f.color)}
-                  <span><b>${f.name}</b> <small style="color:#94a3b8;">(${f.squad})</small></span>
-                </span>
-                <span style="color:#38bdf8;font-weight:900;">${baseScore.toLocaleString()} CP</span>
+              <div style="display:flex; justify-content:space-between; font-size:13px; color:#94a3b8;">
+                <span>Buff: <strong style="color:#00f0ff;">${n.buff}</strong></span>
+                <span>Control: <strong>${pts.toLocaleString()} CP</strong></span>
               </div>
-            `;
-          }).join("")}
-        </div>
-      `}
-    `;
+              <div class="cq-progress-bg"><div class="cq-progress-fill" style="width:${pct}%;"></div></div>
+              <button class="cq-btn-attack" data-node="${n.id}" type="button" ${state.deploysLeft <= 0 ? 'disabled style="opacity:0.45;"' : ''}>
+                ${state.deploysLeft > 0 ? (isOwned ? "🛡️ REINFORCE NODE (+650 CP)" : `⚔️ CAPTURE FOR ${mySquad} (+650 CP)`) : "⏳ DAILY DEPLOY LIMIT REACHED (0/5)"}
+              </button>
+            </div>
+          `;
+        }).join("");
 
-    host.querySelectorAll(".syn-btn").forEach(btn => {
-      btn.onclick = () => {
-        hq.factionId = btn.dataset.fid;
-        const f = FACTIONS.find(x => x.id === hq.factionId);
-        if (f && window.saihState) {
-          window.saihState.squad = f.squad;
-          if (typeof window.saihSaveState === "function") window.saihSaveState();
+        const controlsAnyNode = NODES.some((n) => state.holders[n.id] === mySquad);
+        box.innerHTML = `
+          <div class="cq-header">
+            <strong style="font-size:18px; color:#00f0ff;">⚔️ CYBER NODE CONQUEST</strong>
+            <span class="cq-badge-live">SQUAD WAR LIVE</span>
+          </div>
+          <div class="cq-squad-bar">
+            <span>Squad: <strong style="color:#4ade80;">${mySquad}</strong></span>
+            <span>Attacks Left: <strong style="color:#00f0ff;">${state.deploysLeft}/${MAX_DAILY_DEPLOY}</strong></span>
+          </div>
+          <div class="cq-node-list">${nodesHtml}</div>
+          ${controlsAnyNode ? `
+            <button class="cq-btn-claim" id="cq-claim-reward-btn" type="button" ${state.claimedToday ? 'disabled style="opacity:0.5;"' : ''}>
+              ${state.claimedToday ? "✅ DAILY TERRITORY BONUS CLAIMED (+25,000 PTS)" : "🎁 CLAIM DAILY TERRITORY BONUS (+25,000 PTS)"}
+            </button>
+          ` : ""}
+        `;
+
+        box.querySelectorAll(".cq-btn-attack").forEach((btn) => {
+          btn.onclick = () => {
+            const st = getConquestState();
+            if (st.deploysLeft <= 0) return alert("Daily deployment limit reached (5/5). Come back tomorrow!");
+            const nid = btn.dataset.node;
+            const squad = detectPlayerSquad();
+            localStorage.setItem("saih_selected_squad", squad);
+            st.deploysLeft -= 1;
+            st.scores[nid] = (st.scores[nid] || 4000) + 650;
+            if (st.scores[nid] >= 5000 || st.holders[nid] === squad) st.holders[nid] = squad;
+            saveConquestState(st);
+            renderConquestModule();
+          };
+        });
+
+        const claimBtn = document.getElementById("cq-claim-reward-btn");
+        if (claimBtn) {
+          claimBtn.onclick = () => {
+            const st = getConquestState();
+            if (st.claimedToday) return;
+            if (window.saihState) {
+              window.saihState.points = (Number(window.saihState.points) || 0) + 25000;
+              window.saihUpdateUI?.();
+              window.saihSaveState?.();
+            }
+            st.claimedToday = true;
+            saveConquestState(st);
+            alert(`Claimed +25,000 PTS Territory Control Bonus for ${detectPlayerSquad()}!`);
+            renderConquestModule();
+          };
         }
-        saveHq();
-        renderHq();
-      };
-    });
+      }
 
-    host.querySelectorAll(".syn-subtab").forEach(btn => {
-      btn.onclick = () => {
-        hq.tab = btn.dataset.stab;
-        saveHq();
-        renderHq();
-      };
-    });
+      setInterval(() => {
+        if (document.getElementById("tab-raid")?.classList.contains("active")) renderConquestModule();
+      }, 1500);
+    })();
+  </script>
 
-    host.querySelectorAll(".syn-q-btn.ready").forEach(btn => {
-      btn.onclick = () => {
-        const q = QUESTS.find(x => x.id === btn.dataset.qid);
-        if (!q || hq.claimed[q.id]) return;
-        hq.claimed[q.id] = true;
+  <!-- 28-BOSS 7-DAY ROTATION -->
+  <script>
+    (() => {
+      const BOSS_ROSTER_7DAYS = [
+        { name: "QUANTUM LEVIATHAN", color: "#00f0ff" }, { name: "CYBER HYDRA CORE", color: "#f59e0b" },
+        { name: "OMEGA FIREWALL DRAGON", color: "#f43f5e" }, { name: "VOID OVERLORD PRIME", color: "#a855f7" },
+        { name: "NEON KRAKEN PROTOCOL", color: "#38bdf8" }, { name: "PLASMA TITAN MK-IV", color: "#fb923c" },
+        { name: "DARKNET PHANTOM LORD", color: "#c084fc" }, { name: "CRIMSON MECHA SERAPH", color: "#fb7185" },
+        { name: "SOLAR FLARE SENTINEL", color: "#facc15" }, { name: "ABYSSAL DATA WORM", color: "#2dd4bf" },
+        { name: "HYPERION WAR GOLEM", color: "#f87171" }, { name: "ASTRAL CIPHER SPHINX", color: "#818cf8" },
+        { name: "ZERO-DAY REAPER", color: "#e879f9" }, { name: "COBALT DREADNOUGHT", color: "#60a5fa" },
+        { name: "INFERNO MAINFRAME BEAST", color: "#fb7185" }, { name: "CHRONO PARADOX WARDEN", color: "#34d399" },
+        { name: "OBSIDIAN VALKYRIE AI", color: "#a78bfa" }, { name: "THUNDERBOLT COLOSSUS", color: "#fde047" },
+        { name: "VENOMOUS TROJAN VIPER", color: "#4ade80" }, { name: "ECLIPSE NEBULA EMPEROR", color: "#f472b6" },
+        { name: "TITANIUM BASILISK", color: "#94a3b8" }, { name: "SUPERNOVA ARCHON", color: "#fb923c" },
+        { name: "SHADOWNET SPECTRE KING", color: "#c084fc" }, { name: "VORTEX SINGULARITY", color: "#22d3ee" },
+        { name: "GALACTIC CORE DEVOURER", color: "#f43f5e" }, { name: "APEX QUANTUM CHIMERA", color: "#f59e0b" },
+        { name: "ETERNAL NEXUS GUARDIAN", color: "#38bdf8" }, { name: "OMEGA GOD-MACHINE SAIH", color: "#fde047" }
+      ];
+      const ALL_BOSS_NAMES = BOSS_ROSTER_7DAYS.map(b => b.name);
+      const MAX_DAILY_KILLS = 3;
+      const BASE_HP = 10000000;
+
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+      }
+      function getDailyKills() {
+        const today = getTodayKey();
+        if (localStorage.getItem("saih_boss_date") !== today) {
+          localStorage.setItem("saih_boss_date", today);
+          localStorage.setItem("saih_boss_daily_kills", "0");
+          return 0;
+        }
+        return parseInt(localStorage.getItem("saih_boss_daily_kills") || "0", 10);
+      }
+      function getTotalKills() { return parseInt(localStorage.getItem("saih_boss_total_kills") || "0", 10); }
+      function getWeeklySlotBoss() {
+        const now = new Date();
+        const dayOfWeek = now.getDay();
+        const slotInDay = Math.floor(now.getHours() / 6);
+        return { boss: BOSS_ROSTER_7DAYS[(dayOfWeek * 4 + slotInDay) % BOSS_ROSTER_7DAYS.length], dayNum: dayOfWeek + 1, slotNum: slotInDay + 1 };
+      }
+      function getNextRotationText() {
+        const now = new Date();
+        const target = new Date(now);
+        target.setHours((Math.floor(now.getHours() / 6) + 1) * 6, 0, 0, 0);
+        const diffMs = Math.max(0, target - now);
+        return `${Math.floor(diffMs / 3600000)}h ${Math.floor((diffMs % 3600000) / 60000)}m`;
+      }
+
+      function enforceBossSystem() {
+        const slotData = getWeeklySlotBoss();
+        const currentBoss = slotData.boss;
+        const dailyKills = getDailyKills();
+        const totalKills = getTotalKills();
+        const bossLevel = totalKills + 1;
+
+        document.querySelectorAll("#tab-raid div, #tab-raid span, #tab-raid h2, #tab-raid h3, #tab-raid strong").forEach((el) => {
+          if (el.children.length === 0) {
+            const txt = el.textContent.trim();
+            if (ALL_BOSS_NAMES.indexOf(txt) !== -1) {
+              el.textContent = currentBoss.name;
+              el.style.color = currentBoss.color;
+            }
+            if (/^Lv\.\s*\d+$/i.test(txt)) el.textContent = "Lv. " + bossLevel;
+          }
+        });
+
+        const bossHpLabel = Array.from(document.querySelectorAll("#tab-raid div, #tab-raid span")).find(el => el.children.length === 0 && el.textContent.trim() === "BOSS HP");
+        if (bossHpLabel && bossHpLabel.parentElement && bossHpLabel.parentElement.parentElement) {
+          let infoBanner = document.getElementById("saih-boss-meta-bar");
+          if (!infoBanner) {
+            infoBanner = document.createElement("div");
+            infoBanner.id = "saih-boss-meta-bar";
+            infoBanner.style.cssText = "display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:rgba(0,240,255,0.08); border:1px solid rgba(0,240,255,0.35); border-radius:8px; padding:8px 10px; margin:8px 0; font-size:13px; color:#e2e8f0;";
+            bossHpLabel.parentElement.parentElement.insertBefore(infoBanner, bossHpLabel.parentElement);
+          }
+          const isLocked = dailyKills >= MAX_DAILY_KILLS;
+          infoBanner.innerHTML =
+            `<span>📅 Day ${slotData.dayNum}/7 • Next: <strong>${getNextRotationText()}</strong></span>` +
+            `<span style="color:${isLocked ? "#f43f5e" : "#4ade80"}; font-weight:800;">DAILY KILLS: ${dailyKills}/${MAX_DAILY_KILLS}${isLocked ? " (LOCKED)" : ""}</span>`;
+        }
+      }
+
+      setInterval(enforceBossSystem, 1500);
+    })();
+  </script>
+
+  <!-- SYNDICATE / GUILD / CLAN + DAILY TASKS -->
+  <script id="saih-syndicate-hq-script">
+    (() => {
+      const TODAY = new Date().toISOString().slice(0, 10);
+      const STORAGE_KEY = "SAIH_SYNDICATE_HQ_V1";
+
+      const FACTIONS = [
+        { id: "indo",  tag: "ID", name: "GARUDA SYNDICATE", squad: "🇮🇩 INDO SQUAD",  color: "#fb7185", perk: "+10% Raid Crit & Boss Breach" },
+        { id: "usa",   tag: "US", name: "AEGIS COLLECTIVE",   squad: "🇺🇸 USA SQUAD",   color: "#38bdf8", perk: "+10% Manual Orb Strike" },
+        { id: "asia",  tag: "AS", name: "APEX NODE GUILD",    squad: "🌏 ASIA SQUAD",  color: "#34d399", perk: "+10% Auto-Miner & $SAIH Rig" },
+        { id: "euro",  tag: "EU", name: "CIPHER CITADEL",     squad: "🇪🇺 EURO SQUAD",  color: "#a78bfa", perk: "+8% $SAIH Staking Yield" },
+        { id: "japan", tag: "JP", name: "RONIN PROTOCOL",     squad: "🇯🇵 JAPAN SQUAD", color: "#e879f9", perk: "+12% Combo Multiplier" },
+        { id: "arab",  tag: "AE", name: "MIRAGE VAULT CLAN",  squad: "🇸🇦 ARAB SQUAD",  color: "#fbbf24", perk: "+12% Node Conquest CP" }
+      ];
+
+      const QUESTS = [
+        { id: "q_tap",   metric: "taps",    title: "⚡ Orb Strike Patrol",    desc: "Tap orb PTS atau $SAIH sebanyak 150x",    target: 150,     pts: 30000,  saih: 0.25 },
+        { id: "q_raid",  metric: "raidDmg", title: "👾 Firewall Breach",      desc: "Sumbang 1.500.000 damage ke Boss Raid",  target: 1500000, pts: 85000,  saih: 0.75 },
+        { id: "q_conq",  metric: "conq",    title: "⚔️ Territory Recon",      desc: "Deploy / serang Node Conquest 2x",        target: 2,       pts: 55000,  saih: 0.50 },
+        { id: "q_chat",  metric: "chats",   title: "💬 Clan Comms Relay",     desc: "Kirim 3 pesan di SAIH Live Network",       target: 3,       pts: 20000,  saih: 0.15 },
+        { id: "q_bonus", metric: "bonus",   title: "🛡️ Syndicate Weekly Cap", desc: "Selesaikan minimal 3 tugas klan hari ini", target: 3,       pts: 150000, saih: 1.25 }
+      ];
+
+      function crestSvg(tag, color) {
+        return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <polygon points="12,2 21,6.5 18.5,18.5 12,22 5.5,18.5 3,6.5" stroke="${color}" stroke-width="2" fill="${color}28"/>
+          <text x="12" y="15" text-anchor="middle" fill="#f8fafc" font-size="8" font-weight="900" font-family="monospace">${tag}</text>
+        </svg>`;
+      }
+
+      function loadHq() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (raw && raw.date === TODAY) return raw;
+        } catch {}
+        return { date: TODAY, factionId: "indo", tab: "quests", stats: { taps: 0, raidDmg: 0, conq: 0, chats: 0, bonus: 0 }, claimed: {}, xp: 120 };
+      }
+
+      const hq = loadHq();
+      function saveHq() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(hq)); } catch {} }
+
+      function grantReward(pts, saih, msg) {
+        const st = window.saihState;
+        if (st) {
+          st.points = (Number(st.points) || 0) + pts;
+          st.saihBalance = +((Number(st.saihBalance) || 0) + saih).toFixed(4);
+          window.saihUpdateUI?.();
+          window.saihSaveState?.();
+        }
+        hq.xp += 65;
+        saveHq();
+        alert(msg);
+      }
+
+      function ensureHost() {
+        const raidTab = document.getElementById("tab-raid");
+        if (!raidTab) return null;
+        let host = document.getElementById("saih-syndicate-hq");
+        if (!host) {
+          host = document.createElement("div");
+          host.id = "saih-syndicate-hq";
+          const squadCard = raidTab.querySelector("#squadGrid")?.closest(".card");
+          if (squadCard && squadCard.parentNode) squadCard.parentNode.insertBefore(host, squadCard.nextSibling);
+          else raidTab.prepend(host);
+        }
+        return host;
+      }
+
+      function recomputeBonusMetric() {
+        const completedIds = QUESTS.filter(q => q.metric !== "bonus" && hq.claimed[q.id]).length;
+        hq.stats.bonus = Math.max(hq.stats.bonus || 0, completedIds);
+      }
+
+      function renderHq() {
+        const host = ensureHost();
+        if (!host) return;
         recomputeBonusMetric();
-        saveHq();
-        grantReward(q.pts, q.saih, `🏅 Tugas Klan selesai: ${q.title}! +${q.pts.toLocaleString()} PTS & +${q.saih} $SAIH`);
-        renderHq();
-      };
-    });
-  }
 
-  // Hook otomatis ke aksi player (tap orb, kirim chat, serang conquest, raid damage)
-  let lastBossDmg = Number(window.saihState?.bossDmg || 0);
-  document.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("#orbPtsBtn, #orbSaihBtn")) {
-      hq.stats.taps = (hq.stats.taps || 0) + 1;
-      const curBossDmg = Number(window.saihState?.bossDmg || 0);
-      if (curBossDmg > lastBossDmg) {
-        hq.stats.raidDmg = (hq.stats.raidDmg || 0) + (curBossDmg - lastBossDmg);
-        lastBossDmg = curBossDmg;
+        const active = FACTIONS.find(f => f.id === hq.factionId) || FACTIONS[0];
+        const level = Math.max(1, Math.floor(hq.xp / 150) + 1);
+        const doneCount = QUESTS.filter(q => !!hq.claimed[q.id]).length;
+
+        host.innerHTML = `
+          <div class="syn-head">
+            <h3>🛡️ SYNDICATE / GUILD HQ</h3>
+            <span class="syn-pill">LV.${level} • ${doneCount}/${QUESTS.length} TASKS</span>
+          </div>
+          <div class="syn-active-card">
+            <div class="syn-crest-box" style="border-color:${active.color};">${crestSvg(active.tag, active.color)}</div>
+            <div style="flex:1;">
+              <div style="font-size:13px;font-weight:900;color:#f8fafc;">${active.name}</div>
+              <div style="font-size:11px;color:${active.color};font-weight:700;">${active.squad} • ${active.perk}</div>
+              <div style="font-size:10px;color:#94a3b8;margin-top:2px;">XP Klan: ${hq.xp} • Reset Harian: ${TODAY}</div>
+            </div>
+          </div>
+          <div class="syn-grid">
+            ${FACTIONS.map(f => `
+              <button class="syn-btn ${f.id === active.id ? "active" : ""}" data-fid="${f.id}" type="button">
+                <span class="syn-btn-ico">${crestSvg(f.tag, f.color)}</span>
+                <span>${f.name}<br><small style="opacity:.75;">${f.squad}</small></span>
+              </button>
+            `).join("")}
+          </div>
+          <div class="syn-subtabs">
+            <button class="syn-subtab ${hq.tab === "quests" ? "active" : ""}" data-stab="quests" type="button">📋 TUGAS KLAN (${doneCount}/${QUESTS.length})</button>
+            <button class="syn-subtab ${hq.tab === "roster" ? "active" : ""}" data-stab="roster" type="button">🏆 RANKING GUILD</button>
+          </div>
+          ${hq.tab === "quests" ? `
+            <div class="syn-quest-list">
+              ${QUESTS.map(q => {
+                const cur = Math.min(q.target, Number(hq.stats[q.metric] || 0));
+                const pct = Math.min(100, Math.round((cur / q.target) * 100));
+                const claimed = !!hq.claimed[q.id];
+                const ready = !claimed && cur >= q.target;
+                return `
+                  <div class="syn-quest-card">
+                    <div style="flex:1;">
+                      <div class="syn-q-title">${q.title}</div>
+                      <div class="syn-q-desc">${q.desc}</div>
+                      <div class="syn-q-reward">+${q.pts.toLocaleString()} PTS &nbsp;•&nbsp; +${q.saih} $SAIH</div>
+                      <div style="font-size:10px;color:#cbd5e1;margin-top:3px;">${cur.toLocaleString()} / ${q.target.toLocaleString()} (${pct}%)</div>
+                      <div class="syn-q-bar"><div class="syn-q-fill" style="width:${pct}%;"></div></div>
+                    </div>
+                    <button class="syn-q-btn ${claimed ? "done" : ready ? "ready" : ""}" data-qid="${q.id}" ${!ready ? "disabled" : ""} type="button">
+                      ${claimed ? "CLAIMED" : ready ? "CLAIM" : "ACTIVE"}
+                    </button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : `
+            <div>
+              ${FACTIONS.map((f, idx) => {
+                const baseScore = (FACTIONS.length - idx) * 14500 + (f.id === active.id ? hq.xp * 25 : 0);
+                return `
+                  <div class="syn-roster-row">
+                    <span style="display:flex;align-items:center;gap:8px;">
+                      <b>#${idx + 1}</b> ${crestSvg(f.tag, f.color)}
+                      <span><b>${f.name}</b> <small style="color:#94a3b8;">(${f.squad})</small></span>
+                    </span>
+                    <span style="color:#38bdf8;font-weight:900;">${baseScore.toLocaleString()} CP</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `}
+        `;
+
+        host.querySelectorAll(".syn-btn").forEach(btn => {
+          btn.onclick = () => {
+            hq.factionId = btn.dataset.fid;
+            const f = FACTIONS.find(x => x.id === hq.factionId);
+            if (f && window.saihState) {
+              window.saihState.squad = f.squad;
+              window.saihSaveState?.();
+            }
+            saveHq();
+            renderHq();
+          };
+        });
+        host.querySelectorAll(".syn-subtab").forEach(btn => {
+          btn.onclick = () => { hq.tab = btn.dataset.stab; saveHq(); renderHq(); };
+        });
+        host.querySelectorAll(".syn-q-btn.ready").forEach(btn => {
+          btn.onclick = () => {
+            const q = QUESTS.find(x => x.id === btn.dataset.qid);
+            if (!q || hq.claimed[q.id]) return;
+            hq.claimed[q.id] = true;
+            recomputeBonusMetric();
+            saveHq();
+            grantReward(q.pts, q.saih, `🏅 Tugas Klan selesai: ${q.title}! +${q.pts.toLocaleString()} PTS & +${q.saih} $SAIH`);
+            renderHq();
+          };
+        });
       }
-      saveHq();
-    }
-  }, true);
 
-  document.addEventListener("click", (e) => {
-    const target = e.target.closest("button");
-    if (!target) return;
-    if (target.id === "chatSendBtn") {
-      const inp = document.getElementById("chatInput");
-      if (inp && inp.value.trim()) {
-        hq.stats.chats = (hq.stats.chats || 0) + 1;
-        saveHq();
-      }
-    }
-    if (target.classList.contains("cq-btn-attack") || target.dataset.nid) {
-      hq.stats.conq = (hq.stats.conq || 0) + 1;
-      saveHq();
-    }
-  });
+      let lastBossDmg = Number(window.saihState?.bossDmg || 0);
+      document.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("#orbPtsBtn, #orbSaihBtn")) {
+          hq.stats.taps = (hq.stats.taps || 0) + 1;
+          const curBossDmg = Number(window.saihState?.bossDmg || 0);
+          if (curBossDmg > lastBossDmg) {
+            hq.stats.raidDmg = (hq.stats.raidDmg || 0) + (curBossDmg - lastBossDmg);
+            lastBossDmg = curBossDmg;
+          }
+          saveHq();
+        }
+      }, true);
 
-  setInterval(() => {
-    const curBossDmg = Number(window.saihState?.bossDmg || 0);
-    if (curBossDmg > lastBossDmg) {
-      hq.stats.raidDmg = (hq.stats.raidDmg || 0) + (curBossDmg - lastBossDmg);
-      lastBossDmg = curBossDmg;
-      saveHq();
-    }
-    if (document.getElementById("tab-raid")?.classList.contains("active")) {
-      renderHq();
-    }
-  }, 1500);
+      document.addEventListener("click", (e) => {
+        const target = e.target.closest("button");
+        if (!target) return;
+        if (target.id === "chatSendBtn") {
+          const inp = document.getElementById("chatInput");
+          if (inp && inp.value.trim()) { hq.stats.chats = (hq.stats.chats || 0) + 1; saveHq(); }
+        }
+        if (target.classList.contains("cq-btn-attack") || target.dataset.nid) {
+          hq.stats.conq = (hq.stats.conq || 0) + 1; saveHq();
+        }
+      });
 
-  renderHq();
-})();
-</script>
-
+      setInterval(() => {
+        const curBossDmg = Number(window.saihState?.bossDmg || 0);
+        if (curBossDmg > lastBossDmg) {
+          hq.stats.raidDmg = (hq.stats.raidDmg || 0) + (curBossDmg - lastBossDmg);
+          lastBossDmg = curBossDmg;
+          saveHq();
+        }
+        if (document.getElementById("tab-raid")?.classList.contains("active")) renderHq();
+      }, 1500);
+    })();
+  </script>
 </body>
 </html>
