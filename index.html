@@ -1526,5 +1526,477 @@
   setInterval(formatSaihOrb, 150);
 })();
 </script>
+<!-- =========================================================================
+     [EXPANSION v2.3.5] LARGER UPGRADE FONTS + 10 RIGS & 10 HYBRID ITEMS
+     Safe Plug-in Module: Paste right above </body>
+========================================================================== -->
+<style id="saih-v235-upgrade-style">
+  #rigList > div,
+  #hybridMarketList > div {
+    font-size: 16px !important;
+    padding: 11px 0 !important;
+    gap: 10px !important;
+    line-height: 1.4 !important;
+  }
+  #rigList b,
+  #hybridMarketList b {
+    font-size: 17px !important;
+    color: #ffffff !important;
+  }
+  #rigList span,
+  #hybridMarketList span {
+    font-size: 14px !important;
+    display: inline-block;
+    margin-top: 2px;
+  }
+  #rigList button,
+  #hybridMarketList button {
+    font-size: 15px !important;
+    padding: 8px 12px !important;
+    flex-shrink: 0;
+  }
+</style>
+
+<script id="saih-v235-upgrade-expansion">
+(function() {
+  const V22_KEY = "SAIH_CYBER_TAP_V22_STATE";
+  const V235_KEY = "SAIH_CYBER_TAP_V235_EXP";
+
+  // 10 PASSIVE $SAIH RIGS (3 bawaan + 7 ekspansi baru)
+  const EXT_RIGS = [
+    { name: "Nano GPU Rig",        rate: 0.0010,  pts: 3000,      saih: 0.10 },
+    { name: "Quantum Node",        rate: 0.0045,  pts: 12000,     saih: 0.45 },
+    { name: "Darknet Farm",        rate: 0.0180,  pts: 45000,     saih: 1.50 },
+    { name: "Neural Server Rack",  rate: 0.0650,  pts: 150000,    saih: 4.50 },
+    { name: "Sub-Zero Cryo Pod",   rate: 0.2200,  pts: 450000,    saih: 12.0 },
+    { name: "Orbital Relay Sat",   rate: 0.7500,  pts: 1200000,   saih: 32.0 },
+    { name: "Zero-Day Mainframe",  rate: 2.4000,  pts: 3500000,   saih: 85.0 },
+    { name: "Dyson Core Array",    rate: 7.5000,  pts: 9000000,   saih: 220.0 },
+    { name: "Chrono Singularity",  rate: 22.000,  pts: 25000000,  saih: 550.0 },
+    { name: "2032 Sovereign Grid", rate: 65.000,  pts: 75000000,  saih: 1400.0 }
+  ];
+
+  // 10 HYBRID BLACK MARKET ITEMS (3 bawaan + 7 ekspansi baru)
+  const EXT_HYBRID = [
+    { id: "cryo",    name: "❄️ Cryo-Coolant",       desc: "-10% Core Heat buildup",       pts: 2500,     saih: 0.15, max: 10 },
+    { id: "sync",    name: "⚡ Dual-Sync",          desc: "+0.0004 $SAIH per PTS tap",    pts: 5000,     saih: 0.35, max: 10 },
+    { id: "relic",   name: "👑 Genesis Relic",      desc: "+50% Global & Rig multiplier", pts: 50000,    saih: 2.50, max: 5  },
+    { id: "plasma",  name: "🔥 Plasma Overcharger", desc: "+25% Overdrive duration",      pts: 120000,   saih: 6.00, max: 10 },
+    { id: "void",    name: "🌀 Void Siphon",        desc: "+0.002 $SAIH per tap",         pts: 350000,   saih: 15.0, max: 10 },
+    { id: "emp",     name: "💣 Warhead Capacitor",  desc: "+30% Boss Raid tap damage",    pts: 900000,   saih: 35.0, max: 10 },
+    { id: "chrono",  name: "⏳ Chrono Accelerator", desc: "+40% Auto-Miner speed",        pts: 2500000,  saih: 80.0, max: 8  },
+    { id: "aegis",   name: "🛡️ Quantum Firewall",   desc: "+500 Max Energy per level",    pts: 6000000,  saih: 180.0, max: 8 },
+    { id: "nexus",   name: "💠 Neural Nexus",       desc: "+100% Combo multiplier cap",   pts: 15000000, saih: 420.0, max: 5 },
+    { id: "omega",   name: "🌌 Omega Core Protocol",desc: "+200% All yields & $SAIH",     pts: 40000000, saih: 1000.0, max: 5 }
+  ];
+
+  let extData = { extraRigs:, extraMarket: {} };
+  try {
+    const s = JSON.parse(localStorage.getItem(V235_KEY) || "null");
+    if (s) extData = Object.assign(extData, s);
+  } catch (e) {}
+
+  function saveExt() {
+    try { localStorage.setItem(V235_KEY, JSON.stringify(extData)); } catch (e) {}
+  }
+
+  function showExtToast(msg) {
+    const t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(t._t);
+    t._t = setTimeout(function() { t.style.display = "none"; }, 2400);
+  }
+
+  function getCore() {
+    try { return JSON.parse(localStorage.getItem(V22_KEY) || "null"); } catch (e) { return null; }
+  }
+
+  function saveCore(raw) {
+    if (!raw) return;
+    raw.lastSave = Date.now();
+    try { localStorage.setItem(V22_KEY, JSON.stringify(raw)); } catch (e) {}
+  }
+
+  function renderExpandedUpgradeLists() {
+    const raw = getCore();
+    if (!raw) return;
+    if (!Array.isArray(raw.rigs)) raw.rigs =;
+    if (!raw.market) raw.market = { cryo: 0, sync: 0, relic: 0 };
+
+    // 1. Render 10 Passive Rigs
+    const rBox = document.getElementById("rigList");
+    if (rBox) {
+      rBox.innerHTML = EXT_RIGS.map(function(r, i) {
+        const cnt = i < 3 ? (raw.rigs[i] || 0) : (extData.extraRigs[i - 3] || 0);
+        const mult = Math.pow(1.45, cnt);
+        const cPts = Math.floor(r.pts * mult);
+        const cSaih = +(r.saih * mult).toFixed(2);
+        return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.08);">
+          <div>
+            <b>${r.name}</b> <span style="color:var(--green);font-weight:900;">(x${cnt})</span><br>
+            <span style="color:var(--muted);">+${r.rate}/s · ${cPts.toLocaleString()} PTS + ${cSaih} $SAIH</span>
+          </div>
+          <button class="live-toggle ext-buy-rig" data-idx="${i}" type="button">DEPLOY</button>
+        </div>`;
+      }).join("");
+
+      rBox.querySelectorAll(".ext-buy-rig").forEach(function(btn) {
+        btn.onclick = function() {
+          const idx = parseInt(btn.dataset.idx, 10);
+          const r = EXT_RIGS[idx];
+          const cur = getCore();
+          if (!cur) return;
+
+          const cnt = idx < 3 ? (cur.rigs[idx] || 0) : (extData.extraRigs[idx - 3] || 0);
+          const mult = Math.pow(1.45, cnt);
+          const cPts = Math.floor(r.pts * mult);
+          const cSaih = +(r.saih * mult).toFixed(2);
+
+          if (cur.points < cPts || cur.saihBalance < cSaih) {
+            return showExtToast("⚠️ Insufficient PTS or $SAIH!");
+          }
+
+          cur.points -= cPts;
+          cur.saihBalance -= cSaih;
+          if (idx < 3) {
+            cur.rigs[idx] = cnt + 1;
+          } else {
+            extData.extraRigs[idx - 3] = cnt + 1;
+            saveExt();
+          }
+          saveCore(cur);
+          showExtToast("⛏️ " + r.name + " deployed (x" + (cnt + 1) + ")!");
+          renderExpandedUpgradeLists();
+        };
+      });
+    }
+
+    // 2. Render 10 Hybrid Black Market Items
+    const hBox = document.getElementById("hybridMarketList");
+    if (hBox) {
+      hBox.innerHTML = EXT_HYBRID.map(function(h, i) {
+        const lv = i < 3 ? (raw.market[h.id] || 0) : (extData.extraMarket[h.id] || 0);
+        const mult = Math.pow(1.75, lv);
+        const cPts = Math.floor(h.pts * mult);
+        const cSaih = +(h.saih * mult).toFixed(2);
+        const isMax = lv >= h.max;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.08);">
+          <div>
+            <b>${h.name}</b> <span style="color:var(--amber);font-weight:900;">Lv.${lv}/${h.max}</span><br>
+            <span style="color:var(--cyan);">${h.desc}</span><br>
+            <span style="color:var(--muted);">${isMax ? "MAX LEVEL REACHED" : cPts.toLocaleString() + " PTS + " + cSaih + " $SAIH"}</span>
+          </div>
+          <button class="live-toggle ext-buy-hm" data-idx="${i}" ${isMax ? "disabled" : ""} type="button">${isMax ? "MAX" : "BUY"}</button>
+        </div>`;
+      }).join("");
+
+      hBox.querySelectorAll(".ext-buy-hm").forEach(function(btn) {
+        btn.onclick = function() {
+          const idx = parseInt(btn.dataset.idx, 10);
+          const h = EXT_HYBRID[idx];
+          const cur = getCore();
+          if (!cur) return;
+
+          const lv = idx < 3 ? (cur.market[h.id] || 0) : (extData.extraMarket[h.id] || 0);
+          if (lv >= h.max) return;
+
+          const mult = Math.pow(1.75, lv);
+          const cPts = Math.floor(h.pts * mult);
+          const cSaih = +(h.saih * mult).toFixed(2);
+
+          if (cur.points < cPts || cur.saihBalance < cSaih) {
+            return showExtToast("⚠️ Insufficient PTS or $SAIH!");
+          }
+
+          cur.points -= cPts;
+          cur.saihBalance -= cSaih;
+          if (idx < 3) {
+            cur.market[h.id] = lv + 1;
+          } else {
+            extData.extraMarket[h.id] = lv + 1;
+            saveExt();
+          }
+          saveCore(cur);
+          showExtToast("🔥 " + h.name + " upgraded to Lv." + (lv + 1) + "!");
+          renderExpandedUpgradeLists();
+        };
+      });
+    }
+  }
+
+  // Hasilkan pendapatan pasif per detik dari 7 Rig baru & bonus Hybrid baru
+  setInterval(function() {
+    const cur = getCore();
+    if (!cur) return;
+
+    let extraRate = 0;
+    for (let i = 0; i < 7; i++) {
+      extraRate += (extData.extraRigs[i] || 0) * EXT_RIGS[i + 3].rate;
+    }
+
+    const omegaLv = extData.extraMarket.omega || 0;
+    const chronoLv = extData.extraMarket.chrono || 0;
+    const boostMult = (1 + omegaLv * 0.4) * (1 + chronoLv * 0.15);
+
+    if (extraRate > 0) {
+      cur.saihBalance = (cur.saihBalance || 0) + (extraRate * boostMult);
+    }
+    if (chronoLv > 0 && (cur.autoLvl || 0) > 0) {
+      cur.points = (cur.points || 0) + (cur.autoLvl * 2 * chronoLv * 0.4);
+    }
+
+    if (extraRate > 0 || chronoLv > 0) {
+      saveCore(cur);
+    }
+  }, 1000);
+
+  // Render ulang setiap kali tombol tap/upgrade ditekan atau tab UPGRADE dibuka
+  setTimeout(renderExpandedUpgradeLists, 300);
+  setInterval(function() {
+    const upgTab = document.getElementById("tab-upgrade");
+    if (upgTab && upgTab.classList.contains("active")) {
+      renderExpandedUpgradeLists();
+    }
+  }, 1200);
+})();
+</script>
+<!-- =========================================================================
+     [EXPANSION v2.3.6] 10-TIER TACTICAL RAID ARSENAL + MULTI-KILL SYNC
+     Safe Plug-in Module: Paste right above </body>
+========================================================================== -->
+<style id="saih-v236-arsenal-style">
+  #v236WeaponsGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .v236-wpn-btn {
+    background: linear-gradient(180deg, rgba(18, 28, 52, 0.95), rgba(9, 14, 28, 0.95));
+    border: 1.5px solid rgba(0, 243, 255, 0.38);
+    border-radius: 11px;
+    padding: 11px 7px;
+    color: #fff;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    transition: transform 0.08s ease;
+  }
+  .v236-wpn-btn:active {
+    transform: scale(0.95);
+  }
+  .v236-wpn-btn.tier-mid {
+    border-color: rgba(255, 183, 3, 0.55);
+  }
+  .v236-wpn-btn.tier-high {
+    border-color: rgba(168, 85, 247, 0.65);
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.18);
+  }
+  .v236-wpn-btn.tier-god {
+    grid-column: span 2;
+    border-color: #ff2a5f;
+    background: linear-gradient(90deg, rgba(255, 42, 95, 0.22), rgba(157, 78, 221, 0.25));
+    box-shadow: 0 0 16px rgba(255, 42, 95, 0.28);
+  }
+  .v236-wpn-title {
+    font-size: 16px;
+    font-weight: 900;
+    color: #fff;
+  }
+  .v236-wpn-cost {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--amber);
+  }
+  .v236-wpn-stat {
+    font-size: 13px;
+    color: var(--cyan);
+    font-weight: bold;
+  }
+</style>
+
+<script id="saih-v236-raid-arsenal">
+(function() {
+  const V22_KEY = "SAIH_CYBER_TAP_V22_STATE";
+  const V23_KEY = "SAIH_CYBER_TAP_V23_ADDON";
+
+  const WEAPONS_10 = [
+    { name: "💣 EMP Blast",          cost: 1,   dmg: 500000,    pts: 65000,   tier: "low"  },
+    { name: "⚡ Plasma Railgun",     cost: 3,   dmg: 1600000,   pts: 200000,  tier: "low"  },
+    { name: "🛰️ Orbital Nuke",       cost: 5,   dmg: 2800000,   pts: 350000,  tier: "mid"  },
+    { name: "☄️ Antimatter Pod",     cost: 10,  dmg: 6000000,   pts: 720000,  tier: "mid"  },
+    { name: "🌌 Singularity Bomb",   cost: 18,  dmg: 11500000,  pts: 1350000, tier: "mid"  },
+    { name: "🔥 Solar Flare Beam",   cost: 30,  dmg: 20000000,  pts: 2300000, tier: "high" },
+    { name: "🧬 Quantum Virus",      cost: 45,  dmg: 32000000,  pts: 3500000, tier: "high" },
+    { name: "🛸 Mothership Strike",  cost: 60,  dmg: 45000000,  pts: 4800000, tier: "high" },
+    { name: "🌀 Void Annihilator",   cost: 80,  dmg: 65000000,  pts: 6500000, tier: "high" },
+    { name: "👑 2032 Omega Doomsday",cost: 100, dmg: 100000000, pts: 8500000, tier: "god"  }
+  ];
+
+  function fmtShort(n) {
+    if (n >= 1e6) return (n / 1e6).toFixed(n % 1e6 === 0 ? 0 : 1) + "M";
+    if (n >= 1e3) return (n / 1e3).toFixed(0) + "K";
+    return String(n);
+  }
+
+  function showWpnToast(msg) {
+    const t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(t._t);
+    t._t = setTimeout(function() { t.style.display = "none"; }, 2800);
+  }
+
+  function deploy10WeaponsUI() {
+    const raidTab = document.getElementById("tab-raid");
+    if (!raidTab) return;
+
+    // Cari kotak senjata lama (v23RaidArsenal atau card kedua di tab-raid) dan upgrade isinya
+    let targetCard = document.getElementById("v23RaidArsenal");
+    if (!targetCard) {
+      const cards = raidTab.querySelectorAll(".card, .v23-card");
+      for (let i = 0; i < cards.length; i++) {
+        if ((cards[i].textContent || "").includes("Raid Weapons") || (cards[i].textContent || "").includes("RAID ARSENAL")) {
+          targetCard = cards[i];
+          break;
+        }
+      }
+    }
+
+    if (!targetCard) {
+      targetCard = document.createElement("div");
+      targetCard.className = "v23-card";
+      raidTab.insertBefore(targetCard, raidTab.children[1] || null);
+    }
+
+    targetCard.id = "v23RaidArsenal";
+    targetCard.innerHTML = `
+      <h3 style="margin:0 0 8px;font-size:19px;color:var(--amber);display:flex;justify-content:space-between;align-items:center;">
+        <span>🚀 TACTICAL RAID ARSENAL</span>
+        <span class="v23-badge">10 WEAPONS</span>
+      </h3>
+      <p style="margin:0 0 8px;font-size:15px;color:var(--muted);">
+        Heavy $SAIH artillery with instant PTS cashback &amp; +750K PTS + 1 Shard per Boss kill!
+      </p>
+      <div id="v236WeaponsGrid"></div>
+    `;
+
+    const grid = document.getElementById("v236WeaponsGrid");
+    WEAPONS_10.forEach(function(w) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "v236-wpn-btn tier-" + w.tier;
+
+      const tEl = document.createElement("div");
+      tEl.className = "v236-wpn-title";
+      tEl.textContent = w.name;
+
+      const cEl = document.createElement("div");
+      cEl.className = "v236-wpn-cost";
+      cEl.textContent = w.cost + " $SAIH";
+
+      const sEl = document.createElement("div");
+      sEl.className = "v236-wpn-stat";
+      sEl.textContent = "-" + fmtShort(w.dmg) + " HP · +" + fmtShort(w.pts) + " PTS";
+
+      btn.appendChild(tEl);
+      btn.appendChild(cEl);
+      btn.appendChild(sEl);
+
+      btn.onclick = function() {
+        let raw = null;
+        try { raw = JSON.parse(localStorage.getItem(V22_KEY) || "null"); } catch (e) {}
+        if (!raw) return;
+
+        if ((raw.saihBalance || 0) < w.cost) {
+          return showWpnToast("⚠️ Need " + w.cost + " $SAIH!");
+        }
+
+        raw.saihBalance -= w.cost;
+        raw.points = (raw.points || 0) + w.pts;
+        raw.bossDmg = (raw.bossDmg || 0) + w.dmg;
+
+        // Hitung berapa kali Boss 10M HP hancur dalam satu serangan
+        let curHp = Number(raw.bossHp) || 10000000;
+        let kills = 0;
+        let remDmg = w.dmg;
+
+        while (remDmg >= curHp) {
+          remDmg -= curHp;
+          kills++;
+          curHp = 10000000;
+        }
+        const nextHp = Math.max(1, curHp - remDmg);
+
+        if (kills > 0) {
+          raw.points += kills * 750000;
+          raw.shards = (raw.shards || 0) + kills;
+          try {
+            const v23 = JSON.parse(localStorage.getItem(V23_KEY) || "{}");
+            v23.bossKillsByWeapon = (v23.bossKillsByWeapon || 0) + kills;
+            localStorage.setItem(V23_KEY, JSON.stringify(v23));
+          } catch (e) {}
+        }
+
+        raw.bossHp = nextHp;
+        raw.lastSave = Date.now();
+        localStorage.setItem(V22_KEY, JSON.stringify(raw));
+
+        // Sinkronisasi ke Firebase Realtime Database
+        if (window.firebase && firebase.apps && firebase.apps.length > 0) {
+          try {
+            firebase.database().ref("worldBoss/hp").transaction(function(curr) {
+              let fbHp = Number(curr) || 10000000;
+              let d = w.dmg;
+              while (d >= fbHp) {
+                d -= fbHp;
+                fbHp = 10000000;
+              }
+              return Math.max(1, fbHp - d);
+            });
+          } catch (e) {}
+        }
+
+        // Perbarui layar seketika
+        const hpText = document.getElementById("bossHpText");
+        const hpFill = document.getElementById("bossHpFill");
+        const dmgText = document.getElementById("myBossDmg");
+        const saihOrb = document.getElementById("orbSaihVal");
+        const saihStat = document.getElementById("statSaih");
+        const ptsDisp = document.getElementById("pointsDisplay");
+        const orbPts = document.getElementById("orbPtsVal");
+        const shardBadge = document.getElementById("shardCountBadge");
+
+        if (hpText) hpText.textContent = nextHp.toLocaleString() + " / 10,000,000";
+        if (hpFill) hpFill.style.width = ((nextHp / 10000000) * 100) + "%";
+        if (dmgText) dmgText.textContent = Math.floor(raw.bossDmg).toLocaleString();
+        if (saihOrb) saihOrb.textContent = raw.saihBalance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (saihStat) saihStat.textContent = raw.saihBalance.toFixed(4);
+        if (ptsDisp) ptsDisp.textContent = Math.floor(raw.points).toLocaleString();
+        if (orbPts) orbPts.textContent = Math.floor(raw.points).toLocaleString();
+        if (shardBadge) shardBadge.textContent = raw.shards + " SHARDS (+" + (raw.shards * 25) + "%)";
+
+        if (kills > 0) {
+          showWpnToast("🎉 " + kills + "x BOSS DESTROYED! +" + fmtShort(kills * 750000) + " PTS & +" + kills + " SHARD!");
+        } else {
+          showWpnToast("💥 " + w.name + ": -" + fmtShort(w.dmg) + " HP & +" + fmtShort(w.pts) + " PTS!");
+        }
+      };
+
+      grid.appendChild(btn);
+    });
+  }
+
+  setTimeout(deploy10WeaponsUI, 850);
+})();
+</script>
 
 </html>
