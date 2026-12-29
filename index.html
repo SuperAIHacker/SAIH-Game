@@ -1544,5 +1544,122 @@
       }
     })();
   </script>
+  <script id="saih-boss-scaling-v31">
+(function() {
+  const MAX_FIGHTS = 3; // Maksimal 3x lawan per bos
+  const HP_MULTIPLIER = 1.5; // Naik 50% tiap kali dikalahkan
+  const CYCLE_MS = 6 * 60 * 60 * 1000; // Reset kuota 3x tiap 6 jam
+
+  function getBossState(id) {
+    const bossId = id || "quantum_leviathan";
+    const key = "saih_boss_v31_" + bossId;
+    const now = Date.now();
+    let st = JSON.parse(localStorage.getItem(key) || "null");
+
+    if (!st || (now - st.cycleStart >= CYCLE_MS)) {
+      st = {
+        cycleStart: now,
+        fightsUsed: 0,
+        kills: st ? st.kills : 0 // Simpan jumlah kemenangan bos untuk scaling +50%
+      };
+      localStorage.setItem(key, JSON.stringify(st));
+    }
+    return st;
+  }
+
+  function saveBossState(id, st) {
+    const bossId = id || "quantum_leviathan";
+    localStorage.setItem("saih_boss_v31_" + bossId, JSON.stringify(st));
+  }
+
+  // 1. Sambungkan langsung ke pengecekan serangan bawaan v3.0
+  const origCanAttack = window.canAttackCurrentBoss;
+  window.canAttackCurrentBoss = function(id) {
+    const st = getBossState(id);
+    if (st.fightsUsed >= MAX_FIGHTS) {
+      alert(`⚠️ Batas lawan Raja tercapai (${MAX_FIGHTS}/${MAX_FIGHTS})! Tunggu siklus reset berikutnya.`);
+      return false;
+    }
+    return typeof origCanAttack === "function" ? origCanAttack(id) : true;
+  };
+
+  // 2. Sambungkan langsung ke pencatat kemenangan bawaan v3.0 (+50% kekuatan)
+  const origRecordKill = window.recordBossKill;
+  window.recordBossKill = function(id) {
+    const st = getBossState(id);
+    st.kills += 1;
+    saveBossState(id, st);
+
+    // Naikkan HP maksimal bos sebesar +50% untuk kemunculan berikutnya
+    const mult = Math.pow(HP_MULTIPLIER, st.kills);
+    if (typeof window.bossMaxHp === "number") {
+      window._baseMaxHp = window._baseMaxHp || window.bossMaxHp;
+      window.bossMaxHp = Math.round(window._baseMaxHp * mult);
+      window.bossHp = window.bossMaxHp;
+    }
+
+    if (typeof origRecordKill === "function") origRecordKill(id);
+    updateBossBadgeUI(id);
+  };
+
+  // 3. Hitung 1x kesempatan terpakai setiap kali tombol serangan bos ditekan
+  document.addEventListener("click", function(e) {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const txt = (btn.innerText || btn.textContent || "").toLowerCase();
+    const inBossArea = btn.closest('[id*="boss" i], [class*="boss" i], [id*="raid" i], [class*="raid" i]');
+
+    if (inBossArea && /attack|serang|strike|nuke|emp|ddos|exploit|launch|fire/i.test(txt)) {
+      const st = getBossState();
+      if (st.fightsUsed >= MAX_FIGHTS) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        alert(`⚠️ Kuota lawan Raja habis (${MAX_FIGHTS}/${MAX_FIGHTS})!`);
+        return;
+      }
+      st.fightsUsed += 1;
+      saveBossState(null, st);
+      setTimeout(() => updateBossBadgeUI(), 120);
+    }
+  }, true);
+
+  // 4. Tampilkan status kesempatan & scaling HP di layar Boss
+  function updateBossBadgeUI(id) {
+    const st = getBossState(id);
+    const left = Math.max(0, MAX_FIGHTS - st.fightsUsed);
+    const bonusPct = Math.round((Math.pow(HP_MULTIPLIER, st.kills) - 1) * 100);
+
+    // Terapkan scaling HP jika baru membuka halaman
+    const mult = Math.pow(HP_MULTIPLIER, st.kills);
+    if (typeof window.bossMaxHp === "number" && !window._v31Scaled) {
+      window._baseMaxHp = window._baseMaxHp || window.bossMaxHp;
+      window.bossMaxHp = Math.round(window._baseMaxHp * mult);
+      if (typeof window.bossHp === "number" && window.bossHp > 0) {
+        window.bossHp = Math.min(window.bossHp, window.bossMaxHp);
+      }
+      window._v31Scaled = true;
+    }
+
+    let badge = document.getElementById("saih-boss-v31-badge");
+    if (!badge) {
+      const target = Array.from(document.querySelectorAll("h1, h2, h3, div, span")).find(el =>
+        el.children.length === 0 && /leviathan|darknet|world boss|boss hp/i.test(el.textContent)
+      );
+      if (target && target.parentElement) {
+        badge = document.createElement("div");
+        badge.id = "saih-boss-v31-badge";
+        badge.style.cssText = "margin:8px 0;padding:6px 10px;border:1px solid #00f0ff;background:rgba(0,240,255,0.1);border-radius:6px;font-size:12px;color:#00f0ff;text-align:center;font-family:monospace;";
+        target.parentElement.insertBefore(badge, target.nextSibling);
+      }
+    }
+    if (badge) {
+      badge.innerHTML = `⚔️ Kesempatan Lawan: <b>${left}/${MAX_FIGHTS}</b> &nbsp;|&nbsp; 💀 Boss Lv.${st.kills + 1} (<span style="color:#ff4d4d">+${bonusPct}% HP</span>)`;
+    }
+  }
+
+  setInterval(() => updateBossBadgeUI(), 1000);
+})();
+</script>
+
 </body>
 </html>
