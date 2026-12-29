@@ -3,16 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SAIH Cyber Tap v3.0 | Quantum Overlord</title>
+  <title>SAIH Cyber Tap v3.1 | Galactic Mining Overlord</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
-      --bg: #08101c; --panel: #101b2d; --panel-2: #17253d;
-      --cyan: #38bdf8; --purple: #a78bfa; --green: #34d399;
-      --amber: #fbbf24; --red: #fb7185; --text: #f1f5f9;
-      --muted: #94a3b8; --border: rgba(56, 189, 248, 0.28);
+      --bg: #050814;
+      --panel: rgba(13, 21, 42, 0.86);
+      --panel-2: rgba(24, 36, 68, 0.92);
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --nebula: #ec4899;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #fb7185;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --border: rgba(125, 211, 252, 0.34);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html {
@@ -20,295 +28,452 @@
       overflow-x: clip;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+      font-size: 16px;
     }
     body {
       margin: 0; padding: 0;
       background:
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.10), transparent 48%),
-        radial-gradient(circle at 85% 30%, rgba(167, 139, 250, 0.08), transparent 42%),
-        var(--bg);
-      color: var(--text); font-family: 'Courier New', Courier, monospace;
+        radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.24), transparent 44%),
+        radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.18), transparent 46%),
+        radial-gradient(circle at 55% 88%, rgba(168, 85, 247, 0.18), transparent 52%),
+        linear-gradient(180deg, #040611 0%, #070c1d 55%, #050814 100%);
+      color: var(--text);
+      font-family: ui-rounded, 'SF Pro Rounded', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
       min-height: 100dvh; width: 100%;
       display: flex; flex-direction: column;
       overflow-x: clip; overflow-y: visible;
-      font-size: 15px;
+      font-size: 16px;
+      line-height: 1.45;
+      position: relative;
+    }
+    /* Subtle starfield overlay */
+    body::before {
+      content: "";
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,0.75), transparent),
+        radial-gradient(2px 2px at 34% 72%, rgba(125,211,252,0.7), transparent),
+        radial-gradient(1.5px 1.5px at 66% 24%, rgba(255,255,255,0.8), transparent),
+        radial-gradient(2px 2px at 84% 64%, rgba(221,214,254,0.7), transparent),
+        radial-gradient(1.2px 1.2px at 48% 46%, rgba(255,255,255,0.55), transparent),
+        radial-gradient(1.8px 1.8px at 90% 14%, rgba(253,224,71,0.65), transparent);
+      background-size: 280px 280px;
+      opacity: 0.7;
     }
     body.dash-hypernova {
       background:
-        radial-gradient(circle at 20% 10%, rgba(251, 191, 36, 0.16), transparent 48%),
-        radial-gradient(circle at 85% 25%, rgba(251, 113, 133, 0.14), transparent 45%),
-        #0b0d17;
+        radial-gradient(circle at 20% 12%, rgba(251, 191, 36, 0.24), transparent 48%),
+        radial-gradient(circle at 82% 25%, rgba(236, 72, 153, 0.22), transparent 48%),
+        #070716;
     }
     body.frame-carbon main .card, body.frame-carbon main .score-card {
-      border-color: rgba(148, 163, 184, 0.55);
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05), 0 4px 16px rgba(15,23,42,0.5);
+      border-color: rgba(148, 163, 184, 0.65);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), 0 8px 24px rgba(2,6,23,0.65);
     }
     body.frame-cyan main .card, body.frame-cyan main .score-card {
       border-color: var(--cyan);
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.20);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.28);
     }
     body.frame-overlord main .card, body.frame-overlord main .score-card {
-      border-color: var(--purple);
-      box-shadow: 0 0 18px rgba(167, 139, 250, 0.25);
+      border-color: var(--violet);
+      box-shadow: 0 0 24px rgba(167, 139, 250, 0.34);
     }
     body.frame-gold main .card, body.frame-gold main .score-card {
       border-color: var(--amber);
-      box-shadow: 0 0 20px rgba(251, 191, 36, 0.28);
+      box-shadow: 0 0 26px rgba(251, 191, 36, 0.36);
     }
     body.aura-sovereign .orb {
-      outline: 3px solid rgba(251, 191, 36, 0.65);
-      outline-offset: 5px;
+      outline: 4px solid rgba(251, 191, 36, 0.78);
+      outline-offset: 6px;
     }
 
     header {
-      padding: 12px 14px; background: rgba(12, 21, 36, 0.94);
-      border-bottom: 1.5px solid var(--border); display: flex;
-      justify-content: space-between; align-items: center; gap: 8px;
-      position: sticky; top: 0; z-index: 50; backdrop-filter: blur(10px);
+      padding: 13px 16px;
+      background: rgba(8, 14, 30, 0.9);
+      border-bottom: 1.5px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px);
     }
-    .brand { font-weight: 900; font-size: 16px; color: var(--cyan); letter-spacing: 0.8px; text-shadow: 0 0 8px rgba(56,189,248,0.35); }
-    .brand span { color: var(--green); font-size: 11px; border: 1px solid var(--green); padding: 1px 6px; border-radius: 6px; margin-left: 5px; }
-    .header-actions { display: flex; align-items: center; gap: 6px; }
-    .vip-badge { font-size: 11px; padding: 4px 10px; border-radius: 999px; background: rgba(167, 139, 250, 0.16); border: 1px solid var(--purple); color: #ddd6fe; font-weight: 900; white-space: nowrap; }
-    .vip-badge.active { background: rgba(52, 211, 153, 0.16); border-color: var(--green); color: var(--green); box-shadow: 0 0 10px rgba(52,211,153,0.25); }
-    .sfx-btn { background: rgba(16,27,45,0.9); border: 1px solid var(--border); color: var(--cyan); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 900; cursor: pointer; font-family: inherit; }
-    .sfx-btn.muted { border-color: rgba(251,113,133,0.6); color: #fda4af; }
+    .brand {
+      font-weight: 900; font-size: 18px; color: #e0f2fe; letter-spacing: 0.7px;
+      text-shadow: 0 0 14px rgba(56,189,248,0.55);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .brand span {
+      color: var(--green); font-size: 12px;
+      border: 1.5px solid var(--green); background: rgba(52,211,153,0.12);
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .vip-badge {
+      font-size: 12px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(167, 139, 250, 0.2); border: 1.5px solid var(--violet);
+      color: #ede9fe; font-weight: 900; white-space: nowrap;
+    }
+    .vip-badge.active { background: rgba(52, 211, 153, 0.2); border-color: var(--green); color: #a7f3d0; }
+    .sfx-btn {
+      background: rgba(15, 25, 50, 0.95); border: 1.5px solid var(--border);
+      color: var(--cyan); border-radius: 999px; padding: 5px 12px;
+      font-size: 12px; font-weight: 900; cursor: pointer; font-family: inherit;
+    }
+    .sfx-btn.muted { border-color: rgba(251,113,133,0.7); color: #fda4af; }
 
-    .live-bar { background: #0a1424; border-bottom: 1px solid rgba(56,189,248,0.16); padding: 7px 14px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .live-text { color: var(--green); font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 78%; }
-    .live-toggle { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); font-size: 10px; font-weight: 900; padding: 3px 9px; border-radius: 6px; cursor: pointer; font-family: inherit; }
+    .live-bar {
+      background: rgba(9, 17, 36, 0.92);
+      border-bottom: 1px solid rgba(125,211,252,0.2);
+      padding: 8px 16px; font-size: 13px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      position: relative; z-index: 10;
+    }
+    .live-text { color: #6ee7b7; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .live-toggle {
+      background: rgba(56,189,248,0.12); border: 1.5px solid var(--cyan);
+      color: #e0f2fe; font-size: 12px; font-weight: 900;
+      padding: 5px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; white-space: nowrap;
+    }
 
-    main { flex: 1; padding: 12px 14px calc(92px + env(safe-area-inset-bottom, 0px)); max-width: 490px; width: 100%; margin: 0 auto; overflow-anchor: none; }
+    main {
+      flex: 1; padding: 14px 16px calc(106px + env(safe-area-inset-bottom, 0px));
+      max-width: 520px; width: 100%; margin: 0 auto; position: relative; z-index: 2;
+    }
     .tab-page { display: none; }
     .tab-page.active { display: block; }
 
-    .score-card { background: linear-gradient(180deg, rgba(23,37,61,0.95), rgba(14,24,40,0.95)); border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; text-align: center; margin-bottom: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.25); }
-    .rank-pill { display: inline-block; font-size: 12px; font-weight: 900; color: var(--amber); border: 1px solid rgba(251,191,36,0.45); background: rgba(251,191,36,0.08); padding: 3px 12px; border-radius: 999px; margin-bottom: 6px; }
-    .points-val { font-size: 42px; font-weight: 900; color: #f8fafc; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(56,189,248,0.35); }
-    .sub-stats { display: flex; justify-content: space-around; margin-top: 10px; font-size: 12px; color: var(--muted); border-top: 1px solid rgba(255,255,255,0.08); padding-top: 9px; }
-    .sub-stats b { color: var(--cyan); }
+    .score-card {
+      background: linear-gradient(160deg, rgba(25, 42, 82, 0.92), rgba(10, 17, 36, 0.96));
+      border: 1.5px solid var(--border); border-radius: 20px;
+      padding: 18px 16px; text-align: center; margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.14);
+    }
+    .rank-pill {
+      display: inline-block; font-size: 13px; font-weight: 900; color: #fde68a;
+      border: 1.5px solid rgba(251,191,36,0.55); background: rgba(251,191,36,0.12);
+      padding: 4px 14px; border-radius: 999px; margin-bottom: 8px; letter-spacing: 0.4px;
+    }
+    .points-val {
+      font-size: 46px; font-weight: 900; color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 20px rgba(56,189,248,0.55);
+      line-height: 1.1;
+    }
+    .sub-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 13px; font-size: 14px; color: var(--muted);
+      border-top: 1px solid rgba(255,255,255,0.12); padding-top: 11px;
+    }
+    .sub-stats b { color: #7dd3fc; font-size: 15px; }
 
-    .diff-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
-    .diff-btn { background: var(--panel); border: 1px solid rgba(255,255,255,0.12); color: var(--muted); padding: 7px 2px; border-radius: 9px; font-size: 10px; font-weight: 900; cursor: pointer; font-family: inherit; }
-    .diff-btn.active { border-color: var(--amber); color: var(--amber); background: rgba(251,191,36,0.14); }
+    .diff-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 11px; }
+    .diff-btn {
+      background: var(--panel); border: 1.5px solid rgba(255,255,255,0.16);
+      color: var(--muted); padding: 9px 4px; border-radius: 11px;
+      font-size: 12px; font-weight: 900; cursor: pointer; font-family: inherit;
+    }
+    .diff-btn.active { border-color: var(--amber); color: #fef08a; background: rgba(251,191,36,0.18); }
 
-    .oc-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 10px; }
-    .oc-btn { background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 9px 4px; border-radius: 10px; font-weight: 900; font-size: 12px; cursor: pointer; font-family: inherit; }
-    .oc-btn.active { background: rgba(56, 189, 248, 0.16); border-color: var(--cyan); color: var(--cyan); }
-    .combo-badge { text-align: center; font-size: 12px; font-weight: 900; color: var(--green); margin: 4px 0 8px; }
+    .oc-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .oc-btn {
+      background: var(--panel); border: 1.5px solid var(--border);
+      color: var(--muted); padding: 11px 6px; border-radius: 12px;
+      font-weight: 900; font-size: 13px; cursor: pointer; font-family: inherit;
+    }
+    .oc-btn.active { background: rgba(56, 189, 248, 0.2); border-color: var(--cyan); color: #e0f2fe; }
+    .combo-badge {
+      text-align: center; font-size: 14px; font-weight: 900; color: #6ee7b7;
+      margin: 6px 0 10px; text-shadow: 0 0 10px rgba(52,211,153,0.3);
+    }
 
     .dual-arena {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0 14px; padding: 16px 12px;
-      border-radius: 22px;
-      background: radial-gradient(circle at 25% 50%, rgba(56,189,248,0.12), transparent 55%),
-                  radial-gradient(circle at 75% 50%, rgba(251,191,36,0.12), transparent 55%),
-                  rgba(16, 27, 45, 0.85);
-      border: 1.5px solid rgba(56,189,248,0.28);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+      margin: 10px 0 14px; padding: 18px 14px; border-radius: 24px;
+      background:
+        radial-gradient(circle at 22% 50%, rgba(56,189,248,0.18), transparent 56%),
+        radial-gradient(circle at 78% 50%, rgba(167,139,250,0.18), transparent 56%),
+        rgba(11, 18, 38, 0.88);
+      border: 1.5px solid rgba(125,211,252,0.36);
+      box-shadow: inset 0 0 30px rgba(56,189,248,0.08);
     }
     .orb {
       position: relative; aspect-ratio: 1 / 1; border-radius: 50%;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       cursor: pointer; transition: transform 0.08s ease; overflow: visible;
-      touch-action: manipulation;
+      touch-action: manipulation; padding: 8px;
     }
     .orb:active, .orb.hit { transform: scale(0.91); }
     .orb-pts {
-      background: radial-gradient(circle at 30% 25%, #7dd3fc, #0284c7 58%, #0c1b33 95%);
-      border: 3px solid #bae6fd;
+      background: radial-gradient(circle at 30% 24%, #bae6fd, #0284c7 56%, #0c1f42 96%);
+      border: 3.5px solid #e0f2fe;
       animation: pulseCyan 2.4s infinite ease-in-out;
     }
     .orb-saih {
-      background: radial-gradient(circle at 30% 25%, #fde68a, #d97706 50%, #5b21b6 86%, #140f29 98%);
-      border: 3px solid #fef08a;
+      background: radial-gradient(circle at 30% 24%, #fef08a, #d97706 48%, #5b21b6 86%, #140d2b 98%);
+      border: 3.5px solid #fef9c3;
       animation: pulseGold 2.4s infinite ease-in-out 0.6s;
     }
     @keyframes pulseCyan {
-      0%, 100% { box-shadow: 0 0 18px rgba(56,189,248,0.45), inset 0 0 14px rgba(255,255,255,0.25); }
-      50% { box-shadow: 0 0 32px rgba(56,189,248,0.75), 0 0 48px rgba(2,132,199,0.3), inset 0 0 20px rgba(255,255,255,0.45); }
+      0%, 100% { box-shadow: 0 0 22px rgba(56,189,248,0.5), inset 0 0 18px rgba(255,255,255,0.28); }
+      50% { box-shadow: 0 0 38px rgba(56,189,248,0.82), 0 0 58px rgba(59,130,246,0.35), inset 0 0 24px rgba(255,255,255,0.45); }
     }
     @keyframes pulseGold {
-      0%, 100% { box-shadow: 0 0 18px rgba(251,191,36,0.45), inset 0 0 14px rgba(255,255,255,0.25); }
-      50% { box-shadow: 0 0 32px rgba(253,230,138,0.75), 0 0 48px rgba(139,92,246,0.35), inset 0 0 20px rgba(255,255,255,0.45); }
+      0%, 100% { box-shadow: 0 0 22px rgba(251,191,36,0.5), inset 0 0 18px rgba(255,255,255,0.28); }
+      50% { box-shadow: 0 0 38px rgba(253,224,71,0.82), 0 0 58px rgba(168,85,247,0.4), inset 0 0 24px rgba(255,255,255,0.45); }
     }
-    .orb-ico-big { font-size: 46px; line-height: 1; filter: drop-shadow(0 0 10px rgba(255,255,255,0.65)); margin-bottom: 4px; }
-    .orb-val { font-size: 16px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }
-    .orb-ring { position: absolute; inset: -6px; border-radius: 50%; pointer-events: none; border: 2px solid rgba(255,255,255,0.7); opacity: 0; }
-    .orb-ring.active { animation: ringBurst 0.45s ease-out forwards; }
-    @keyframes ringBurst { 0% { transform: scale(0.92); opacity: 0.9; } 100% { transform: scale(1.26); opacity: 0; } }
+    .orb-ico-big { font-size: 56px; line-height: 1; filter: drop-shadow(0 0 14px rgba(255,255,255,0.75)); margin-bottom: 6px; }
+    .orb-label { font-size: 13px; font-weight: 900; letter-spacing: 0.4px; color: #f8fafc; }
+    .orb-val { font-size: 19px; font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; text-shadow: 0 2px 8px rgba(0,0,0,0.85); }
+    .orb-sub { font-size: 12px; opacity: 0.95; font-weight: 800; color: #e2e8f0; }
+    .orb-ring { position: absolute; inset: -7px; border-radius: 50%; pointer-events: none; border: 3px solid rgba(255,255,255,0.8); opacity: 0; }
+    .orb-ring.active { animation: ringBurst 0.48s ease-out forwards; }
+    @keyframes ringBurst { 0% { transform: scale(0.92); opacity: 0.95; } 100% { transform: scale(1.28); opacity: 0; } }
 
-    .meter-row { margin-bottom: 9px; }
-    .meter-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 900; margin-bottom: 4px; }
-    .meter-bar-bg, .bar-bg { width: 100%; height: 11px; background: #07101d; border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+    .meter-row { margin-bottom: 11px; }
+    .meter-head { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 900; margin-bottom: 5px; }
+    .meter-bar-bg, .bar-bg { width: 100%; height: 14px; background: #050a16; border-radius: 999px; overflow: hidden; border: 1.5px solid rgba(255,255,255,0.16); }
     .meter-fill-heat { height: 100%; background: linear-gradient(90deg, #f59e0b, #fb7185); width: 0%; transition: width 0.15s ease; }
     .meter-fill-blazz { height: 100%; background: linear-gradient(90deg, #a78bfa, var(--cyan)); width: 0%; transition: width 0.15s ease; }
     .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--green)); width: 100%; transition: width 0.2s ease; }
-    .energy-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 900; margin-bottom: 5px; }
+    .energy-head { display: flex; justify-content: space-between; font-size: 14px; font-weight: 900; margin-bottom: 6px; }
 
-    .energy-box, .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 11px; }
-    .card h3 { margin: 0 0 8px; font-size: 13px; font-weight: 900; color: var(--cyan); display: flex; justify-content: space-between; align-items: center; }
-    .card p { margin: 0 0 9px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .energy-box, .card {
+      background: var(--panel); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 15px; margin-bottom: 13px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.32);
+    }
+    .card h3 {
+      margin: 0 0 9px; font-size: 16px; font-weight: 900; color: #7dd3fc;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .card p { margin: 0 0 11px; font-size: 14px; color: var(--muted); line-height: 1.48; }
 
-    .btn { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--cyan); background: rgba(56,189,248,0.12); color: var(--cyan); font-weight: 900; font-size: 13px; cursor: pointer; font-family: inherit; touch-action: manipulation; }
+    .btn {
+      width: 100%; padding: 13px 14px; border-radius: 12px;
+      border: 1.5px solid var(--cyan); background: rgba(56,189,248,0.16);
+      color: #e0f2fe; font-weight: 900; font-size: 14.5px;
+      cursor: pointer; font-family: inherit; touch-action: manipulation;
+    }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-green { border-color: var(--green); background: rgba(52,211,153,0.12); color: var(--green); }
-    .btn-purple { border-color: var(--purple); background: rgba(167,139,250,0.14); color: #ddd6fe; }
-    .btn-amber { border-color: var(--amber); background: rgba(251,191,36,0.14); color: var(--amber); }
+    .btn-green { border-color: var(--green); background: rgba(52,211,153,0.16); color: #a7f3d0; }
+    .btn-purple { border-color: var(--violet); background: rgba(167,139,250,0.2); color: #ede9fe; }
+    .btn-amber { border-color: var(--amber); background: rgba(251,191,36,0.18); color: #fef08a; }
     .btn-done { background: #10b981 !important; color: #022c22 !important; border-color: #a7f3d0 !important; }
-    .input-box { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: #07101d; color: var(--text); font-family: inherit; font-size: 13px; margin-bottom: 8px; user-select: text; }
+    .input-box {
+      width: 100%; padding: 12px 13px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #060b18;
+      color: var(--text); font-family: inherit; font-size: 14.5px;
+      margin-bottom: 9px; user-select: text;
+    }
 
-    .chat-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-bottom: 8px; }
-    .chat-tab { background: #132036; border: 1px solid #263954; color: #94a3b8; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 900; cursor: pointer; font-family: inherit; }
-    .chat-tab.active { background: rgba(56,189,248,0.14); border-color: var(--cyan); color: var(--cyan); }
-    .chat-feed { height: 135px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: #07101d; border: 1px solid #1b2c44; border-radius: 10px; padding: 9px; display: flex; flex-direction: column; gap: 7px; margin-bottom: 8px; transition: height 0.22s ease; }
-    .chat-feed.expanded { height: 320px; }
-    .chat-msg { background: #101d30; border-left: 3px solid var(--cyan); padding: 6px 9px; border-radius: 6px; font-size: 12px; }
+    .chat-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-bottom: 9px; }
+    .chat-tab {
+      background: #101c36; border: 1.5px solid #2b426b; color: #cbd5e1;
+      padding: 10px 6px; border-radius: 10px; font-size: 13px; font-weight: 900;
+      cursor: pointer; font-family: inherit;
+    }
+    .chat-tab.active { background: rgba(56,189,248,0.18); border-color: var(--cyan); color: #e0f2fe; }
+    .chat-feed {
+      height: 165px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+      background: #060b18; border: 1.5px solid #1e3357; border-radius: 12px;
+      padding: 11px; display: flex; flex-direction: column; gap: 9px;
+      margin-bottom: 9px; transition: height 0.22s ease;
+    }
+    .chat-feed.expanded { height: 340px; }
+    .chat-msg { background: #11203d; border-left: 3.5px solid var(--cyan); padding: 8px 11px; border-radius: 8px; font-size: 13.5px; }
 
-    .squad-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-    .squad-btn { background: #0b1525; border: 1px solid rgba(255,255,255,0.12); color: var(--muted); padding: 8px; border-radius: 8px; font-size: 11px; font-weight: 900; cursor: pointer; font-family: inherit; }
-    .squad-btn.selected { border-color: var(--green); color: var(--green); background: rgba(52,211,153,0.12); }
-    .lb-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px; }
+    .squad-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .squad-btn {
+      background: #091224; border: 1.5px solid rgba(255,255,255,0.16);
+      color: var(--muted); padding: 10px 8px; border-radius: 10px;
+      font-size: 13px; font-weight: 900; cursor: pointer; font-family: inherit;
+    }
+    .squad-btn.selected { border-color: var(--green); color: #a7f3d0; background: rgba(52,211,153,0.16); }
+    .lb-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.09); font-size: 14px; }
 
-    .vote-toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 9px; }
-    .vote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .vote-btn { padding: 11px 8px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.32); background: rgba(56,189,248,0.08); color: #f1f5f9; font-family: inherit; font-weight: 900; font-size: 12px; cursor: pointer; text-align: center; }
-    .vote-btn.voted { border-color: var(--green); background: rgba(52,211,153,0.16); color: var(--green); }
+    .vote-toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .vote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .vote-btn {
+      padding: 13px 10px; border-radius: 12px;
+      border: 1.5px solid rgba(125,211,252,0.38); background: rgba(56,189,248,0.1);
+      color: #f8fafc; font-family: inherit; font-weight: 900; font-size: 13.5px;
+      cursor: pointer; text-align: center;
+    }
+    .vote-btn.voted { border-color: var(--green); background: rgba(52,211,153,0.2); color: #a7f3d0; }
 
     .v23-panel { margin-top: 12px; }
-    .v23-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
-    .v23-tab { background: #0c1729; border: 1px solid rgba(56,189,248,0.25); color: var(--muted); padding: 8px 4px; border-radius: 8px; font-size: 11px; font-weight: 900; cursor: pointer; font-family: inherit; }
-    .v23-tab.active { background: rgba(56,189,248,0.15); border-color: var(--cyan); color: var(--cyan); }
-    .v23-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .v23-item { background: #0a1424; border: 1px solid rgba(255,255,255,0.10); border-radius: 10px; padding: 9px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-size: 11px; }
-    .shop-subtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
-    .shop-subtab { background: #0c1729; border: 1px solid rgba(251,191,36,0.3); color: var(--muted); padding: 7px; border-radius: 8px; font-size: 11px; font-weight: 900; cursor: pointer; font-family: inherit; }
-    .shop-subtab.active { background: rgba(251,191,36,0.15); border-color: var(--amber); color: var(--amber); }
-    .shop-badge-owned { color: var(--green); font-weight: 900; font-size: 10px; }
+    .v23-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 11px; }
+    .v23-tab {
+      background: #0a1428; border: 1.5px solid rgba(125,211,252,0.28);
+      color: var(--muted); padding: 10px 6px; border-radius: 10px;
+      font-size: 12.5px; font-weight: 900; cursor: pointer; font-family: inherit;
+    }
+    .v23-tab.active { background: rgba(56,189,248,0.18); border-color: var(--cyan); color: #e0f2fe; }
+    .v23-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .v23-item {
+      background: #081022; border: 1.5px solid rgba(255,255,255,0.14);
+      border-radius: 12px; padding: 11px; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 8px; font-size: 13px;
+    }
+    .shop-subtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .shop-subtab {
+      background: #0a1428; border: 1.5px solid rgba(251,191,36,0.38);
+      color: var(--muted); padding: 9px; border-radius: 10px;
+      font-size: 13px; font-weight: 900; cursor: pointer; font-family: inherit;
+    }
+    .shop-subtab.active { background: rgba(251,191,36,0.18); border-color: var(--amber); color: #fef08a; }
+    .shop-badge-owned { color: var(--green); font-weight: 900; font-size: 12.5px; }
 
-    .fx-pop { position: fixed; z-index: 9999; pointer-events: none; font-weight: 900; font-size: 19px; animation: popUp 0.72s ease-out forwards; text-shadow: 0 2px 8px #000; }
-    @keyframes popUp { 0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); } 100% { opacity: 0; transform: translate(-50%, -64px) scale(1.25); } }
+    .task-item {
+      background: #081022; border: 1.5px solid rgba(125,211,252,0.26);
+      border-radius: 12px; padding: 11px; display: flex;
+      justify-content: space-between; align-items: center; gap: 10px; font-size: 13px;
+    }
+    .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mini-box {
+      background: #081022; border: 1.5px solid rgba(167,139,250,0.34);
+      border-radius: 12px; padding: 11px; font-size: 13px;
+    }
+    .quiz-opt {
+      width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px;
+      border: 1.5px solid rgba(125,211,252,0.3); background: #081022;
+      color: var(--text); font-family: inherit; font-size: 13.5px; font-weight: 800;
+      cursor: pointer; margin-bottom: 8px;
+    }
+
+    .fx-pop {
+      position: fixed; z-index: 9999; pointer-events: none;
+      font-weight: 900; font-size: 22px; animation: popUp 0.75s ease-out forwards;
+      text-shadow: 0 2px 10px #000;
+    }
+    @keyframes popUp { 0% { opacity: 1; transform: translate(-50%, 0) scale(0.95); } 100% { opacity: 0; transform: translate(-50%, -68px) scale(1.25); } }
 
     nav, .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(11,19,33,0.96); border-top: 1.5px solid var(--border);
+      background: rgba(7, 13, 28, 0.96); border-top: 1.5px solid var(--border);
       display: grid; grid-template-columns: repeat(5,1fr);
-      padding: 7px 4px calc(7px + env(safe-area-inset-bottom, 0px));
-      z-index: 999; backdrop-filter: blur(10px);
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom, 0px));
+      z-index: 999; backdrop-filter: blur(14px);
     }
-    .nav-item { background: transparent; border: none; color: var(--muted); font-family: inherit; font-size: 10px; font-weight: 900; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
-    .nav-item span.ico-nav { font-size: 22px; transition: transform 0.15s; }
-    .nav-item.active { color: var(--cyan); }
-    .nav-item.active span.ico-nav { transform: scale(1.14); filter: drop-shadow(0 0 6px var(--cyan)); }
+    .nav-item {
+      background: transparent; border: none; color: var(--muted);
+      font-family: inherit; font-size: 12px; font-weight: 900;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .nav-item span.ico-nav { font-size: 27px; transition: transform 0.15s; }
+    .nav-item.active { color: #7dd3fc; }
+    .nav-item.active span.ico-nav { transform: scale(1.14); filter: drop-shadow(0 0 8px var(--cyan)); }
 
-    #toast { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); background: #102038; border: 1.5px solid var(--green); color: var(--green); padding: 9px 16px; border-radius: 10px; font-size: 12px; font-weight: 900; z-index: 120; display: none; max-width: 92%; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,0.4); pointer-events: none; }
+    #toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      background: rgba(11, 24, 48, 0.97); border: 1.5px solid var(--green);
+      color: #a7f3d0; padding: 11px 18px; border-radius: 12px;
+      font-size: 13.5px; font-weight: 900; z-index: 120; display: none;
+      max-width: 92%; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      pointer-events: none;
+    }
 
     .saih-orb-glow-pulse {
-      box-shadow: 0 0 28px #38bdf8, 0 0 54px rgba(56, 189, 248, 0.75), inset 0 0 22px #ffffff !important;
-      filter: brightness(1.35) drop-shadow(0 0 16px #38bdf8) !important;
+      box-shadow: 0 0 32px #38bdf8, 0 0 60px rgba(167, 139, 250, 0.78), inset 0 0 24px #ffffff !important;
+      filter: brightness(1.32) drop-shadow(0 0 18px #38bdf8) !important;
       transform: scale(0.94) !important;
       transition: all 0.08s ease-out !important;
     }
     .saih-tap-ripple {
-      position: fixed; width: 26px; height: 26px; border-radius: 50%; pointer-events: none;
+      position: fixed; width: 30px; height: 30px; border-radius: 50%; pointer-events: none;
       transform: translate(-50%, -50%) scale(0.4);
-      background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(56,189,248,0.7) 45%, rgba(167,139,250,0) 75%);
-      box-shadow: 0 0 24px #38bdf8, 0 0 44px #a78bfa;
-      animation: saihRippleBoom 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; z-index: 999999;
+      background: radial-gradient(circle, rgba(255,255,255,0.92) 0%, rgba(56,189,248,0.72) 45%, rgba(167,139,250,0) 75%);
+      box-shadow: 0 0 28px #38bdf8, 0 0 48px #a78bfa;
+      animation: saihRippleBoom 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards; z-index: 999999;
     }
     @keyframes saihRippleBoom {
       0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
-      100% { opacity: 0; transform: translate(-50%, -50%) scale(6); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(6.2); }
     }
 
     .upg-v25-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
     .upg-v25-card {
-      background: rgba(8, 16, 28, 0.9); border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(7, 14, 29, 0.92); border: 1.5px solid rgba(125, 211, 252, 0.32);
+      border-radius: 14px; padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
-    .upg-v25-info h4 { margin: 0 0 4px 0; color: var(--cyan); }
-    .upg-v25-info p { margin: 0; color: var(--muted); }
+    .upg-v25-info h4 { margin: 0 0 4px 0; color: #7dd3fc; font-size: 15px; }
+    .upg-v25-info p { margin: 0; color: var(--muted); font-size: 13px; }
     .upg-v25-btn {
-      background: linear-gradient(90deg, #f59e0b, #d97706); color: #08101c;
-      font-weight: 800; border: none; border-radius: 10px; padding: 10px 12px; min-width: 112px; cursor: pointer;
+      background: linear-gradient(90deg, #fbbf24, #d97706); color: #060b18;
+      font-weight: 900; font-size: 13px; border: none; border-radius: 11px;
+      padding: 11px 13px; min-width: 124px; cursor: pointer;
     }
 
     #saih-main-staking-box {
-      background: linear-gradient(155deg, #101d32 0%, #162844 100%);
-      border: 1.5px solid var(--cyan); border-radius: 16px; padding: 15px; margin: 14px 0;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25); color: var(--text);
+      background: linear-gradient(155deg, rgba(16, 30, 58, 0.95) 0%, rgba(24, 42, 78, 0.95) 100%);
+      border: 1.5px solid var(--cyan); border-radius: 18px; padding: 16px; margin: 14px 0;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35); color: var(--text);
     }
-    .siah-stk-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+    .siah-stk-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
     .siah-stk-badges { display: flex; gap: 6px; }
-    .siah-badge-flex { background: rgba(52, 211, 153, 0.18); color: var(--green); border: 1px solid var(--green); font-weight: 800; padding: 3px 9px; border-radius: 7px; font-size: 11px; }
-    .siah-badge-apy { background: rgba(56, 189, 248, 0.18); color: var(--cyan); border: 1px solid var(--cyan); font-weight: 800; padding: 3px 9px; border-radius: 7px; font-size: 11px; }
-    .siah-stk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .siah-stk-card { background: rgba(8, 16, 28, 0.85); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 10px; padding: 10px; text-align: center; }
+    .siah-badge-flex { background: rgba(52, 211, 153, 0.2); color: #a7f3d0; border: 1px solid var(--green); font-weight: 900; padding: 4px 10px; border-radius: 8px; font-size: 12px; }
+    .siah-badge-apy { background: rgba(56, 189, 248, 0.2); color: #bae6fd; border: 1px solid var(--cyan); font-weight: 900; padding: 4px 10px; border-radius: 8px; font-size: 12px; }
+    .siah-stk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 11px; }
+    .siah-stk-card { background: rgba(6, 12, 24, 0.88); border: 1.5px solid rgba(125, 211, 252, 0.32); border-radius: 12px; padding: 11px; text-align: center; }
     .siah-stk-input-row { display: flex; gap: 8px; margin-bottom: 10px; }
     .siah-stk-input-row input {
-      flex: 1; background: #08101c; border: 1.5px solid var(--border);
-      border-radius: 10px; padding: 10px; color: #f8fafc; font-family: inherit; outline: none; user-select: text;
+      flex: 1; background: #060b18; border: 1.5px solid var(--border);
+      border-radius: 11px; padding: 11px; color: #f8fafc; font-family: inherit; font-size: 14px; outline: none; user-select: text;
     }
     .siah-stk-btn-primary {
-      background: linear-gradient(90deg, #38bdf8, #0284c7); color: #08101c;
-      font-weight: 800; border: none; border-radius: 10px; padding: 10px 16px; cursor: pointer;
+      background: linear-gradient(90deg, #38bdf8, #0284c7); color: #050814;
+      font-weight: 900; font-size: 13.5px; border: none; border-radius: 11px; padding: 11px 18px; cursor: pointer;
     }
     .siah-stk-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .siah-stk-btn-outline {
-      background: rgba(8, 16, 28, 0.7); color: var(--cyan);
-      border: 1.5px solid var(--cyan); border-radius: 10px; padding: 10px; font-weight: 700; cursor: pointer;
+      background: rgba(6, 12, 24, 0.8); color: #bae6fd;
+      border: 1.5px solid var(--cyan); border-radius: 11px; padding: 11px; font-weight: 800; font-size: 13px; cursor: pointer;
     }
 
     #saih-v3-craft-fab {
-      position: fixed; top: 106px; right: 12px; z-index: 997;
-      background: linear-gradient(135deg, #00e676, #0091ea); color: #050812;
-      border: 1px solid #ffffff; border-radius: 50px; padding: 6px 11px;
-      font-family: monospace; font-weight: bold; font-size: 11px;
-      box-shadow: 0 0 15px rgba(0, 230, 118, 0.55); cursor: pointer;
-      display: flex; align-items: center; gap: 5px;
+      position: fixed; top: 118px; right: 14px; z-index: 997;
+      background: linear-gradient(135deg, #34d399, #38bdf8); color: #050814;
+      border: 1.5px solid #ffffff; border-radius: 999px; padding: 8px 14px;
+      font-weight: 900; font-size: 13px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.6); cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
     }
     #saih-v3-craft-modal {
       display: none; position: fixed; inset: 0; z-index: 10000;
-      background: rgba(5, 8, 18, 0.94); backdrop-filter: blur(6px);
-      color: #e0f7ff; font-family: 'Courier New', monospace;
-      overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px;
+      background: rgba(4, 7, 18, 0.95); backdrop-filter: blur(8px);
+      color: #e0f7ff; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px;
     }
     .craft-box {
-      max-width: 440px; margin: 0 auto 70px auto; border: 1px solid #00e676;
-      background: #0b1021; border-radius: 12px; padding: 14px;
-      box-shadow: 0 0 22px rgba(0, 230, 118, 0.2);
+      max-width: 460px; margin: 0 auto 76px auto; border: 1.5px solid var(--cyan);
+      background: #0a1226; border-radius: 16px; padding: 16px;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.25);
     }
-    .craft-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e2d4d; padding-bottom: 10px; margin-bottom: 12px; }
-    .loot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .loot-item { background: #101830; border: 1px solid #243763; border-radius: 8px; padding: 8px 6px; text-align: center; }
-    .rig-card { background: #101830; border: 1px solid #243763; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
-    .craft-btn { width: 100%; padding: 9px; margin-top: 8px; border: none; border-radius: 6px; font-weight: bold; font-family: monospace; cursor: pointer; background: #00e676; color: #050812; }
-    .craft-btn:disabled { background: #1f2d4d; color: #6c82b5; cursor: not-allowed; }
-    .craft-log { background: #050812; border: 1px dashed #2e4475; padding: 8px; font-size: 11px; color: #00e676; border-radius: 6px; min-height: 34px; margin-top: 8px; }
+    .craft-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e3357; padding-bottom: 11px; margin-bottom: 13px; }
+    .loot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 13px; }
+    .loot-item { background: #0f1b36; border: 1.5px solid #26406e; border-radius: 11px; padding: 10px 8px; text-align: center; }
+    .rig-card { background: #0f1b36; border: 1.5px solid #26406e; border-radius: 12px; padding: 12px; margin-bottom: 11px; }
+    .craft-btn { width: 100%; padding: 11px; margin-top: 9px; border: none; border-radius: 10px; font-weight: 900; font-size: 13.5px; cursor: pointer; background: #34d399; color: #050814; }
+    .craft-btn:disabled { background: #1c2c4c; color: #7c93c4; cursor: not-allowed; }
+    .craft-log { background: #050814; border: 1px dashed #2e4a7a; padding: 10px; font-size: 12.5px; color: #6ee7b7; border-radius: 9px; min-height: 38px; margin-top: 10px; }
 
     .points-val, .orb-val, .boss-hp-text, .stat-value { font-variant-numeric: tabular-nums; }
     .border-tier-75m, .premium-border-7500000 {
       border: 3.5px solid #ffd700 !important;
-      outline: 2px solid rgba(0, 243, 255, 0.65) !important;
+      outline: 2px solid rgba(56, 189, 248, 0.72) !important;
       outline-offset: 2px !important;
-      box-shadow: 0 0 18px rgba(255, 215, 0, 0.75), 0 0 32px rgba(0, 243, 255, 0.45), inset 0 0 14px rgba(255, 215, 0, 0.45) !important;
-      animation: sovereignBorderGlow 2.4s infinite alternate ease-in-out !important;
-    }
-    @keyframes sovereignBorderGlow {
-      0% { border-color: #ffd700; box-shadow: 0 0 14px rgba(255, 215, 0, 0.65), inset 0 0 10px rgba(255, 215, 0, 0.35); }
-      100% { border-color: #00f3ff; box-shadow: 0 0 24px rgba(0, 243, 255, 0.85), 0 0 36px rgba(255, 215, 0, 0.5), inset 0 0 16px rgba(0, 243, 255, 0.45); }
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.78), 0 0 34px rgba(56, 189, 248, 0.45) !important;
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">SAIH CYBER TAP <span>v3.0</span></div>
+    <div class="brand">🪐 SAIH CYBER TAP <span>v3.1</span></div>
     <div class="header-actions">
-      <button id="muteToggleBtn" class="sfx-btn" type="button">🔊 SFX</button>
+      <button id="muteToggleBtn" class="sfx-btn" type="button">🔊 SPACE SFX</button>
       <div id="vipBadge" class="vip-badge">STANDARD</div>
     </div>
   </header>
 
   <div class="live-bar">
-    <div id="liveFeedText" class="live-text">NET: Quantum Node v3.0 Online • Anti-Spike Guard Active</div>
+    <div id="liveFeedText" class="live-text">🛰️ ORBITAL LINK v3.1 ONLINE • Boss Scaling +50% Active</div>
     <button id="toggleLiveBtn" class="live-toggle" type="button">HIDE</button>
   </div>
 
@@ -342,13 +507,13 @@
         <button class="oc-btn" data-oc="10" type="button">10x OC</button>
       </div>
 
-      <div class="card" style="padding:10px 12px;margin-bottom:10px;">
+      <div class="card" style="padding:12px 14px;margin-bottom:12px;">
         <div class="meter-row">
-          <div class="meter-head"><span style="color:#f59e0b;">🔥 CORE HEAT <span id="heatStatus">NORMAL</span></span><span id="heatVal">0%</span></div>
+          <div class="meter-head"><span style="color:#fbbf24;">🔥 REACTOR HEAT <span id="heatStatus">NORMAL</span></span><span id="heatVal">0%</span></div>
           <div class="meter-bar-bg"><div id="heatFill" class="meter-fill-heat"></div></div>
         </div>
         <div class="meter-row" style="margin-bottom:0;">
-          <div class="meter-head"><span style="color:var(--cyan);">⚡ BLAZZ OVERDRIVE <span id="blazzStatus">OFF</span></span><span id="blazzVal">0%</span></div>
+          <div class="meter-head"><span style="color:#7dd3fc;">⚡ BLAZZ OVERDRIVE <span id="blazzStatus">OFF</span></span><span id="blazzVal">0%</span></div>
           <div class="meter-bar-bg"><div id="blazzFill" class="meter-fill-blazz"></div></div>
         </div>
       </div>
@@ -358,42 +523,42 @@
       <div class="dual-arena">
         <div id="orbPtsBtn" class="orb orb-pts">
           <div id="ringPts" class="orb-ring"></div>
-          <div class="orb-ico-big">⚡</div>
-          <div style="font-size:11px;font-weight:900;">CYBER PTS</div>
+          <div class="orb-ico-big">☄️</div>
+          <div class="orb-label">CYBER PTS</div>
           <div id="orbPtsVal" class="orb-val">0</div>
-          <div style="font-size:10px;opacity:.9;font-weight:bold;">TAP NODE</div>
+          <div class="orb-sub">DRILL ASTEROID</div>
         </div>
         <div id="orbSaihBtn" class="orb orb-saih">
           <div id="ringSaih" class="orb-ring"></div>
-          <div id="pickaxeIcon" class="orb-ico-big">⛏️</div>
-          <div style="font-size:11px;font-weight:900;">$SAIH CORE</div>
+          <div id="pickaxeIcon" class="orb-ico-big">🛸</div>
+          <div class="orb-label">$SAIH CORE</div>
           <div id="orbSaihVal" class="orb-val">0.0000</div>
-          <div style="font-size:10px;opacity:.9;font-weight:bold;">EXTRACT</div>
+          <div class="orb-sub">EXTRACT ORE</div>
         </div>
       </div>
 
       <div class="energy-box">
-        <div class="energy-head"><span>⚡ CYBER ENERGY</span><span id="energyText">500 / 500</span></div>
+        <div class="energy-head"><span>⚡ ORBITAL ENERGY</span><span id="energyText">500 / 500</span></div>
         <div class="bar-bg"><div id="energyFill" class="bar-fill"></div></div>
       </div>
 
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <b style="color:var(--amber);font-size:13px;">🔐 DAILY QUANTUM CIPHER</b>
+          <b style="color:#fde68a;font-size:15px;">🔐 DAILY QUANTUM CIPHER</b>
           <button id="toggleCipherBtn" class="live-toggle" type="button">+25K ▼</button>
         </div>
-        <div id="cipherBody" style="display:none;margin-top:9px;">
+        <div id="cipherBody" style="display:none;margin-top:10px;">
           <p>Enter terminal code (Hint: <b>SAIH2032</b>).</p>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:8px;">
             <input id="cipherInput" class="input-box" style="margin:0;" placeholder="Enter cipher code..." />
-            <button id="claimCipherBtn" class="btn btn-green" style="width:92px;" type="button">HACK</button>
+            <button id="claimCipherBtn" class="btn btn-green" style="width:104px;" type="button">HACK</button>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <h3>🔄 QUANTUM DEX SWAP <span style="color:var(--amber);font-size:11px;">100K ⇄ 1 $SAIH</span></h3>
-        <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <h3>🔄 QUANTUM DEX SWAP <span style="color:#fde68a;font-size:13px;">100K ⇄ 1 $SAIH</span></h3>
+        <div style="display:flex;gap:8px;margin-bottom:9px;">
           <input id="swapAmount" type="number" class="input-box" style="margin:0;" value="100000" />
           <button id="swapDirBtn" class="live-toggle" type="button">PTS ➔ $SAIH</button>
         </div>
@@ -401,20 +566,20 @@
       </div>
 
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
-          <h3 style="margin:0;">💬 SAIH LIVE NETWORK</h3>
-          <span style="color:var(--green);font-size:11px;font-weight:bold;">● 28 ONLINE</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;">💬 GALACTIC COMMS</h3>
+          <span style="color:#6ee7b7;font-size:13px;font-weight:900;">● 28 ONLINE</span>
         </div>
-        <button id="expandChatBtn" class="btn btn-purple" style="padding:6px;font-size:11px;margin-bottom:8px;" type="button">↕ EXPAND VIEW (20+ CHATS)</button>
+        <button id="expandChatBtn" class="btn btn-purple" style="padding:9px;font-size:13px;margin-bottom:9px;" type="button">↕ EXPAND VIEW (20+ CHATS)</button>
         <div class="chat-tabs">
           <button class="chat-tab active" data-room="global" type="button">🌐 GLOBAL</button>
-          <button class="chat-tab" data-room="regional" type="button">🇮🇩 REGIONAL</button>
-          <button class="chat-tab" data-room="clan" type="button">🛡️ CLAN</button>
+          <button class="chat-tab" data-room="regional" type="button">🌏 SECTOR</button>
+          <button class="chat-tab" data-room="clan" type="button">🛡️ FLEET</button>
         </div>
         <div id="chatFeed" class="chat-feed"></div>
-        <div style="display:flex;gap:6px;">
-          <input id="chatInput" class="input-box" style="margin:0;" maxlength="160" placeholder="Write a message..." />
-          <button id="chatSendBtn" class="btn" style="width:80px;" type="button">SEND</button>
+        <div style="display:flex;gap:8px;">
+          <input id="chatInput" class="input-box" style="margin:0;" maxlength="160" placeholder="Transmit a message..." />
+          <button id="chatSendBtn" class="btn" style="width:92px;" type="button">SEND</button>
         </div>
       </div>
     </section>
@@ -422,22 +587,22 @@
     <!-- TAB 2: UPGRADE -->
     <section id="tab-upgrade" class="tab-page">
       <div class="card">
-        <h3>⛏️ QUANTUM PICKAXE <span id="lvlTap">Lv. 1</span></h3>
+        <h3>🚀 LASER DRILL <span id="lvlTap">Lv. 1</span></h3>
         <p>Increases base points earned per tap (+1 per level).</p>
         <button id="upgTapBtn" class="btn" type="button">UPGRADE (100 PTS)</button>
       </div>
       <div class="card">
-        <h3>🔋 CORE BATTERY <span id="lvlEnergy">Lv. 1</span></h3>
-        <p>Increases maximum Cyber Energy capacity (+250 per level).</p>
+        <h3>🔋 FUSION BATTERY <span id="lvlEnergy">Lv. 1</span></h3>
+        <p>Increases maximum Orbital Energy capacity (+250 per level).</p>
         <button id="upgEnergyBtn" class="btn" type="button">UPGRADE (150 PTS)</button>
       </div>
       <div class="card">
-        <h3>⚡ COOLING MATRIX <span id="lvlRegen">Lv. 1</span></h3>
+        <h3>❄️ CRYO RADIATOR <span id="lvlRegen">Lv. 1</span></h3>
         <p>Increases energy regeneration speed (+1/sec per level).</p>
         <button id="upgRegenBtn" class="btn" type="button">UPGRADE (200 PTS)</button>
       </div>
       <div class="card">
-        <h3>🤖 AUTO-MINER DAEMON <span id="lvlAuto">Lv. 0</span></h3>
+        <h3>🛰️ AUTO-DRONE DAEMON <span id="lvlAuto">Lv. 0</span></h3>
         <p>Mines points automatically every second, including offline.</p>
         <button id="upgAutoBtn" class="btn btn-green" type="button">UPGRADE (500 PTS)</button>
       </div>
@@ -454,33 +619,36 @@
     <!-- TAB 3: RAID -->
     <section id="tab-raid" class="tab-page">
       <div class="card">
-        <h3>👾 QUANTUM LEVIATHAN <span style="color:var(--red);font-size:11px;">Lv. 1</span></h3>
-        <p>Every tap on Cyber PTS orb damages the Global Firewall Boss. Defeat it for +750,000 PTS &amp; 1 Shard!</p>
+        <h3>👾 QUANTUM LEVIATHAN <span id="bossLvBadge" style="color:#fda4af;font-size:13px;">Lv. 1 (+0% HP)</span></h3>
+        <p>Every drill strike on Cyber PTS damages the Orbital Boss. Max 3 fights per 6h cycle; +50% HP every defeat.</p>
+        <div id="saih-boss-v31-badge" style="margin:8px 0 10px;padding:8px 12px;border:1.5px solid #38bdf8;background:rgba(56,189,248,0.14);border-radius:10px;font-size:13px;color:#e0f2fe;text-align:center;">
+          ⚔️ Fights Left: <b>3/3</b> | 💀 Boss Lv.1 (<b>+0% HP</b>)
+        </div>
         <div class="energy-head"><span>BOSS HP</span><span id="bossHpText" class="boss-hp-text">10,000,000 / 10,000,000</span></div>
-        <div class="bar-bg" style="margin-bottom:8px;"><div id="bossHpFill" class="bar-fill" style="background:linear-gradient(90deg,var(--red),var(--amber));"></div></div>
-        <div style="font-size:11px;color:var(--muted);">Your Raid Damage: <b id="myBossDmg" style="color:var(--cyan);">0</b></div>
+        <div class="bar-bg" style="margin-bottom:9px;"><div id="bossHpFill" class="bar-fill" style="background:linear-gradient(90deg,var(--red),var(--amber));"></div></div>
+        <div style="font-size:13px;color:var(--muted);">Your Raid Damage: <b id="myBossDmg" style="color:#7dd3fc;">0</b></div>
       </div>
       <div class="card">
-        <h3>🛡️ HACKER SYNDICATE <span id="currentSquadLabel" style="color:var(--green);font-size:11px;">NONE</span></h3>
+        <h3>🛡️ SPACE SYNDICATE <span id="currentSquadLabel" style="color:#6ee7b7;font-size:13px;">NONE</span></h3>
         <div id="squadGrid" class="squad-grid"></div>
       </div>
       <div class="card">
-        <h3>🏆 GLOBAL LIVE LEADERBOARD <span id="dbModeBadge" style="font-size:10px;color:var(--amber);">LOCAL SYNC</span></h3>
+        <h3>🏆 GLOBAL LIVE LEADERBOARD <span id="dbModeBadge" style="font-size:12px;color:#fde68a;">LOCAL SYNC</span></h3>
         <div id="leaderboardList"></div>
       </div>
       <div class="card">
         <h3>🌐 P2P ACCESSORY BLACK MARKET (10 PREMIUM ITEMS)</h3>
-        <div id="wardrobeBar" style="margin-bottom:8px;font-size:11px;color:var(--muted);font-weight:bold;"></div>
-        <select id="p2pGearSelect" class="input-box" style="font-size:12px;"></select>
-        <div style="display:flex;gap:6px;">
+        <div id="wardrobeBar" style="margin-bottom:9px;font-size:13px;color:var(--muted);font-weight:800;"></div>
+        <select id="p2pGearSelect" class="input-box" style="font-size:13.5px;"></select>
+        <div style="display:flex;gap:8px;">
           <input id="p2pPriceInput" type="number" step="0.01" class="input-box" placeholder="Price" />
-          <select id="p2pCurrSelect" class="input-box" style="width:105px;">
+          <select id="p2pCurrSelect" class="input-box" style="width:116px;">
             <option value="SAIH">$SAIH</option>
             <option value="PTS">PTS</option>
           </select>
         </div>
         <button id="p2pListBtn" class="btn btn-purple" type="button">LIST ACCESSORY</button>
-        <div id="p2pFeed" style="margin-top:10px;"></div>
+        <div id="p2pFeed" style="margin-top:11px;"></div>
       </div>
     </section>
 
@@ -488,22 +656,22 @@
     <section id="tab-vault" class="tab-page">
       <div class="card">
         <h3>💎 SOLANA WALLET &amp; $SAIH VIP</h3>
-        <p>Connect Phantom or paste ANY Solana wallet address (Solflare, SafePal, Trust, etc.) for <b>+25% VIP</b>.</p>
+        <p>Connect Phantom or paste ANY Solana wallet address for <b>+25% VIP</b>.</p>
         <input id="walletInput" class="input-box" placeholder="Paste Solana wallet address..." />
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <button id="connectPhantomBtn" class="btn btn-purple" type="button">PHANTOM CONNECT</button>
           <button id="verifyHolderBtn" class="btn btn-green" type="button">VERIFY $SAIH</button>
         </div>
       </div>
       <div class="card">
-        <h3>🌌 QUANTUM RESET <span id="shardCountBadge" style="color:var(--purple);">0 SHARDS</span></h3>
+        <h3>🌌 QUANTUM RESET <span id="shardCountBadge" style="color:#ddd6fe;">0 SHARDS</span></h3>
         <p>Requires <b>1,000,000 PTS</b> for <b>+1 Shard</b> (+25% permanent boost).</p>
         <button id="prestigeBtn" class="btn btn-amber" type="button" disabled>REBOOT SYSTEM</button>
       </div>
       <div class="card">
         <h3>💾 BACKUP SAVE CODE</h3>
         <textarea id="backupBox" class="input-box" rows="2" placeholder="Export or paste save code..."></textarea>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <button id="exportSaveBtn" class="btn" type="button">EXPORT</button>
           <button id="importSaveBtn" class="btn btn-green" type="button">IMPORT</button>
         </div>
@@ -513,15 +681,48 @@
     <!-- TAB 5: EARN -->
     <section id="tab-earn" class="tab-page">
       <div class="card">
-        <h3>🤝 INVITE HACKER ALLIES <span style="color:var(--green);">+10,000 PTS</span></h3>
+        <h3>🛡️ FLEET / SQUAD / SECTOR / PVP TASKS</h3>
+        <div id="v31TaskList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="card">
+        <h3>🕹️ MINI GAMES &amp; ASTEROID HUNT</h3>
+        <div class="mini-grid" style="margin-bottom:9px;">
+          <div class="mini-box">
+            <b>⚡ Pulse Burst</b>
+            <p style="margin:5px 0 8px;">5s rapid drill for bonus PTS.</p>
+            <button id="reflexBtn" class="btn" style="padding:10px;font-size:13px;" type="button">START BURST</button>
+            <div id="reflexStatus" style="margin-top:6px;color:#fde68a;font-size:12px;">Ready</div>
+          </div>
+          <div class="mini-box">
+            <b>🎲 Warp Roll</b>
+            <p style="margin:5px 0 8px;">Stake 25K PTS (55% win 2.2x).</p>
+            <button id="hashRollBtn" class="btn btn-amber" style="padding:10px;font-size:13px;" type="button">ROLL WARP</button>
+          </div>
+        </div>
+        <div class="mini-box" style="border-color:rgba(52,211,153,0.45);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b>🎯 Deep-Space Hunt</b>
+            <span id="huntCdText" style="color:#6ee7b7;font-size:12.5px;font-weight:900;">READY</span>
+          </div>
+          <p style="margin:5px 0 8px;">Scan rogue asteroids for PTS, $SAIH, or Rig loot.</p>
+          <button id="huntScanBtn" class="btn btn-green" style="padding:10px;font-size:13px;" type="button">LAUNCH HUNT</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🧠 DAILY CYBER QUIZ <span id="quizStatusBadge" style="color:#fde68a;font-size:13px;">+40K PTS</span></h3>
+        <p id="quizQuestion">Loading question...</p>
+        <div id="quizOptions"></div>
+      </div>
+      <div class="card">
+        <h3>🤝 INVITE CREW ALLIES <span style="color:#6ee7b7;">+10,000 PTS</span></h3>
         <button id="inviteBtn" class="btn btn-green" type="button">SHARE TELEGRAM INVITE</button>
       </div>
       <div class="card">
         <h3>📡 OFFICIAL $SAIH MISSIONS</h3>
-        <div id="missionList" style="display:flex;flex-direction:column;gap:7px;"></div>
+        <div id="missionList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
       <div class="card">
-        <h3>🚀 DAILY VOTING MISSION <span id="voteProgressLabel" style="color:var(--amber);">0/7 VOTED</span></h3>
+        <h3>🚀 DAILY VOTING MISSION <span id="voteProgressLabel" style="color:#fde68a;">0/7 VOTED</span></h3>
         <div class="vote-toolbar">
           <button id="openNextVoteBtn" class="btn btn-amber" type="button">▶ OPEN NEXT VOTE</button>
           <button id="claimVoteSweepBtn" class="btn btn-green" type="button">🎁 CLAIM SWEEP (+1.5)</button>
@@ -530,18 +731,18 @@
       </div>
       <div class="card">
         <h3>🪙 $SAIH TOKEN CONTRACT</h3>
-        <p style="word-break:break-all;color:var(--cyan);font-size:11px;">89CGycpYxvLy5FS1kit8NrhJ5WH1TB3hCk1zFE9apump</p>
+        <p style="word-break:break-all;color:#7dd3fc;font-size:13px;">89CGycpYxvLy5FS1kit8NrhJ5WH1TB3hCk1zFE9apump</p>
         <button id="copyCaBtn" class="btn btn-purple" type="button">COPY SOLANA CA</button>
       </div>
     </section>
 
-    <!-- v3 MODULE HOST -->
+    <!-- v3.1 MODULE HOST -->
     <section id="v23-module-host" class="v23-panel"></section>
   </main>
 
   <nav class="bottom-nav">
-    <button class="nav-item active" data-tab="mine" type="button"><span class="ico-nav">⛏️</span>MINE</button>
-    <button class="nav-item" data-tab="upgrade" type="button"><span class="ico-nav">⚡</span>UPGRADE</button>
+    <button class="nav-item active" data-tab="mine" type="button"><span class="ico-nav">☄️</span>MINE</button>
+    <button class="nav-item" data-tab="upgrade" type="button"><span class="ico-nav">🚀</span>UPGRADE</button>
     <button class="nav-item" data-tab="raid" type="button"><span class="ico-nav">👾</span>RAID</button>
     <button class="nav-item" data-tab="vault" type="button"><span class="ico-nav">💎</span>VAULT</button>
     <button class="nav-item" data-tab="earn" type="button"><span class="ico-nav">📡</span>EARN</button>
@@ -552,20 +753,20 @@
     <div class="craft-box">
       <div class="craft-header">
         <div>
-          <div style="font-size:14px; font-weight:bold; color:#00e676;">🛠️ SAIH v3 // HARDWARE RIG LAB</div>
-          <div style="font-size:11px; color:#8ab4f8;" id="v3-rig-rate-info">Passive Output: +0 PTS/sec</div>
+          <div style="font-size:16px; font-weight:900; color:#6ee7b7;">🛠️ SAIH v3.1 // GALACTIC RIG LAB</div>
+          <div style="font-size:13px; color:#bae6fd;" id="v3-rig-rate-info">Passive Output: +0 PTS/sec</div>
         </div>
-        <button onclick="SAIH_V3_CRAFT.toggleModal(false)" style="background:#ff0055; color:#fff; border:none; border-radius:6px; padding:5px 10px; font-weight:bold; cursor:pointer;" type="button">✕</button>
+        <button onclick="SAIH_V3_CRAFT.toggleModal(false)" style="background:#fb7185; color:#fff; border:none; border-radius:8px; padding:7px 12px; font-weight:900; cursor:pointer;" type="button">✕</button>
       </div>
-      <div style="font-size:11px; color:#a5c4ff; margin-bottom:6px;">📦 BOSS RAID LOOT INVENTORY (Auto-drops during Tap/Raid):</div>
+      <div style="font-size:13px; color:#cbd5e1; margin-bottom:8px;">📦 ASTEROID RAID LOOT (Auto-drops during Mining):</div>
       <div class="loot-grid">
-        <div class="loot-item"><div style="font-size:18px;">💠</div><div style="font-size:10px; color:#8ab4f8;">Quantum Chip</div><div style="font-size:14px; font-weight:bold; color:#00f3ff;" id="loot-chip">0</div></div>
-        <div class="loot-item"><div style="font-size:18px;">🔑</div><div style="font-size:10px; color:#8ab4f8;">Encrypted Key</div><div style="font-size:14px; font-weight:bold; color:#ffd700;" id="loot-key">0</div></div>
-        <div class="loot-item"><div style="font-size:18px;">🧠</div><div style="font-size:10px; color:#8ab4f8;">Neural Core</div><div style="font-size:14px; font-weight:bold; color:#ff4081;" id="loot-core">0</div></div>
+        <div class="loot-item"><div style="font-size:24px;">💠</div><div style="font-size:12px; color:#bae6fd;">Quantum Chip</div><div style="font-size:17px; font-weight:900; color:#7dd3fc;" id="loot-chip">0</div></div>
+        <div class="loot-item"><div style="font-size:24px;">🔑</div><div style="font-size:12px; color:#bae6fd;">Encrypted Key</div><div style="font-size:17px; font-weight:900; color:#fde047;" id="loot-key">0</div></div>
+        <div class="loot-item"><div style="font-size:24px;">🧠</div><div style="font-size:12px; color:#bae6fd;">Neural Core</div><div style="font-size:17px; font-weight:900; color:#f472b6;" id="loot-core">0</div></div>
       </div>
-      <button class="craft-btn" style="background:#00f3ff; margin-top:0; margin-bottom:12px;" onclick="SAIH_V3_CRAFT.salvageDrop()" type="button">📡 SALVAGE BOSS DEBRIS (Cost: 1,500 PTS)</button>
+      <button class="craft-btn" style="background:#38bdf8; margin-top:0; margin-bottom:12px;" onclick="SAIH_V3_CRAFT.salvageDrop()" type="button">📡 SALVAGE ASTEROID DEBRIS (Cost: 1,500 PTS)</button>
       <div id="v3-rigs-container"></div>
-      <div class="craft-log" id="v3-craft-log">&gt; Hardware Lab online. Tap/Raid bosses to collect parts!</div>
+      <div class="craft-log" id="v3-craft-log">&gt; Galactic Rig Lab online. Drill asteroids to collect parts!</div>
     </div>
   </div>
 
@@ -589,9 +790,12 @@
         measurementId: "G-N7T5MCSWKC"
       };
       const SAIH_MINT = "89CGycpYxvLy5FS1kit8NrhJ5WH1TB3hCk1zFE9apump";
-      const STORAGE_KEY = "SAIH_CYBER_TAP_V23_STATE";
-      const OLD_KEYS = ["SAIH_CYBER_TAP_V22_STATE", "SAIH_CYBER_TAP_V21_STATE", "SAIH_CYBER_TAP_V2_STATE"];
-      const BOSS_MAX_HP = 10000000;
+      const STORAGE_KEY = "SAIH_CYBER_TAP_V31_STATE";
+      const OLD_KEYS = ["SAIH_CYBER_TAP_V23_STATE", "SAIH_CYBER_TAP_V22_STATE", "SAIH_CYBER_TAP_V21_STATE", "SAIH_CYBER_TAP_V2_STATE"];
+      const BASE_BOSS_HP = 10000000;
+      const BOSS_HP_MULT = 1.5;
+      const BOSS_CYCLE_MS = 6 * 60 * 60 * 1000;
+      const MAX_BOSS_FIGHTS = 3;
       const todayKey = new Date().toISOString().slice(0, 10);
 
       const DIFFICULTIES = {
@@ -602,15 +806,15 @@
         nightmare: { label: "NIGHTMARE", mult: 2.50, heatGain: 3.10, energyMult: 1.75, cooldown: 0.6 }
       };
       const SQUADS = [
-        "🇮🇩 INDO SQUAD", "🇺🇸 USA SQUAD", "🌏 ASIA SQUAD", "🇪🇺 EURO SQUAD",
+        "🌍 GLOBAL SQUAD", "🇺🇸 USA SQUAD", "🌏 ASIA SQUAD", "🇪🇺 EURO SQUAD",
         "🇮🇷 IRAN SQUAD", "🇧🇷 BRAZIL SQUAD", "🇹🇷 TURKEY SQUAD", "🇰🇷 KOREA SQUAD",
         "🇪🇸 SPAIN SQUAD", "🇸🇦 ARAB SQUAD", "🇯🇵 JAPAN SQUAD", "🇻🇳 VIETNAM SQUAD",
         "🇨🇳 CHINA SQUAD", "🇷🇺 RUSSIA SQUAD"
       ];
       const RIGS = [
-        { name: "Nano GPU Rig", rate: 0.001, pts: 3000, saih: 0.1 },
-        { name: "Quantum Node", rate: 0.0045, pts: 12000, saih: 0.45 },
-        { name: "Darknet Farm", rate: 0.018, pts: 45000, saih: 1.5 }
+        { name: "Orbital Nano Rig", rate: 0.001, pts: 3000, saih: 0.1 },
+        { name: "Pulsar Relay Node", rate: 0.0045, pts: 12000, saih: 0.45 },
+        { name: "Nebula Foundry", rate: 0.018, pts: 45000, saih: 1.5 }
       ];
       const HYBRID = [
         { id: "cryo", name: "❄️ Cryo-Coolant", pts: 2500, saih: 0.15, max: 10 },
@@ -636,6 +840,17 @@
         { id: "yt", label: "YOUTUBE (+15,000)", reward: 15000, url: "https://www.youtube.com/@SuperAIHacker" },
         { id: "tt", label: "TIKTOK (+15,000)", reward: 15000, url: "https://www.tiktok.com/@superaihacker" }
       ];
+      const V31_TASKS = [
+        { id: "clan_sync", title: "🛡️ FLEET: Sync 3 Nodes", desc: "Requires squad or 25K PTS", rewardPts: 35000, rewardSaih: 0.2 },
+        { id: "squad_raid", title: "⚔️ SQUAD: Raid Contribution", desc: "Deal 50K+ total boss DMG", rewardPts: 60000, rewardSaih: 0.4 },
+        { id: "regional_vote", title: "🌏 SECTOR: Relay Broadcast", desc: "Claim sector relay bonus", rewardPts: 45000, rewardSaih: 0.3 },
+        { id: "pvp_duel", title: "🔥 PVP: Arena Breach", desc: "Win 1 PvP breach reward", rewardPts: 95000, rewardSaih: 0.8 }
+      ];
+      const QUIZ_BANK = [
+        { q: "Which network hosts $SAIH?", opts: ["Solana", "Ethereum Classic", "Dogecoin"], ans: 0 },
+        { q: "What happens to World Boss HP after each defeat in v3.1?", opts: ["Drops 50%", "Scales +50%", "Stays 0"], ans: 1 },
+        { q: "What is the max Boss fight quota per 6h cycle?", opts: ["1 fight", "3 fights", "10 fights"], ans: 1 }
+      ];
       const VOTES = [
         { name: "Coinscope", url: "https://www.coinscope.co/" },
         { name: "CoinCatapult", url: "https://coincatapult.com/" },
@@ -649,6 +864,30 @@
         { id: "emp", name: "💣 EMP Blast", costSaih: 1, dmg: 500000, cashback: 65000, cdMs: 1200 },
         { id: "rail", name: "⚡ Plasma Railgun", costSaih: 3, dmg: 1600000, cashback: 200000, cdMs: 1800 },
         { id: "orbital", name: "🛰️ Orbital Strike", costSaih: 8, dmg: 4200000, cashback: 550000, cdMs: 2500 }
+      ];
+      const EXTRA_SHOP_ITEMS = [
+        { id: "shop_ext_1", name: "Quantum GPU Cluster", type: "auto", value: 15000, baseCost: 2500000, desc: "+15,000 PTS/sec" },
+        { id: "shop_ext_2", name: "Cybernetic Finger v4", type: "tap", value: 5000, baseCost: 4000000, desc: "+5,000 Tap Power" },
+        { id: "shop_ext_3", name: "Neural Hashrate Matrix", type: "auto", value: 45000, baseCost: 8500000, desc: "+45,000 PTS/sec" },
+        { id: "shop_ext_4", name: "Plasma Overclock Chip", type: "tap", value: 18000, baseCost: 16000000, desc: "+18,000 Tap Power" },
+        { id: "shop_ext_5", name: "Zero-Day Auto-Bot", type: "auto", value: 120000, baseCost: 25000000, desc: "+120,000 PTS/sec" },
+        { id: "shop_ext_6", name: "Synapse Hyper-Tapper", type: "tap", value: 65000, baseCost: 60000000, desc: "+65,000 Tap Power" },
+        { id: "shop_ext_7", name: "Dark-Fiber Backdoor", type: "auto", value: 350000, baseCost: 75000000, desc: "+350,000 PTS/sec" },
+        { id: "shop_ext_8", name: "Quantum Entanglement Tap", type: "tap", value: 200000, baseCost: 180000000, desc: "+200,000 Tap Power" },
+        { id: "shop_ext_9", name: "AI Overlord Sub-Core", type: "auto", value: 950000, baseCost: 220000000, desc: "+950,000 PTS/sec" },
+        { id: "shop_ext_10", name: "Singularity Mainframe", type: "auto", value: 2500000, baseCost: 650000000, desc: "+2,500,000 PTS/sec" }
+      ];
+      const EXTRA_ARSENAL_ITEMS = [
+        { id: "wpn_ext_1", name: "Hydra Botnet Swarm", dmg: 4500000, cost: 150000, desc: "4.5M Boss DMG" },
+        { id: "wpn_ext_2", name: "Blackhole Ransomware", dmg: 12000000, cost: 400000, desc: "12M Boss DMG" },
+        { id: "wpn_ext_3", name: "Kernel Panic Injector", dmg: 32000000, cost: 1100000, desc: "32M Boss DMG" },
+        { id: "wpn_ext_4", name: "Orbital EMP Satellite", dmg: 85000000, cost: 3000000, desc: "85M Boss DMG" },
+        { id: "wpn_ext_5", name: "Polymorphic AI Worm", dmg: 220000000, cost: 7500000, desc: "220M Boss DMG" },
+        { id: "wpn_ext_6", name: "Quantum Logic Bomb", dmg: 580000000, cost: 19000000, desc: "580M Boss DMG" },
+        { id: "wpn_ext_7", name: "Neural Grid Meltdown", dmg: 1500000000, cost: 48000000, desc: "1.5B Boss DMG" },
+        { id: "wpn_ext_8", name: "Chrono-Glitch Exploit", dmg: 4000000000, cost: 120000000, desc: "4B Boss DMG" },
+        { id: "wpn_ext_9", name: "Antimatter Packet Cannon", dmg: 11000000000, cost: 320000000, desc: "11B Boss DMG" },
+        { id: "wpn_ext_10", name: "Omega Singularity Nuke", dmg: 30000000000, cost: 850000000, desc: "30B Boss DMG" }
       ];
       const ACCESSORY_SHOP = {
         pts: [
@@ -666,8 +905,9 @@
       const defaultState = {
         points: 33894, saihBalance: 15.9958, energy: 500, tapLvl: 1, energyLvl: 1, regenLvl: 1, autoLvl: 0,
         overclock: 1, difficulty: "easy", shards: 0, squad: "NONE", wallet: "", isVip: false,
-        bossDmg: 0, bossHp: BOSS_MAX_HP, bossKillsToday: 0, cipherClaimed: false, voteSweepClaimed: {},
-        quests: {}, votes: {}, rigs: [0, 0, 0], market: { cryo: 0, sync: 0, relic: 0 },
+        bossDmg: 0, bossHp: BASE_BOSS_HP, bossKills: 0, bossKillsToday: 0, cipherClaimed: false, voteSweepClaimed: {},
+        quests: {}, v31TasksClaimed: {}, quizDate: "", votes: {}, rigs: [0, 0, 0], market: { cryo: 0, sync: 0, relic: 0 },
+        extLevels: {}, extraTapBonus: 0, lastHuntAt: 0,
         inventory: [], equipped: {}, muted: false, lastSave: Date.now(),
         cosmetics: { owned: [], frame: "", dash: "", aura: "" }, gachaPulls: 0
       };
@@ -680,10 +920,12 @@
             ...defaultState, ...(raw || {}),
             difficulty: DIFFICULTIES[raw && raw.difficulty] ? raw.difficulty : "easy",
             quests: { ...(raw && raw.quests || {}) },
+            v31TasksClaimed: { ...(raw && raw.v31TasksClaimed || {}) },
             votes: { ...(raw && raw.votes || {}) },
             voteSweepClaimed: { ...(raw && raw.voteSweepClaimed || {}) },
             rigs: Array.isArray(raw && raw.rigs) ? raw.rigs : [0, 0, 0],
             market: { cryo: 0, sync: 0, relic: 0, ...(raw && raw.market || {}) },
+            extLevels: { ...(raw && raw.extLevels || {}) },
             inventory: Array.isArray(raw && raw.inventory) ? raw.inventory : [],
             equipped: { ...(raw && raw.equipped || {}) },
             cosmetics: {
@@ -693,29 +935,59 @@
               aura: (raw && raw.cosmetics && raw.cosmetics.aura) || ""
             }
           };
-          merged.bossHp = Math.max(0, Math.min(BOSS_MAX_HP, Number(merged.bossHp) || BOSS_MAX_HP));
+          merged.bossKills = Math.max(0, Number(merged.bossKills) || 0);
+          const curMax = getScaledBossMaxHp(merged.bossKills);
+          merged.bossHp = Math.max(0, Math.min(curMax, Number(merged.bossHp) || curMax));
           merged.bossDmg = Math.max(0, Number(merged.bossDmg) || 0);
           return merged;
         } catch { return { ...defaultState }; }
       })();
 
+      function getScaledBossMaxHp(kills = state.bossKills) {
+        return Math.round(BASE_BOSS_HP * Math.pow(BOSS_HP_MULT, Math.max(0, kills || 0)));
+      }
+      function getBossCycleState() {
+        const key = "saih_boss_v31_quantum_leviathan";
+        const now = Date.now();
+        let st = null;
+        try { st = JSON.parse(localStorage.getItem(key) || "null"); } catch {}
+        if (!st || (now - (st.cycleStart || 0)) >= BOSS_CYCLE_MS) {
+          st = { cycleStart: now, fightsUsed: 0, kills: state.bossKills || 0 };
+          try { localStorage.setItem(key, JSON.stringify(st)); } catch {}
+        }
+        return st;
+      }
+      function consumeBossFightSlot() {
+        const st = getBossCycleState();
+        if (st.fightsUsed >= MAX_BOSS_FIGHTS) return false;
+        st.fightsUsed += 1;
+        try { localStorage.setItem("saih_boss_v31_quantum_leviathan", JSON.stringify(st)); } catch {}
+        return true;
+      }
+
       window.saihState = state;
       window.state = state;
+      window.canAttackCurrentBoss = (id) => {
+        const st = getBossCycleState();
+        const dailyOk = typeof window._v31BaseCanAttack === "function" ? window._v31BaseCanAttack(id) : true;
+        return dailyOk && st.fightsUsed < MAX_BOSS_FIGHTS;
+      };
 
-      let db = null, comboHits = 0, comboTimer = null, swapDir = "PTS_SAIH", curRoom = "global", liveHidden = false, audioCtx = null;
+      let db = null, comboHits = 0, comboTimer = null, swapDir = "PTS_SAIH", curRoom = "global", liveHidden = false, audioCtx = null, noiseBuffer = null;
       let coreHeat = 0, blazzOverdrive = 0, isBlazzActive = false, cooldownUntil = 0;
       let firingRaidLock = false, weaponCooldownUntil = 0;
       let activeV23Tab = "shop", activeShopCurr = "pts";
+      let reflexActive = false, reflexHits = 0, reflexTimer = null;
 
       const chats = {
         global: [
-          { u: "SAIH_Mod ✓", m: "Welcome to SAIH Cyber Tap v3.0!" },
-          { u: "Node_882 [VIP]", m: "Swapped 100K PTS to 1.0 $SAIH!" },
-          { u: "Garuda_Hacker", m: "Nightmare mode hits hard, watch Core Heat!" },
-          { u: "CryptoK1ng", m: "Accessory Shop PTS & $SAIH is live." }
+          { u: "SAIH_Mod ✓", m: "Welcome to SAIH Cyber Tap v3.1 Galactic Mining!" },
+          { u: "Node_882 [VIP]", m: "Boss HP scales +50% every defeat!" },
+          { u: "Garuda_Hacker", m: "Check EARN tab for Fleet/PvP tasks & Deep-Space Hunt!" },
+          { u: "CryptoK1ng", m: "Tier II Shop & Arsenal are now visible." }
         ],
-        regional: [{ u: "Garuda_Hacker", m: "Let's vote on all 7 portals for the sweep bonus!" }],
-        clan: [{ u: "SyndicateLead", m: "Prepare your energy for the World Boss Raid." }]
+        regional: [{ u: "Garuda_Hacker", m: "Sector relay clear — vote on all 7 portals for sweep bonus!" }],
+        clan: [{ u: "SyndicateLead", m: "Max 3 boss fights per 6h cycle — coordinate strikes!" }]
       };
 
       const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
@@ -725,14 +997,26 @@
 
       function saveState() {
         state.lastSave = Date.now();
-        state.bossHp = Math.max(0, Math.min(BOSS_MAX_HP, Number(state.bossHp) || 0));
+        const maxHp = getScaledBossMaxHp();
+        state.bossHp = Math.max(0, Math.min(maxHp, Number(state.bossHp) || 0));
         state.bossDmg = Math.max(0, Number(state.bossDmg) || 0);
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
       }
       function toast(msg) {
         const el = document.getElementById("toast");
         el.textContent = msg; el.style.display = "block";
-        clearTimeout(el._t); el._t = setTimeout(() => { el.style.display = "none"; }, 2300);
+        clearTimeout(el._t); el._t = setTimeout(() => { el.style.display = "none"; }, 2400);
+      }
+
+      /* SPACE GALACTIC MINING AUDIO SYNTHESIZER */
+      function ensureNoiseBuffer(ctx) {
+        if (noiseBuffer) return noiseBuffer;
+        const len = Math.floor(ctx.sampleRate * 0.25);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.45));
+        noiseBuffer = buf;
+        return buf;
       }
       function sfx(type) {
         if (state.muted) return;
@@ -741,20 +1025,57 @@
           if (!AC) return;
           if (!audioCtx) audioCtx = new AC();
           if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-          const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime;
-          o.connect(g); g.connect(audioCtx.destination);
-          if (type === "saih") { o.type = "triangle"; o.frequency.setValueAtTime(840, t); o.frequency.exponentialRampToValueAtTime(1480, t + 0.11); }
-          else if (type === "blazz") { o.type = "sawtooth"; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(980, t + 0.25); }
-          else { o.type = "sine"; o.frequency.setValueAtTime(320, t); o.frequency.exponentialRampToValueAtTime(620, t + 0.08); }
-          g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-          o.start(t); o.stop(t + 0.15);
+          const t = audioCtx.currentTime;
+
+          if (type === "pts") {
+            // Space laser drill pulse + filtered asteroid grit
+            const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(520, t);
+            osc.frequency.exponentialRampToValueAtTime(115, t + 0.11);
+            g.gain.setValueAtTime(0.08, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(t); osc.stop(t + 0.13);
+
+            const nSrc = audioCtx.createBufferSource(), filter = audioCtx.createBiquadFilter(), nGain = audioCtx.createGain();
+            nSrc.buffer = ensureNoiseBuffer(audioCtx);
+            filter.type = "bandpass"; filter.frequency.setValueAtTime(1400, t); filter.Q.value = 1.8;
+            nGain.gain.setValueAtTime(0.07, t); nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+            nSrc.connect(filter); filter.connect(nGain); nGain.connect(audioCtx.destination);
+            nSrc.start(t); nSrc.stop(t + 0.1);
+          } else if (type === "saih") {
+            // Zero-G crystal ore ping + harmonic shimmer
+            [980, 1480].forEach((freq, idx) => {
+              const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+              osc.type = "sine";
+              const st = t + idx * 0.045;
+              osc.frequency.setValueAtTime(freq, st);
+              osc.frequency.exponentialRampToValueAtTime(freq * 1.35, st + 0.16);
+              g.gain.setValueAtTime(0.09, st);
+              g.gain.exponentialRampToValueAtTime(0.001, st + 0.18);
+              osc.connect(g); g.connect(audioCtx.destination);
+              osc.start(st); osc.stop(st + 0.19);
+            });
+          } else if (type === "blazz") {
+            // Hyperdrive reactor sweep + sub-bass boom
+            const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(110, t);
+            osc.frequency.exponentialRampToValueAtTime(1650, t + 0.34);
+            g.gain.setValueAtTime(0.14, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(t); osc.stop(t + 0.4);
+          }
         } catch {}
       }
+
       function popFx(x, y, text, color) {
         const d = document.createElement("div");
         d.className = "fx-pop"; d.textContent = text; d.style.color = color;
         d.style.left = x + "px"; d.style.top = y + "px";
-        document.body.appendChild(d); setTimeout(() => d.remove(), 730);
+        document.body.appendChild(d); setTimeout(() => d.remove(), 760);
       }
       function triggerRing(ringEl, orbEl) {
         ringEl.classList.remove("active"); void ringEl.offsetWidth; ringEl.classList.add("active");
@@ -767,8 +1088,9 @@
       const relicMult = () => 1 + (state.market.relic || 0) * 0.5;
       const globalMult = () => (1 + state.shards * 0.25) * (state.isVip ? 1.25 : 1) * relicMult() * diffCfg().mult * (isBlazzActive ? 2.0 : 1.0);
       const comboMult = () => Math.min(3, 1 + Math.floor(comboHits / 8) * 0.25);
-      const tapGain = () => Math.max(1, Math.floor(state.tapLvl * state.overclock * globalMult() * comboMult()));
+      const tapGain = () => Math.max(1, Math.floor((state.tapLvl + (state.extraTapBonus || 0)) * state.overclock * globalMult() * comboMult()));
       const rigRate = () => RIGS.reduce((s, r, i) => s + (state.rigs[i] || 0) * r.rate, 0) * relicMult();
+      const extAutoRate = () => EXTRA_SHOP_ITEMS.reduce((s, it) => it.type === "auto" ? s + (state.extLevels[it.id] || 0) * it.value : s, 0);
       const costOf = (base, lv) => Math.floor(base * Math.pow(1.55, lv - 1));
       const rankTitle = (p) => p >= 5e6 ? "SUPER AI OVERLORD" : p >= 1e6 ? "QUANTUM PHANTOM" : p >= 25e4 ? "CYBER ARCHITECT" : p >= 5e4 ? "NET RUNNER" : "SCRIPT KIDDIE";
 
@@ -779,23 +1101,31 @@
         if (state.cosmetics.aura) document.body.classList.add(state.cosmetics.aura);
       }
 
-      function applyBossDamage(rawDmg, pushCloud) {
-        if (window.bossDamageLockedToday) return;
+      function applyBossDamage(rawDmg, pushCloud, countSlot = false) {
         const dmg = Math.max(0, Math.floor(Number(rawDmg) || 0));
         if (!dmg) return;
+        if (countSlot) {
+          if (!window.canAttackCurrentBoss("quantum_leviathan")) {
+            toast("⚠️ Boss fight limit reached (3/3 per 6h cycle).");
+            return;
+          }
+          consumeBossFightSlot();
+        }
         state.bossDmg += dmg;
         const nextHp = state.bossHp - dmg;
         if (nextHp <= 0) {
           state.points += 750000;
           state.shards += 1;
+          state.bossKills = (state.bossKills || 0) + 1;
           state.bossKillsToday = (state.bossKillsToday || 0) + 1;
-          state.bossHp = BOSS_MAX_HP;
-          window.recordBossKill?.(window.currentBossId || "quantum_leviathan");
-          toast("👑 QUANTUM LEVIATHAN DEFEATED! +750K PTS + 1 SHARD");
-          if (pushCloud && db) db.ref("worldBoss/hp").set(BOSS_MAX_HP).catch(() => {});
+          const nextMaxHp = getScaledBossMaxHp(state.bossKills);
+          state.bossHp = nextMaxHp;
+          window.recordBossKill?.("quantum_leviathan");
+          toast(`👑 BOSS Lv.${state.bossKills} DEFEATED! +750K PTS + 1 SHARD (Next HP +50%)`);
+          if (pushCloud && db) db.ref("worldBoss/hp").set(nextMaxHp).catch(() => {});
         } else {
           state.bossHp = nextHp;
-          if (pushCloud && db) db.ref("worldBoss/hp").transaction((curr) => Math.max(0, (Number(curr) || BOSS_MAX_HP) - dmg)).catch(() => {});
+          if (pushCloud && db) db.ref("worldBoss/hp").transaction((curr) => Math.max(0, (Number(curr) || getScaledBossMaxHp()) - dmg)).catch(() => {});
         }
       }
 
@@ -804,17 +1134,43 @@
         if (!w) return;
         const now = Date.now();
         if (firingRaidLock || now < weaponCooldownUntil) return toast("⏳ Weapon recharging...");
+        if (!window.canAttackCurrentBoss("quantum_leviathan")) return toast("⚠️ Max 3 boss fights per 6h cycle reached!");
         if (state.saihBalance < w.costSaih) return toast(`💎 Need ${w.costSaih} $SAIH!`);
         firingRaidLock = true; weaponCooldownUntil = now + w.cdMs;
         try {
           state.saihBalance = Math.max(0, +(state.saihBalance - w.costSaih).toFixed(6));
           state.points += w.cashback;
-          applyBossDamage(w.dmg, true);
+          applyBossDamage(w.dmg, true, true);
           sfx("blazz");
           toast(`${w.name} hit! -${(w.dmg / 1e6).toFixed(1)}M HP +${w.cashback.toLocaleString()} PTS`);
           updateUI(); saveState();
         } finally { setTimeout(() => { firingRaidLock = false; }, 250); }
       }
+
+      window.fireExtraArsenalWeapon = function(idx) {
+        const wpn = EXTRA_ARSENAL_ITEMS[idx];
+        if (!wpn) return;
+        if (!window.canAttackCurrentBoss("quantum_leviathan")) return toast("⚠️ Max 3 boss fights per 6h cycle reached!");
+        if (state.points < wpn.cost) return toast(`❌ Need ${wpn.cost.toLocaleString()} PTS!`);
+        state.points -= wpn.cost;
+        applyBossDamage(wpn.dmg, true, true);
+        sfx("blazz");
+        toast(`🚀 ${wpn.name} dealt -${wpn.dmg.toLocaleString()} DMG!`);
+        updateUI(); saveState();
+      };
+
+      window.buyExtraShopItem = function(idx) {
+        const item = EXTRA_SHOP_ITEMS[idx];
+        if (!item) return;
+        const lv = state.extLevels[item.id] || 0;
+        const price = Math.round(item.baseCost * Math.pow(1.45, lv));
+        if (state.points < price) return toast(`❌ Need ${price.toLocaleString()} PTS!`);
+        state.points -= price;
+        state.extLevels[item.id] = lv + 1;
+        if (item.type === "tap") state.extraTapBonus = (state.extraTapBonus || 0) + item.value;
+        toast(`⚡ Upgraded ${item.name} to Lv.${lv + 1}!`);
+        updateUI(); saveState();
+      };
 
       function syncToCloud() {
         if (!db) return;
@@ -826,11 +1182,12 @@
           if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
           db = firebase.database();
           document.getElementById("dbModeBadge").textContent = "LIVE FIREBASE";
-          document.getElementById("dbModeBadge").style.color = "var(--green)";
+          document.getElementById("dbModeBadge").style.color = "#6ee7b7";
           db.ref("worldBoss/hp").on("value", (s) => {
             if (!s.exists() || firingRaidLock) return;
             const cloudHp = Number(s.val());
-            if (Number.isFinite(cloudHp) && cloudHp > 0 && cloudHp <= BOSS_MAX_HP) { state.bossHp = cloudHp; updateUI(); }
+            const curMax = getScaledBossMaxHp();
+            if (Number.isFinite(cloudHp) && cloudHp > 0 && cloudHp <= curMax) { state.bossHp = cloudHp; updateUI(); }
           });
           db.ref("leaderboard").orderByChild("points").limitToLast(10).on("value", (s) => {
             const arr = []; s.forEach((c) => arr.push(c.val()));
@@ -848,6 +1205,7 @@
       const elapsed = rawElapsed > 10 && rawElapsed <= 86400 ? Math.min(10800, rawElapsed) : 0;
       if (elapsed > 0) {
         if (state.autoLvl > 0) state.points += Math.floor(elapsed * state.autoLvl * 2 * globalMult());
+        state.points += Math.floor(elapsed * extAutoRate());
         state.saihBalance += elapsed * rigRate();
         state.energy = Math.min(maxEnergy(), state.energy + elapsed * regenRate());
       }
@@ -864,29 +1222,30 @@
       }
 
       document.getElementById("orbPtsBtn").addEventListener("pointerdown", (e) => {
-        if (Date.now() < cooldownUntil) return toast("❄️ Core cooling down...");
+        if (Date.now() < cooldownUntil) return toast("❄️ Reactor cooling down...");
         const cost = Math.max(1, Math.round(state.overclock * diffCfg().energyMult));
         if (state.energy < cost) return toast(`⚡ Need ${cost} Energy!`);
         comboHits++; clearTimeout(comboTimer); comboTimer = setTimeout(() => { comboHits = 0; updateUI(); }, 2200);
+        if (reflexActive) reflexHits++;
         const g = tapGain();
         state.energy -= cost; state.points += g;
-        applyBossDamage(g, false);
+        applyBossDamage(g, false, false);
         applyOrbHeat(1.0);
         if (state.market.sync > 0) state.saihBalance += 0.0004 * state.market.sync * comboMult() * relicMult();
         const pos = orbCoords(e.currentTarget, e);
         triggerRing(document.getElementById("ringPts"), e.currentTarget); sfx("pts");
-        popFx(pos.x, pos.y - 12, `⚡ +${g.toLocaleString()}`, "#7dd3fc");
+        popFx(pos.x, pos.y - 12, `☄️ +${g.toLocaleString()}`, "#bae6fd");
         updateUI(); saveState();
       });
 
       document.getElementById("orbSaihBtn").addEventListener("pointerdown", (e) => {
-        if (Date.now() < cooldownUntil) return toast("❄️ Core cooling down...");
+        if (Date.now() < cooldownUntil) return toast("❄️ Reactor cooling down...");
         const gain = 0.0025 * state.overclock * globalMult();
         state.saihBalance += gain;
         applyOrbHeat(1.25);
         const pos = orbCoords(e.currentTarget, e);
         triggerRing(document.getElementById("ringSaih"), e.currentTarget); sfx("saih");
-        popFx(pos.x, pos.y - 12, `💎 +${gain.toFixed(4)}`, "#fde68a");
+        popFx(pos.x, pos.y - 12, `💎 +${gain.toFixed(4)}`, "#fef08a");
         updateUI(); saveState();
       });
 
@@ -910,7 +1269,7 @@
 
       const renderChat = () => {
         const f = document.getElementById("chatFeed");
-        f.innerHTML = (chats[curRoom] || []).map((m) => `<div class="chat-msg"><b style="color:var(--cyan);font-size:11px;">${m.u}</b><div>${m.m}</div></div>`).join("");
+        f.innerHTML = (chats[curRoom] || []).map((m) => `<div class="chat-msg"><b style="color:#7dd3fc;font-size:12.5px;">${m.u}</b><div>${m.m}</div></div>`).join("");
         f.scrollTop = f.scrollHeight;
       };
       document.querySelectorAll(".chat-tab").forEach((t) => t.addEventListener("click", () => {
@@ -933,10 +1292,10 @@
         if (key === "energyLvl") state.energy = maxEnergy();
         toast(`${label} Lv.${state[key]}!`); updateUI(); saveState();
       });
-      bindUpg("upgTapBtn", "tapLvl", 100, "Pickaxe");
+      bindUpg("upgTapBtn", "tapLvl", 100, "Laser Drill");
       bindUpg("upgEnergyBtn", "energyLvl", 150, "Battery");
-      bindUpg("upgRegenBtn", "regenLvl", 200, "Cooling");
-      bindUpg("upgAutoBtn", "autoLvl", 500, "Auto-Miner");
+      bindUpg("upgRegenBtn", "regenLvl", 200, "Radiator");
+      bindUpg("upgAutoBtn", "autoLvl", 500, "Auto-Drone");
 
       document.getElementById("swapDirBtn").addEventListener("click", function () {
         swapDir = swapDir === "PTS_SAIH" ? "SAIH_PTS" : "PTS_SAIH";
@@ -955,7 +1314,7 @@
         const rBox = document.getElementById("rigList");
         rBox.innerHTML = RIGS.map((r, i) => {
           const cnt = state.rigs[i] || 0, mult = Math.pow(1.45, cnt);
-          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:11px;"><div><b>${r.name}</b> (x${cnt})<br><span style="color:var(--muted)">+${r.rate}/s · ${Math.floor(r.pts * mult).toLocaleString()} PTS + ${+(r.saih * mult).toFixed(4)} $SAIH</span></div><button class="live-toggle buy-rig" data-i="${i}">DEPLOY</button></div>`;
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;"><div><b>${r.name}</b> (x${cnt})<br><span style="color:var(--muted)">+${r.rate}/s · ${Math.floor(r.pts * mult).toLocaleString()} PTS + ${+(r.saih * mult).toFixed(4)} $SAIH</span></div><button class="live-toggle buy-rig" data-i="${i}">DEPLOY</button></div>`;
         }).join("");
         rBox.querySelectorAll(".buy-rig").forEach((b) => b.onclick = () => {
           const i = +b.dataset.i, r = RIGS[i], mult = Math.pow(1.45, state.rigs[i] || 0);
@@ -966,7 +1325,7 @@
         const hBox = document.getElementById("hybridMarketList");
         hBox.innerHTML = HYBRID.map((h) => {
           const lv = state.market[h.id] || 0, mult = Math.pow(1.75, lv);
-          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:11px;"><div><b>${h.name}</b> Lv.${lv}/${h.max}<br><span style="color:var(--muted)">${Math.floor(h.pts * mult).toLocaleString()} PTS + ${(h.saih * mult).toFixed(2)} $SAIH</span></div><button class="live-toggle buy-hm" data-id="${h.id}" ${lv >= h.max ? "disabled" : ""}>BUY</button></div>`;
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;"><div><b>${h.name}</b> Lv.${lv}/${h.max}<br><span style="color:var(--muted)">${Math.floor(h.pts * mult).toLocaleString()} PTS + ${(h.saih * mult).toFixed(2)} $SAIH</span></div><button class="live-toggle buy-hm" data-id="${h.id}" ${lv >= h.max ? "disabled" : ""}>BUY</button></div>`;
         }).join("");
         hBox.querySelectorAll(".buy-hm").forEach((b) => b.onclick = () => {
           const h = HYBRID.find((x) => x.id === b.dataset.id), lv = state.market[h.id] || 0, mult = Math.pow(1.75, lv);
@@ -982,10 +1341,10 @@
 
       function renderLeaderboard(rows) {
         const list = rows && rows.length ? rows : [
-          { name: "@SuperAIHacker", points: 2450000, squad: "🇮🇩 INDO SQUAD", vip: true },
+          { name: "@SuperAIHacker", points: 2450000, squad: "🌍 GLOBAL SQUAD", vip: true },
           { name: playerName + " (YOU)", points: Math.floor(state.points), squad: state.squad, vip: state.isVip }
         ].sort((a, b) => b.points - a.points);
-        document.getElementById("leaderboardList").innerHTML = list.map((r, i) => `<div class="lb-row"><span>#${i + 1} <b>${r.name}</b> ${r.vip ? "💎" : ""}</span><span style="color:var(--cyan)">${Number(r.points || 0).toLocaleString()}</span></div>`).join("");
+        document.getElementById("leaderboardList").innerHTML = list.map((r, i) => `<div class="lb-row"><span>#${i + 1} <b>${r.name}</b> ${r.vip ? "💎" : ""}</span><span style="color:#7dd3fc;font-weight:900;">${Number(r.points || 0).toLocaleString()}</span></div>`).join("");
       }
 
       const gearSel = document.getElementById("p2pGearSelect");
@@ -1000,7 +1359,7 @@
       });
       function renderP2P(orders) {
         const feed = document.getElementById("p2pFeed");
-        if (!orders.length) { feed.innerHTML = `<div style="font-size:11px;color:var(--muted)">No listings yet.</div>`; return; }
+        if (!orders.length) { feed.innerHTML = `<div style="font-size:13px;color:var(--muted)">No listings yet.</div>`; return; }
         feed.innerHTML = orders.map((o) => `<div class="lb-row"><span><b>${o.item}</b><br><small style="color:var(--muted)">${o.price} ${o.curr} · ${o.seller}</small></span><button class="live-toggle buy-p2p" data-id="${o.id}" data-gid="${o.gearId}" data-p="${o.price}" data-c="${o.curr}">BUY</button></div>`).join("");
         feed.querySelectorAll(".buy-p2p").forEach((b) => b.onclick = () => {
           const p = +b.dataset.p, c = b.dataset.c, gid = b.dataset.gid;
@@ -1052,6 +1411,99 @@
         if (!state.quests.inv) { state.quests.inv = true; state.points += 10000; toast("🤝 +10,000 PTS!"); updateUI(); saveState(); }
       });
 
+      function renderV31Tasks() {
+        const box = document.getElementById("v31TaskList");
+        if (!box) return;
+        box.innerHTML = V31_TASKS.map(t => {
+          const key = t.id + "_" + todayKey;
+          const done = !!state.v31TasksClaimed[key];
+          return `<div class="task-item"><div><b>${t.title}</b><br><span style="color:var(--muted)">${t.desc} · +${t.rewardPts.toLocaleString()} PTS + ${t.rewardSaih} $SAIH</span></div><button class="live-toggle v31-task-btn ${done ? "btn-done" : ""}" data-id="${t.id}" ${done ? "disabled" : ""}>${done ? "CLAIMED" : "CLAIM"}</button></div>`;
+        }).join("");
+        box.querySelectorAll(".v31-task-btn").forEach(btn => {
+          btn.onclick = () => {
+            const t = V31_TASKS.find(x => x.id === btn.dataset.id);
+            if (!t) return;
+            if (t.id === "clan_sync" && state.squad === "NONE" && state.points < 25000) return toast("Join a squad or reach 25K PTS first!");
+            if (t.id === "squad_raid" && state.bossDmg < 50000) return toast("Deal 50,000+ Boss DMG first!");
+            state.v31TasksClaimed[t.id + "_" + todayKey] = true;
+            state.points += t.rewardPts;
+            state.saihBalance = +(state.saihBalance + t.rewardSaih).toFixed(4);
+            toast(`✅ ${t.title} claimed!`);
+            updateUI(); saveState();
+          };
+        });
+      }
+
+      function renderQuiz() {
+        const q = QUIZ_BANK[new Date().getDate() % QUIZ_BANK.length];
+        const claimed = state.quizDate === todayKey;
+        document.getElementById("quizStatusBadge").textContent = claimed ? "✅ SOLVED" : "+40K PTS";
+        document.getElementById("quizQuestion").textContent = q.q;
+        const optBox = document.getElementById("quizOptions");
+        optBox.innerHTML = q.opts.map((o, idx) => `<button class="quiz-opt" data-idx="${idx}" ${claimed ? "disabled" : ""} type="button">${o}</button>`).join("");
+        optBox.querySelectorAll(".quiz-opt").forEach(btn => {
+          btn.onclick = () => {
+            if (claimed) return;
+            if (+btn.dataset.idx === q.ans) {
+              state.quizDate = todayKey;
+              state.points += 40000;
+              toast("🧠 Correct! +40,000 PTS");
+              updateUI(); saveState();
+            } else {
+              toast("❌ Wrong answer, try again!");
+            }
+          };
+        });
+      }
+
+      document.getElementById("reflexBtn").addEventListener("click", () => {
+        if (reflexActive) return;
+        reflexActive = true; reflexHits = 0;
+        const st = document.getElementById("reflexStatus");
+        st.textContent = "Drill CYBER PTS now! (5s)";
+        clearTimeout(reflexTimer);
+        reflexTimer = setTimeout(() => {
+          reflexActive = false;
+          const bonus = reflexHits * 1500;
+          state.points += bonus;
+          st.textContent = `Done: ${reflexHits} hits (+${bonus.toLocaleString()} PTS)`;
+          toast(`⚡ Pulse burst: +${bonus.toLocaleString()} PTS!`);
+          updateUI(); saveState();
+        }, 5000);
+      });
+
+      document.getElementById("hashRollBtn").addEventListener("click", () => {
+        const stake = 25000;
+        if (state.points < stake) return toast("Need 25,000 PTS to roll!");
+        state.points -= stake;
+        if (Math.random() < 0.55) {
+          state.points += 55000;
+          toast("🎲 Warp Roll WIN! +55,000 PTS");
+        } else {
+          toast("🎲 Warp Roll miss (-25,000 PTS)");
+        }
+        updateUI(); saveState();
+      });
+
+      document.getElementById("huntScanBtn").addEventListener("click", () => {
+        const cdMs = 60000;
+        const rem = (state.lastHuntAt || 0) + cdMs - Date.now();
+        if (rem > 0) return toast(`⏳ Hunt cooldown: ${Math.ceil(rem / 1000)}s`);
+        state.lastHuntAt = Date.now();
+        const roll = Math.random();
+        if (roll < 0.55) {
+          const pts = 35000; state.points += pts;
+          toast(`🎯 Hunt hit! +${pts.toLocaleString()} PTS`);
+        } else if (roll < 0.85) {
+          state.saihBalance = +(state.saihBalance + 0.35).toFixed(4);
+          toast("💎 Hunt found +0.35 $SAIH!");
+        } else {
+          state.points += 85000;
+          toast("👑 Jackpot Hunt! +85,000 PTS!");
+        }
+        updateUI(); saveState();
+      });
+
       const vGrid = document.getElementById("voteGrid");
       vGrid.innerHTML = VOTES.map((v) => `<button class="vote-btn" data-v="${v.name}" data-url="${v.url}" type="button">🔥 ${v.name}<br><small>+0.5 $SAIH</small></button>`).join("");
       function markVote(name, url) {
@@ -1093,7 +1545,7 @@
         const shopItems = ACCESSORY_SHOP[activeShopCurr] || [];
         host.innerHTML = `
           <div class="card">
-            <h3>🛍️ QUANTUM v3.0 MODULE <span style="color:var(--green);font-size:11px;">KILLS: ${state.bossKillsToday || 0}</span></h3>
+            <h3>🛍️ QUANTUM v3.1 MODULE <span style="color:#6ee7b7;font-size:13px;">KILLS: ${state.bossKills || 0}</span></h3>
             <div class="v23-tabs">
               <button class="v23-tab ${activeV23Tab === "shop" ? "active" : ""}" data-v23="shop" type="button">SHOP</button>
               <button class="v23-tab ${activeV23Tab === "raid" ? "active" : ""}" data-v23="raid" type="button">ARSENAL</button>
@@ -1113,7 +1565,7 @@
                   const is75 = item.price === 7500000;
                   return `
                     <div class="v23-item ${is75 ? "border-tier-75m" : ""}">
-                      <div><b>${item.name}</b><br><span style="color:var(--muted);">${item.desc}</span><br><span style="color:var(--amber);">${priceLabel}</span></div>
+                      <div><b>${item.name}</b><br><span style="color:var(--muted);">${item.desc}</span><br><span style="color:#fde68a;">${priceLabel}</span></div>
                       ${!owned ? `<button class="btn btn-amber v23-buy-cos" data-id="${item.id}" data-curr="${activeShopCurr}" type="button">BUY</button>`
                         : equipped ? `<button class="btn btn-done v23-unequip-cos" data-slot="${item.slot}" type="button">EQUIPPED (OFF)</button>`
                         : `<button class="btn btn-green v23-equip-cos" data-slot="${item.slot}" data-cls="${item.cls}" type="button">EQUIP</button>`}
@@ -1121,8 +1573,22 @@
                   `;
                 }).join("")}
               </div>
+              <div id="v31-extra-shop-host" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+                <div style="color:#7dd3fc;font-size:13px;font-weight:900;">⚡ CYBER RIG TIER II (+10 ITEMS)</div>
+                ${EXTRA_SHOP_ITEMS.map((it, i) => {
+                  const lv = state.extLevels[it.id] || 0;
+                  const cost = Math.round(it.baseCost * Math.pow(1.45, lv));
+                  return `<div class="task-item"><div><b>${it.name}</b> <span style="color:#7dd3fc;">[Lv.${lv}]</span><br><span style="color:var(--muted);">${it.desc}</span></div><button class="live-toggle" onclick="buyExtraShopItem(${i})">${cost.toLocaleString()} PTS</button></div>`;
+                }).join("")}
+              </div>
             ` : ""}
-            ${activeV23Tab === "raid" ? `<div class="v23-grid">${RAID_WEAPONS.map(w => `<div class="v23-item"><div><b>${w.name}</b><br><span style="color:var(--muted);">-${(w.dmg/1e6).toFixed(1)}M HP · +${(w.cashback/1e3).toFixed(0)}K PTS</span></div><button class="btn btn-purple v23-fire" data-wid="${w.id}" type="button">FIRE (${w.costSaih} $SAIH)</button></div>`).join("")}</div>` : ""}
+            ${activeV23Tab === "raid" ? `
+              <div class="v23-grid">${RAID_WEAPONS.map(w => `<div class="v23-item"><div><b>${w.name}</b><br><span style="color:var(--muted);">-${(w.dmg/1e6).toFixed(1)}M HP · +${(w.cashback/1e3).toFixed(0)}K PTS</span></div><button class="btn btn-purple v23-fire" data-wid="${w.id}" type="button">FIRE (${w.costSaih} $SAIH)</button></div>`).join("")}</div>
+              <div id="v31-extra-arsenal-host" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+                <div style="color:#fda4af;font-size:13px;font-weight:900;">☢️ HEAVY ARSENAL TIER II (+10 WEAPONS)</div>
+                ${EXTRA_ARSENAL_ITEMS.map((wpn, i) => `<div class="task-item" style="border-color:rgba(251,113,133,0.4);"><div><b>${wpn.name}</b><br><span style="color:#fda4af;">${wpn.desc}</span></div><button class="live-toggle" style="border-color:var(--red);color:#fda4af;" onclick="fireExtraArsenalWeapon(${i})">FIRE (${wpn.cost.toLocaleString()})</button></div>`).join("")}
+              </div>
+            ` : ""}
             ${activeV23Tab === "gacha" ? `<p>Pulls: <b>${state.gachaPulls}</b> • Cost: <b>5 $SAIH</b> for bonus PTS or Shard.</p><button id="v23GachaBtn" class="btn btn-amber" type="button">🎲 QUANTUM PULL (5 $SAIH)</button>` : ""}
             ${activeV23Tab === "skins" ? `<div class="v23-grid"><div class="v23-item"><div><b>Clear Frame/Dash</b><br><span style="color:var(--muted);">Reset to default look</span></div><button class="btn v23-reset-cos" type="button">RESET</button></div><div class="v23-item"><div><b>Owned Items</b><br><span class="shop-badge-owned">${state.cosmetics.owned.length} Unlocked</span></div><button class="btn btn-green" onclick="document.querySelector('[data-v23=shop]').click()" type="button">OPEN SHOP</button></div></div>` : ""}
           </div>
@@ -1158,19 +1624,20 @@
         applyCosmeticsClasses();
         const maxE = maxEnergy(), pts = Math.floor(state.points);
         const doneVotes = VOTES.filter(v => !!state.votes[v.name + "_" + todayKey]).length;
+        const autoHr = Math.floor((state.autoLvl * 2 * globalMult() + extAutoRate()) * 3600);
         document.getElementById("pointsDisplay").textContent = pts.toLocaleString();
         document.getElementById("orbPtsVal").textContent = pts.toLocaleString();
         document.getElementById("orbSaihVal").textContent = state.saihBalance.toFixed(4);
         document.getElementById("statSaih").textContent = state.saihBalance.toFixed(4);
         document.getElementById("rankPill").textContent = "RANK: " + rankTitle(pts);
         document.getElementById("statTap").textContent = "+" + tapGain();
-        document.getElementById("statAuto").textContent = Math.floor(state.autoLvl * 2 * 3600 * globalMult()).toLocaleString();
+        document.getElementById("statAuto").textContent = autoHr.toLocaleString();
         document.getElementById("comboBadge").textContent = `🔥 RHYTHM COMBO: ${comboMult().toFixed(2)}x (${comboHits} HITS) • ${diffCfg().label}`;
         document.getElementById("energyText").textContent = `${Math.floor(state.energy)} / ${maxE}`;
         document.getElementById("energyFill").style.width = Math.min(100, (state.energy / maxE) * 100) + "%";
         document.getElementById("vipBadge").textContent = state.isVip ? "💎 VIP (+25%)" : "STANDARD";
         document.getElementById("vipBadge").classList.toggle("active", state.isVip);
-        document.getElementById("muteToggleBtn").textContent = state.muted ? "🔇 OFF" : "🔊 SFX";
+        document.getElementById("muteToggleBtn").textContent = state.muted ? "🔇 MUTED" : "🔊 SPACE SFX";
         document.getElementById("muteToggleBtn").classList.toggle("muted", state.muted);
         document.getElementById("lvlTap").textContent = "Lv. " + state.tapLvl;
         document.getElementById("upgTapBtn").textContent = `UPGRADE (${costOf(100, state.tapLvl).toLocaleString()} PTS)`;
@@ -1180,9 +1647,15 @@
         document.getElementById("upgRegenBtn").textContent = `UPGRADE (${costOf(200, state.regenLvl).toLocaleString()} PTS)`;
         document.getElementById("lvlAuto").textContent = "Lv. " + state.autoLvl;
         document.getElementById("upgAutoBtn").textContent = `UPGRADE (${costOf(500, state.autoLvl + 1).toLocaleString()} PTS)`;
-        const clampedHp = Math.max(0, Math.min(BOSS_MAX_HP, state.bossHp));
-        document.getElementById("bossHpText").textContent = `${Math.floor(clampedHp).toLocaleString()} / ${BOSS_MAX_HP.toLocaleString()}`;
-        document.getElementById("bossHpFill").style.width = (clampedHp / BOSS_MAX_HP) * 100 + "%";
+        const curMaxHp = getScaledBossMaxHp(state.bossKills);
+        const clampedHp = Math.max(0, Math.min(curMaxHp, state.bossHp));
+        const bonusPct = Math.round((Math.pow(BOSS_HP_MULT, state.bossKills || 0) - 1) * 100);
+        const cycle = getBossCycleState();
+        const fightsLeft = Math.max(0, MAX_BOSS_FIGHTS - (cycle.fightsUsed || 0));
+        document.getElementById("bossLvBadge").textContent = `Lv. ${(state.bossKills || 0) + 1} (+${bonusPct}% HP)`;
+        document.getElementById("saih-boss-v31-badge").innerHTML = `⚔️ Fights Left: <b>${fightsLeft}/${MAX_BOSS_FIGHTS}</b> | 💀 Boss Lv.${(state.bossKills || 0) + 1} (<b>+${bonusPct}% HP</b>)`;
+        document.getElementById("bossHpText").textContent = `${Math.floor(clampedHp).toLocaleString()} / ${curMaxHp.toLocaleString()}`;
+        document.getElementById("bossHpFill").style.width = (clampedHp / curMaxHp) * 100 + "%";
         document.getElementById("myBossDmg").textContent = Math.floor(state.bossDmg).toLocaleString();
         document.getElementById("currentSquadLabel").textContent = state.squad;
         document.querySelectorAll(".squad-btn").forEach((b) => b.classList.toggle("selected", b.dataset.s === state.squad));
@@ -1196,19 +1669,23 @@
         const sweepBtn = document.getElementById("claimVoteSweepBtn");
         sweepBtn.disabled = doneVotes < VOTES.length || !!state.voteSweepClaimed[todayKey];
         sweepBtn.textContent = state.voteSweepClaimed[todayKey] ? "✅ SWEEP CLAIMED" : "🎁 CLAIM SWEEP (+1.5)";
+        const huntRem = Math.max(0, (state.lastHuntAt || 0) + 60000 - Date.now());
+        document.getElementById("huntCdText").textContent = huntRem > 0 ? `${Math.ceil(huntRem / 1000)}s` : "READY";
         const cooling = Date.now() < cooldownUntil;
         document.getElementById("heatFill").style.width = coreHeat + "%";
         document.getElementById("heatVal").textContent = Math.floor(coreHeat) + "%";
         document.getElementById("heatStatus").textContent = cooling ? "COOLING" : (coreHeat >= 80 ? "HOT" : "NORMAL");
-        document.getElementById("heatStatus").style.color = cooling ? "var(--cyan)" : (coreHeat >= 80 ? "var(--red)" : "#f59e0b");
+        document.getElementById("heatStatus").style.color = cooling ? "#7dd3fc" : (coreHeat >= 80 ? "#fda4af" : "#fbbf24");
         document.getElementById("blazzFill").style.width = blazzOverdrive + "%";
         document.getElementById("blazzVal").textContent = Math.floor(blazzOverdrive) + "%";
         document.getElementById("blazzStatus").textContent = isBlazzActive ? "ACTIVE (2X)" : "OFF";
-        document.getElementById("blazzStatus").style.color = isBlazzActive ? "var(--cyan)" : "#94a3b8";
-        document.getElementById("pickaxeIcon").textContent = (state.equipped.key || state.equipped.blade) ? "🗡️" : "⛏️";
+        document.getElementById("blazzStatus").style.color = isBlazzActive ? "#7dd3fc" : "#cbd5e1";
+        document.getElementById("pickaxeIcon").textContent = (state.equipped.key || state.equipped.blade) ? "🛰️" : "🛸";
         document.getElementById("wardrobeBar").textContent = state.inventory.length ? "Owned: " + state.inventory.join(", ") : "No accessories yet.";
         renderRigsAndMarket();
         renderV23UI();
+        renderV31Tasks();
+        renderQuiz();
       }
 
       window.saihUpdateUI = updateUI;
@@ -1217,7 +1694,7 @@
 
       setInterval(() => {
         state.energy = Math.min(maxEnergy(), state.energy + regenRate());
-        state.points += state.autoLvl * 2 * globalMult();
+        state.points += state.autoLvl * 2 * globalMult() + extAutoRate();
         state.saihBalance += rigRate();
         if (coreHeat > 0 && !isBlazzActive) coreHeat = Math.max(0, coreHeat - diffCfg().cooldown);
         if (isBlazzActive) {
@@ -1232,7 +1709,7 @@
     })();
   </script>
 
-  <!-- v3 SKILL TREE + STAKING SYNC -->
+  <!-- v3.1 SKILL TREE + STAKING SYNC -->
   <script id="saih-v3-state-skilltree">
     (() => {
       const V3_KEY = "SAIH_CYBER_TAP_V3_STATE";
@@ -1242,7 +1719,7 @@
       const existingV3 = safeParse(localStorage.getItem(V3_KEY), null);
       const legacyUpg = safeParse(localStorage.getItem("saih_v25_upgrades"), null);
       const v3 = {
-        version: 3,
+        version: 3.1,
         skills: { tap: 1, bot: 0, energy: 1, crit: 1, ...(existingV3?.skills || legacyUpg || {}) },
         staking: {
           staked: Number(existingV3?.staking?.staked ?? localStorage.getItem("siah_staked_v2") ?? 0) || 0,
@@ -1255,7 +1732,7 @@
       function saveV3() {
         v3.telemetry.lastSyncV3 = Date.now();
         try {
-          localStorage.setItem(V3_KEY, JSON.stringify({ version: 3, skills: v3.skills, staking: v3.staking, telemetry: v3.telemetry }));
+          localStorage.setItem(V3_KEY, JSON.stringify({ version: 3.1, skills: v3.skills, staking: v3.staking, telemetry: v3.telemetry }));
           localStorage.setItem("saih_v25_upgrades", JSON.stringify(v3.skills));
           localStorage.setItem("siah_staked_v2", String(v3.staking.staked));
           localStorage.setItem("siah_reward_v2", String(v3.staking.reward));
@@ -1282,20 +1759,20 @@
         if (!host) {
           host = document.createElement("div");
           host.id = "saih-v3-skilltree-box";
-          host.style.cssText = "background:linear-gradient(160deg,#0b1729 0%,#132540 100%);border:1.5px solid #38bdf8;border-radius:16px;padding:15px;margin-bottom:12px;";
+          host.style.cssText = "background:linear-gradient(160deg,#0c1a33 0%,#162b4f 100%);border:1.5px solid #38bdf8;border-radius:18px;padding:16px;margin-bottom:13px;";
           tabUpg.prepend(host);
         }
         const b = getSkillBonuses();
         const defs = [
           { key: "tap", icon: "⚡", name: "Quantum Tap Overdrive", desc: `Tap bonus x${b.tapMult.toFixed(2)} + Crit 5x`, base: 5000 },
-          { key: "bot", icon: "🤖", name: "Autonomous Cyber Miner", desc: `+${b.botPerSec} PTS/detik ke loop V3`, base: 12000 },
-          { key: "energy", icon: "🔋", name: "Plasma Core Capacitor", desc: `+${b.energyCapBonus} kapasitas energi`, base: 8000 },
-          { key: "crit", icon: "💥", name: "Hyper-Critical Matrix", desc: `Peluang crit ${(b.critChance * 100).toFixed(0)}%`, base: 20000 }
+          { key: "bot", icon: "🤖", name: "Autonomous Cyber Miner", desc: `+${b.botPerSec} PTS/sec to V3.1 loop`, base: 12000 },
+          { key: "energy", icon: "🔋", name: "Plasma Core Capacitor", desc: `+${b.energyCapBonus} energy cap`, base: 8000 },
+          { key: "crit", icon: "💥", name: "Hyper-Critical Matrix", desc: `Crit chance ${(b.critChance * 100).toFixed(0)}%`, base: 20000 }
         ];
         host.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <strong style="color:#38bdf8;font-size:13px;">🧠 V3 UNIFIED SKILL TREE</strong>
-            <span style="font-size:11px;color:#34d399;font-weight:900;">CRITS: ${v3.telemetry.totalCrits}</span>
+            <strong style="color:#7dd3fc;font-size:15px;">🧠 V3.1 UNIFIED SKILL TREE</strong>
+            <span style="font-size:13px;color:#6ee7b7;font-weight:900;">CRITS: ${v3.telemetry.totalCrits}</span>
           </div>
           <div class="upg-v25-grid">
             ${defs.map(d => {
@@ -1308,7 +1785,7 @@
         host.querySelectorAll(".upg-v25-btn").forEach(btn => {
           btn.onclick = () => {
             const key = btn.dataset.sk, cost = parseInt(btn.dataset.cost, 10), st = window.saihState;
-            if (!st || st.points < cost) return alert("PTS belum cukup untuk upgrade Skill Tree V3.");
+            if (!st || st.points < cost) return alert("Not enough PTS for V3.1 Skill Tree upgrade.");
             st.points -= cost; v3.skills[key] = (v3.skills[key] || 0) + 1;
             window.saihUpdateUI?.(); window.saihSaveState?.(); renderUnifiedSkillTree();
           };
@@ -1322,10 +1799,10 @@
         const box = document.createElement("div");
         box.id = "siah-main-staking-box";
         box.innerHTML = `
-          <div class="siah-stk-header"><strong style="color:var(--cyan);">💎 $SAIH STAKING VAULT</strong><div class="siah-stk-badges"><span class="siah-badge-flex">FLEXIBLE</span><span class="siah-badge-apy">50% APY</span></div></div>
+          <div class="siah-stk-header"><strong style="color:#7dd3fc;font-size:15px;">💎 $SAIH STAKING VAULT</strong><div class="siah-stk-badges"><span class="siah-badge-flex">FLEXIBLE</span><span class="siah-badge-apy">50% APY</span></div></div>
           <div class="siah-stk-grid">
-            <div class="siah-stk-card"><div style="font-size:11px;color:var(--muted);">STAKED $SAIH</div><div id="val-siah-staked" style="font-size:18px;font-weight:800;">${v3.staking.staked.toFixed(2)}</div></div>
-            <div class="siah-stk-card"><div style="font-size:11px;color:var(--muted);">EARNED YIELD</div><div id="val-siah-reward" style="font-size:18px;font-weight:800;color:var(--green);">${v3.staking.reward.toFixed(4)}</div></div>
+            <div class="siah-stk-card"><div style="font-size:12.5px;color:var(--muted);">STAKED $SAIH</div><div id="val-siah-staked" style="font-size:20px;font-weight:900;">${v3.staking.staked.toFixed(2)}</div></div>
+            <div class="siah-stk-card"><div style="font-size:12.5px;color:var(--muted);">EARNED YIELD</div><div id="val-siah-reward" style="font-size:20px;font-weight:900;color:#6ee7b7;">${v3.staking.reward.toFixed(4)}</div></div>
           </div>
           <div class="siah-stk-input-row">
             <input type="number" id="inp-siah-amount" placeholder="Amount of $SAIH..." min="0.1" step="0.1" />
@@ -1333,7 +1810,7 @@
           </div>
           <div class="siah-stk-actions">
             <button class="siah-stk-btn-outline" id="act-claim-siah" type="button">CLAIM YIELD</button>
-            <button class="siah-stk-btn-outline" id="act-unstake-siah" style="border-color:var(--red);color:var(--red);" type="button">UNSTAKE ALL</button>
+            <button class="siah-stk-btn-outline" id="act-unstake-siah" style="border-color:var(--red);color:#fda4af;" type="button">UNSTAKE ALL</button>
           </div>
         `;
         vaultTab.prepend(box);
@@ -1344,19 +1821,19 @@
         };
         document.getElementById("act-stake-siah").onclick = () => {
           const val = parseFloat(document.getElementById("inp-siah-amount").value), st = window.saihState;
-          if (!val || val <= 0 || !st || st.saihBalance < val) return alert("Saldo $SAIH tidak cukup.");
+          if (!val || val <= 0 || !st || st.saihBalance < val) return alert("Insufficient $SAIH balance.");
           st.saihBalance -= val; v3.staking.staked += val; document.getElementById("inp-siah-amount").value = "";
           window.saihUpdateUI?.(); saveV3(); sync();
         };
         document.getElementById("act-claim-siah").onclick = () => {
           const st = window.saihState;
-          if (v3.staking.reward <= 0 || !st) return alert("Belum ada yield.");
+          if (v3.staking.reward <= 0 || !st) return alert("No yield available yet.");
           st.saihBalance += v3.staking.reward; v3.staking.reward = 0;
           window.saihUpdateUI?.(); saveV3(); sync();
         };
         document.getElementById("act-unstake-siah").onclick = () => {
           const st = window.saihState;
-          if (v3.staking.staked <= 0 || !st) return alert("Tidak ada $SAIH di-stake.");
+          if (v3.staking.staked <= 0 || !st) return alert("No staked $SAIH.");
           st.saihBalance += v3.staking.staked + v3.staking.reward; v3.staking.staked = 0; v3.staking.reward = 0;
           window.saihUpdateUI?.(); saveV3(); sync();
         };
@@ -1401,7 +1878,7 @@
     })();
   </script>
 
-  <!-- RIG LAB ENGINE (CONNECTED TO saihState) -->
+  <!-- RIG LAB ENGINE -->
   <script>
     const SAIH_V3_CRAFT = (() => {
       const KEY = "saih_v3_rig_crafting";
@@ -1421,7 +1898,7 @@
         window.saihUpdateUI?.(); window.saihSaveState?.();
       };
       const rate = () => RECIPES.reduce((s, r) => s + (data.rigs[r.id] || 0) * r.rate, 0);
-      const log = (m, err = false) => { const el = document.getElementById("v3-craft-log"); if (el) { el.style.color = err ? "#ff5252" : "#00e676"; el.innerHTML = "&gt; " + m; } };
+      const log = (m, err = false) => { const el = document.getElementById("v3-craft-log"); if (el) { el.style.color = err ? "#fda4af" : "#6ee7b7"; el.innerHTML = "&gt; " + m; } };
 
       function render() {
         document.getElementById("loot-chip").textContent = data.loot.chip;
@@ -1431,7 +1908,7 @@
         document.getElementById("v3-rigs-container").innerHTML = RECIPES.map(r => {
           const owned = data.rigs[r.id] || 0;
           const ok = data.loot.chip >= r.cost.chip && data.loot.key >= r.cost.key && data.loot.core >= r.cost.core;
-          return `<div class="rig-card"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:bold;"><span style="color:#00e676;">${r.name}</span><span style="color:#ffd700;">Owned: x${owned}</span></div><div style="font-size:11px;color:#b0c4de;margin:4px 0;">Output: <strong style="color:#fff;">+${r.rate} PTS/sec</strong></div><div style="font-size:11px;color:#8ab4f8;">Recipe: 💠 ${r.cost.chip} Chip | 🔑 ${r.cost.key} Key | 🧠 ${r.cost.core} Core</div><button class="craft-btn" ${ok ? "" : "disabled"} onclick="SAIH_V3_CRAFT.craft('${r.id}')" type="button">${ok ? "⚡ ASSEMBLE HARDWARE RIG" : "🔒 INSUFFICIENT COMPONENTS"}</button></div>`;
+          return `<div class="rig-card"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:900;"><span style="color:#6ee7b7;">${r.name}</span><span style="color:#fde047;">Owned: x${owned}</span></div><div style="font-size:13px;color:#e2e8f0;margin:5px 0;">Output: <strong>+${r.rate} PTS/sec</strong></div><div style="font-size:12.5px;color:#bae6fd;">Recipe: 💠 ${r.cost.chip} Chip | 🔑 ${r.cost.key} Key | 🧠 ${r.cost.core} Core</div><button class="craft-btn" ${ok ? "" : "disabled"} onclick="SAIH_V3_CRAFT.craft('${r.id}')" type="button">${ok ? "⚡ ASSEMBLE HARDWARE RIG" : "🔒 INSUFFICIENT COMPONENTS"}</button></div>`;
         }).join("");
       }
 
@@ -1532,7 +2009,7 @@
         try { localStorage.setItem("saih_daily_limits", JSON.stringify(fresh)); } catch {}
         return fresh;
       }
-      window.canAttackCurrentBoss = (id) => (loadLimits().bossKills[id || "quantum_leviathan"] || 0) < MAX_DAILY_BOSS;
+      window._v31BaseCanAttack = (id) => (loadLimits().bossKills[id || "quantum_leviathan"] || 0) < MAX_DAILY_BOSS;
       window.recordBossKill = (id) => {
         const lim = loadLimits();
         const k = id || "quantum_leviathan";
@@ -1544,298 +2021,5 @@
       }
     })();
   </script>
-  <script id="saih-boss-scaling-v31">
-(function() {
-  const MAX_FIGHTS = 3; // Maksimal 3x lawan per bos
-  const HP_MULTIPLIER = 1.5; // Naik 50% tiap kali dikalahkan
-  const CYCLE_MS = 6 * 60 * 60 * 1000; // Reset kuota 3x tiap 6 jam
-
-  function getBossState(id) {
-    const bossId = id || "quantum_leviathan";
-    const key = "saih_boss_v31_" + bossId;
-    const now = Date.now();
-    let st = JSON.parse(localStorage.getItem(key) || "null");
-
-    if (!st || (now - st.cycleStart >= CYCLE_MS)) {
-      st = {
-        cycleStart: now,
-        fightsUsed: 0,
-        kills: st ? st.kills : 0 // Simpan jumlah kemenangan bos untuk scaling +50%
-      };
-      localStorage.setItem(key, JSON.stringify(st));
-    }
-    return st;
-  }
-
-  function saveBossState(id, st) {
-    const bossId = id || "quantum_leviathan";
-    localStorage.setItem("saih_boss_v31_" + bossId, JSON.stringify(st));
-  }
-
-  // 1. Sambungkan langsung ke pengecekan serangan bawaan v3.0
-  const origCanAttack = window.canAttackCurrentBoss;
-  window.canAttackCurrentBoss = function(id) {
-    const st = getBossState(id);
-    if (st.fightsUsed >= MAX_FIGHTS) {
-      alert(`⚠️ Batas lawan Raja tercapai (${MAX_FIGHTS}/${MAX_FIGHTS})! Tunggu siklus reset berikutnya.`);
-      return false;
-    }
-    return typeof origCanAttack === "function" ? origCanAttack(id) : true;
-  };
-
-  // 2. Sambungkan langsung ke pencatat kemenangan bawaan v3.0 (+50% kekuatan)
-  const origRecordKill = window.recordBossKill;
-  window.recordBossKill = function(id) {
-    const st = getBossState(id);
-    st.kills += 1;
-    saveBossState(id, st);
-
-    // Naikkan HP maksimal bos sebesar +50% untuk kemunculan berikutnya
-    const mult = Math.pow(HP_MULTIPLIER, st.kills);
-    if (typeof window.bossMaxHp === "number") {
-      window._baseMaxHp = window._baseMaxHp || window.bossMaxHp;
-      window.bossMaxHp = Math.round(window._baseMaxHp * mult);
-      window.bossHp = window.bossMaxHp;
-    }
-
-    if (typeof origRecordKill === "function") origRecordKill(id);
-    updateBossBadgeUI(id);
-  };
-
-  // 3. Hitung 1x kesempatan terpakai setiap kali tombol serangan bos ditekan
-  document.addEventListener("click", function(e) {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-    const txt = (btn.innerText || btn.textContent || "").toLowerCase();
-    const inBossArea = btn.closest('[id*="boss" i], [class*="boss" i], [id*="raid" i], [class*="raid" i]');
-
-    if (inBossArea && /attack|serang|strike|nuke|emp|ddos|exploit|launch|fire/i.test(txt)) {
-      const st = getBossState();
-      if (st.fightsUsed >= MAX_FIGHTS) {
-        e.stopImmediatePropagation();
-        e.preventDefault();
-        alert(`⚠️ Kuota lawan Raja habis (${MAX_FIGHTS}/${MAX_FIGHTS})!`);
-        return;
-      }
-      st.fightsUsed += 1;
-      saveBossState(null, st);
-      setTimeout(() => updateBossBadgeUI(), 120);
-    }
-  }, true);
-
-  // 4. Tampilkan status kesempatan & scaling HP di layar Boss
-  function updateBossBadgeUI(id) {
-    const st = getBossState(id);
-    const left = Math.max(0, MAX_FIGHTS - st.fightsUsed);
-    const bonusPct = Math.round((Math.pow(HP_MULTIPLIER, st.kills) - 1) * 100);
-
-    // Terapkan scaling HP jika baru membuka halaman
-    const mult = Math.pow(HP_MULTIPLIER, st.kills);
-    if (typeof window.bossMaxHp === "number" && !window._v31Scaled) {
-      window._baseMaxHp = window._baseMaxHp || window.bossMaxHp;
-      window.bossMaxHp = Math.round(window._baseMaxHp * mult);
-      if (typeof window.bossHp === "number" && window.bossHp > 0) {
-        window.bossHp = Math.min(window.bossHp, window.bossMaxHp);
-      }
-      window._v31Scaled = true;
-    }
-
-    let badge = document.getElementById("saih-boss-v31-badge");
-    if (!badge) {
-      const target = Array.from(document.querySelectorAll("h1, h2, h3, div, span")).find(el =>
-        el.children.length === 0 && /leviathan|darknet|world boss|boss hp/i.test(el.textContent)
-      );
-      if (target && target.parentElement) {
-        badge = document.createElement("div");
-        badge.id = "saih-boss-v31-badge";
-        badge.style.cssText = "margin:8px 0;padding:6px 10px;border:1px solid #00f0ff;background:rgba(0,240,255,0.1);border-radius:6px;font-size:12px;color:#00f0ff;text-align:center;font-family:monospace;";
-        target.parentElement.insertBefore(badge, target.nextSibling);
-      }
-    }
-    if (badge) {
-      badge.innerHTML = `⚔️ Kesempatan Lawan: <b>${left}/${MAX_FIGHTS}</b> &nbsp;|&nbsp; 💀 Boss Lv.${st.kills + 1} (<span style="color:#ff4d4d">+${bonusPct}% HP</span>)`;
-    }
-  }
-
-  setInterval(() => updateBossBadgeUI(), 1000);
-})();
-</script>
-<script id="saih-shop-arsenal-expansion-v32">
-(function() {
-  const EXTRA_SHOP_ITEMS = [
-    { id: "shop_ext_1", name: "Quantum GPU Cluster", type: "auto", value: 15000, baseCost: 2500000, desc: "+15,000 CP/sec" },
-    { id: "shop_ext_2", name: "Cybernetic Finger v4", type: "tap", value: 5000, baseCost: 4000000, desc: "+5,000 Tap Power" },
-    { id: "shop_ext_3", name: "Neural Hashrate Matrix", type: "auto", value: 45000, baseCost: 8500000, desc: "+45,000 CP/sec" },
-    { id: "shop_ext_4", name: "Plasma Overclock Chip", type: "tap", value: 18000, baseCost: 16000000, desc: "+18,000 Tap Power" },
-    { id: "shop_ext_5", name: "Zero-Day Auto-Bot", type: "auto", value: 120000, baseCost: 25000000, desc: "+120,000 CP/sec" },
-    { id: "shop_ext_6", name: "Synapse Hyper-Tapper", type: "tap", value: 65000, baseCost: 60000000, desc: "+65,000 Tap Power" },
-    { id: "shop_ext_7", name: "Dark-Fiber Backdoor", type: "auto", value: 350000, baseCost: 75000000, desc: "+350,000 CP/sec" },
-    { id: "shop_ext_8", name: "Quantum Entanglement Tap", type: "tap", value: 200000, baseCost: 180000000, desc: "+200,000 Tap Power" },
-    { id: "shop_ext_9", name: "AI Overlord Sub-Core", type: "auto", value: 950000, baseCost: 220000000, desc: "+950,000 CP/sec" },
-    { id: "shop_ext_10", name: "Singularity Mainframe", type: "auto", value: 2500000, baseCost: 650000000, desc: "+2,500,000 CP/sec" }
-  ];
-
-  const EXTRA_ARSENAL_ITEMS = [
-    { id: "wpn_ext_1", name: "Hydra Botnet Swarm", dmg: 4500000, cost: 150000, desc: "4.5M Boss DMG" },
-    { id: "wpn_ext_2", name: "Blackhole Ransomware", dmg: 12000000, cost: 400000, desc: "12M Boss DMG" },
-    { id: "wpn_ext_3", name: "Kernel Panic Injector", dmg: 32000000, cost: 1100000, desc: "32M Boss DMG" },
-    { id: "wpn_ext_4", name: "Orbital EMP Satellite", dmg: 85000000, cost: 3000000, desc: "85M Boss DMG" },
-    { id: "wpn_ext_5", name: "Polymorphic AI Worm", dmg: 220000000, cost: 7500000, desc: "220M Boss DMG" },
-    { id: "wpn_ext_6", name: "Quantum Logic Bomb", dmg: 580000000, cost: 19000000, desc: "580M Boss DMG" },
-    { id: "wpn_ext_7", name: "Neural Grid Meltdown", dmg: 1500000000, cost: 48000000, desc: "1.5B Boss DMG" },
-    { id: "wpn_ext_8", name: "Chrono-Glitch Exploit", dmg: 4000000000, cost: 120000000, desc: "4B Boss DMG" },
-    { id: "wpn_ext_9", name: "Antimatter Packet Cannon", dmg: 11000000000, cost: 320000000, desc: "11B Boss DMG" },
-    { id: "wpn_ext_10", name: "Omega Singularity Nuke", dmg: 30000000000, cost: 850000000, desc: "30B Boss DMG" }
-  ];
-
-  function getSavedLevels() {
-    return JSON.parse(localStorage.getItem("saih_ext_levels_v32") || "{}");
-  }
-
-  function saveLevels(lv) {
-    localStorage.setItem("saih_ext_levels_v32", JSON.stringify(lv));
-  }
-
-  function getPlayerPoints() {
-    if (typeof window.cyberPoints === "number") return window.cyberPoints;
-    if (typeof window.points === "number") return window.points;
-    if (typeof window.score === "number") return window.score;
-    return Number(localStorage.getItem("saih_points") || 0);
-  }
-
-  function setPlayerPoints(val) {
-    if (typeof window.cyberPoints === "number") window.cyberPoints = val;
-    if (typeof window.points === "number") window.points = val;
-    if (typeof window.score === "number") window.score = val;
-    localStorage.setItem("saih_points", val);
-    if (typeof window.updateUI === "function") window.updateUI();
-  }
-
-  // Beli item Shop tambahan
-  window.buyExtraShopItem = function(idx) {
-    const item = EXTRA_SHOP_ITEMS[idx];
-    const levels = getSavedLevels();
-    const curLv = levels[item.id] || 0;
-    const price = Math.round(item.baseCost * Math.pow(1.45, curLv));
-    const cp = getPlayerPoints();
-
-    if (cp < price) {
-      alert(`❌ Cyber Points tidak cukup! Butuh ${price.toLocaleString()} CP.`);
-      return;
-    }
-
-    setPlayerPoints(cp - price);
-    levels[item.id] = curLv + 1;
-    saveLevels(levels);
-
-    if (item.type === "tap" && typeof window.tapPower === "number") {
-      window.tapPower += item.value;
-    } else if (item.type === "auto" && typeof window.autoRate === "number") {
-      window.autoRate += item.value;
-    }
-
-    renderExtraCards();
-  };
-
-  // Gunakan senjata Arsenal tambahan untuk serang Boss
-  window.useExtraArsenalWeapon = function(idx) {
-    const wpn = EXTRA_ARSENAL_ITEMS[idx];
-    if (typeof window.canAttackCurrentBoss === "function" && !window.canAttackCurrentBoss()) {
-      return;
-    }
-
-    const cp = getPlayerPoints();
-    if (cp < wpn.cost) {
-      alert(`❌ CP tidak cukup untuk menembakkan ${wpn.name}! Butuh ${wpn.cost.toLocaleString()} CP.`);
-      return;
-    }
-
-    setPlayerPoints(cp - wpn.cost);
-
-    if (typeof window.bossHp === "number" && window.bossHp > 0) {
-      window.bossHp = Math.max(0, window.bossHp - wpn.dmg);
-      alert(`🚀 ${wpn.name} menghantam Boss sebesar -${wpn.dmg.toLocaleString()} DMG!\nSisa HP Boss: ${window.bossHp.toLocaleString()}`);
-      if (window.bossHp === 0 && typeof window.recordBossKill === "function") {
-        window.recordBossKill();
-      }
-    } else {
-      alert(`🚀 ${wpn.name} diluncurkan! (-${wpn.dmg.toLocaleString()} DMG)`);
-    }
-  };
-
-  // Passive income otomatis dari item Shop tambahan yang sudah dibeli
-  setInterval(() => {
-    const levels = getSavedLevels();
-    let extraAuto = 0;
-    EXTRA_SHOP_ITEMS.forEach(item => {
-      if (item.type === "auto" && levels[item.id]) {
-        extraAuto += item.value * levels[item.id];
-      }
-    });
-    if (extraAuto > 0) {
-      setPlayerPoints(getPlayerPoints() + extraAuto);
-    }
-  }, 1000);
-
-  // Suntikkan kartu UI ke dalam kontainer Shop & Arsenal yang sudah ada
-  function renderExtraCards() {
-    const levels = getSavedLevels();
-
-    // 1. Cari area Shop
-    const shopContainer = document.querySelector('#shop-list, #upgrades-list, [id*="shop" i] .grid, [id*="shop" i]');
-    if (shopContainer) {
-      let box = document.getElementById("saih-extra-shop-box");
-      if (!box) {
-        box = document.createElement("div");
-        box.id = "saih-extra-shop-box";
-        box.style.cssText = "margin-top:12px;display:flex;flex-direction:column;gap:8px;";
-        shopContainer.appendChild(box);
-      }
-      box.innerHTML = `<div style="color:#00f0ff;font-size:12px;font-weight:bold;letter-spacing:1px;">⚡ CYBER RIG TIER II (+10 ITEMS)</div>` +
-        EXTRA_SHOP_ITEMS.map((item, i) => {
-          const lv = levels[item.id] || 0;
-          const cost = Math.round(item.baseCost * Math.pow(1.45, lv));
-          return `
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid rgba(0,240,255,0.3);border-radius:8px;background:rgba(10,15,28,0.85);">
-              <div>
-                <div style="font-weight:bold;color:#fff;font-size:13px;">${item.name} <span style="color:#00f0ff;">[Lv.${lv}]</span></div>
-                <div style="font-size:11px;color:#94a3b8;">${item.desc}</div>
-              </div>
-              <button onclick="buyExtraShopItem(${i})" style="background:#00f0ff;color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:bold;font-size:11px;cursor:pointer;">
-                ${cost.toLocaleString()} CP
-              </button>
-            </div>`;
-        }).join("");
-    }
-
-    // 2. Cari area Arsenal / Boss Weapons
-    const arsenalContainer = document.querySelector('#arsenal-list, #weapons-list, [id*="arsenal" i], [id*="weapon" i]');
-    if (arsenalContainer) {
-      let wBox = document.getElementById("saih-extra-arsenal-box");
-      if (!wBox) {
-        wBox = document.createElement("div");
-        wBox.id = "saih-extra-arsenal-box";
-        wBox.style.cssText = "margin-top:12px;display:flex;flex-direction:column;gap:8px;";
-        arsenalContainer.appendChild(wBox);
-      }
-      wBox.innerHTML = `<div style="color:#ff4d4d;font-size:12px;font-weight:bold;letter-spacing:1px;">☢️ HEAVY ARSENAL TIER II (+10 WEAPONS)</div>` +
-        EXTRA_ARSENAL_ITEMS.map((wpn, i) => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid rgba(255,77,77,0.35);border-radius:8px;background:rgba(28,10,15,0.85);">
-            <div>
-              <div style="font-weight:bold;color:#fff;font-size:13px;">${wpn.name}</div>
-              <div style="font-size:11px;color:#fca5a5;">${wpn.desc}</div>
-            </div>
-            <button onclick="useExtraArsenalWeapon(${i})" style="background:#ff4d4d;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-weight:bold;font-size:11px;cursor:pointer;">
-              FIRE (${wpn.cost.toLocaleString()} CP)
-            </button>
-          </div>`
-        ).join("");
-    }
-  }
-
-  setInterval(renderExtraCards, 1500);
-})();
-</script>
-
 </body>
 </html>
