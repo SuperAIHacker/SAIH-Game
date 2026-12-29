@@ -1660,6 +1660,182 @@
   setInterval(() => updateBossBadgeUI(), 1000);
 })();
 </script>
+<script id="saih-shop-arsenal-expansion-v32">
+(function() {
+  const EXTRA_SHOP_ITEMS = [
+    { id: "shop_ext_1", name: "Quantum GPU Cluster", type: "auto", value: 15000, baseCost: 2500000, desc: "+15,000 CP/sec" },
+    { id: "shop_ext_2", name: "Cybernetic Finger v4", type: "tap", value: 5000, baseCost: 4000000, desc: "+5,000 Tap Power" },
+    { id: "shop_ext_3", name: "Neural Hashrate Matrix", type: "auto", value: 45000, baseCost: 8500000, desc: "+45,000 CP/sec" },
+    { id: "shop_ext_4", name: "Plasma Overclock Chip", type: "tap", value: 18000, baseCost: 16000000, desc: "+18,000 Tap Power" },
+    { id: "shop_ext_5", name: "Zero-Day Auto-Bot", type: "auto", value: 120000, baseCost: 25000000, desc: "+120,000 CP/sec" },
+    { id: "shop_ext_6", name: "Synapse Hyper-Tapper", type: "tap", value: 65000, baseCost: 60000000, desc: "+65,000 Tap Power" },
+    { id: "shop_ext_7", name: "Dark-Fiber Backdoor", type: "auto", value: 350000, baseCost: 75000000, desc: "+350,000 CP/sec" },
+    { id: "shop_ext_8", name: "Quantum Entanglement Tap", type: "tap", value: 200000, baseCost: 180000000, desc: "+200,000 Tap Power" },
+    { id: "shop_ext_9", name: "AI Overlord Sub-Core", type: "auto", value: 950000, baseCost: 220000000, desc: "+950,000 CP/sec" },
+    { id: "shop_ext_10", name: "Singularity Mainframe", type: "auto", value: 2500000, baseCost: 650000000, desc: "+2,500,000 CP/sec" }
+  ];
+
+  const EXTRA_ARSENAL_ITEMS = [
+    { id: "wpn_ext_1", name: "Hydra Botnet Swarm", dmg: 4500000, cost: 150000, desc: "4.5M Boss DMG" },
+    { id: "wpn_ext_2", name: "Blackhole Ransomware", dmg: 12000000, cost: 400000, desc: "12M Boss DMG" },
+    { id: "wpn_ext_3", name: "Kernel Panic Injector", dmg: 32000000, cost: 1100000, desc: "32M Boss DMG" },
+    { id: "wpn_ext_4", name: "Orbital EMP Satellite", dmg: 85000000, cost: 3000000, desc: "85M Boss DMG" },
+    { id: "wpn_ext_5", name: "Polymorphic AI Worm", dmg: 220000000, cost: 7500000, desc: "220M Boss DMG" },
+    { id: "wpn_ext_6", name: "Quantum Logic Bomb", dmg: 580000000, cost: 19000000, desc: "580M Boss DMG" },
+    { id: "wpn_ext_7", name: "Neural Grid Meltdown", dmg: 1500000000, cost: 48000000, desc: "1.5B Boss DMG" },
+    { id: "wpn_ext_8", name: "Chrono-Glitch Exploit", dmg: 4000000000, cost: 120000000, desc: "4B Boss DMG" },
+    { id: "wpn_ext_9", name: "Antimatter Packet Cannon", dmg: 11000000000, cost: 320000000, desc: "11B Boss DMG" },
+    { id: "wpn_ext_10", name: "Omega Singularity Nuke", dmg: 30000000000, cost: 850000000, desc: "30B Boss DMG" }
+  ];
+
+  function getSavedLevels() {
+    return JSON.parse(localStorage.getItem("saih_ext_levels_v32") || "{}");
+  }
+
+  function saveLevels(lv) {
+    localStorage.setItem("saih_ext_levels_v32", JSON.stringify(lv));
+  }
+
+  function getPlayerPoints() {
+    if (typeof window.cyberPoints === "number") return window.cyberPoints;
+    if (typeof window.points === "number") return window.points;
+    if (typeof window.score === "number") return window.score;
+    return Number(localStorage.getItem("saih_points") || 0);
+  }
+
+  function setPlayerPoints(val) {
+    if (typeof window.cyberPoints === "number") window.cyberPoints = val;
+    if (typeof window.points === "number") window.points = val;
+    if (typeof window.score === "number") window.score = val;
+    localStorage.setItem("saih_points", val);
+    if (typeof window.updateUI === "function") window.updateUI();
+  }
+
+  // Beli item Shop tambahan
+  window.buyExtraShopItem = function(idx) {
+    const item = EXTRA_SHOP_ITEMS[idx];
+    const levels = getSavedLevels();
+    const curLv = levels[item.id] || 0;
+    const price = Math.round(item.baseCost * Math.pow(1.45, curLv));
+    const cp = getPlayerPoints();
+
+    if (cp < price) {
+      alert(`❌ Cyber Points tidak cukup! Butuh ${price.toLocaleString()} CP.`);
+      return;
+    }
+
+    setPlayerPoints(cp - price);
+    levels[item.id] = curLv + 1;
+    saveLevels(levels);
+
+    if (item.type === "tap" && typeof window.tapPower === "number") {
+      window.tapPower += item.value;
+    } else if (item.type === "auto" && typeof window.autoRate === "number") {
+      window.autoRate += item.value;
+    }
+
+    renderExtraCards();
+  };
+
+  // Gunakan senjata Arsenal tambahan untuk serang Boss
+  window.useExtraArsenalWeapon = function(idx) {
+    const wpn = EXTRA_ARSENAL_ITEMS[idx];
+    if (typeof window.canAttackCurrentBoss === "function" && !window.canAttackCurrentBoss()) {
+      return;
+    }
+
+    const cp = getPlayerPoints();
+    if (cp < wpn.cost) {
+      alert(`❌ CP tidak cukup untuk menembakkan ${wpn.name}! Butuh ${wpn.cost.toLocaleString()} CP.`);
+      return;
+    }
+
+    setPlayerPoints(cp - wpn.cost);
+
+    if (typeof window.bossHp === "number" && window.bossHp > 0) {
+      window.bossHp = Math.max(0, window.bossHp - wpn.dmg);
+      alert(`🚀 ${wpn.name} menghantam Boss sebesar -${wpn.dmg.toLocaleString()} DMG!\nSisa HP Boss: ${window.bossHp.toLocaleString()}`);
+      if (window.bossHp === 0 && typeof window.recordBossKill === "function") {
+        window.recordBossKill();
+      }
+    } else {
+      alert(`🚀 ${wpn.name} diluncurkan! (-${wpn.dmg.toLocaleString()} DMG)`);
+    }
+  };
+
+  // Passive income otomatis dari item Shop tambahan yang sudah dibeli
+  setInterval(() => {
+    const levels = getSavedLevels();
+    let extraAuto = 0;
+    EXTRA_SHOP_ITEMS.forEach(item => {
+      if (item.type === "auto" && levels[item.id]) {
+        extraAuto += item.value * levels[item.id];
+      }
+    });
+    if (extraAuto > 0) {
+      setPlayerPoints(getPlayerPoints() + extraAuto);
+    }
+  }, 1000);
+
+  // Suntikkan kartu UI ke dalam kontainer Shop & Arsenal yang sudah ada
+  function renderExtraCards() {
+    const levels = getSavedLevels();
+
+    // 1. Cari area Shop
+    const shopContainer = document.querySelector('#shop-list, #upgrades-list, [id*="shop" i] .grid, [id*="shop" i]');
+    if (shopContainer) {
+      let box = document.getElementById("saih-extra-shop-box");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "saih-extra-shop-box";
+        box.style.cssText = "margin-top:12px;display:flex;flex-direction:column;gap:8px;";
+        shopContainer.appendChild(box);
+      }
+      box.innerHTML = `<div style="color:#00f0ff;font-size:12px;font-weight:bold;letter-spacing:1px;">⚡ CYBER RIG TIER II (+10 ITEMS)</div>` +
+        EXTRA_SHOP_ITEMS.map((item, i) => {
+          const lv = levels[item.id] || 0;
+          const cost = Math.round(item.baseCost * Math.pow(1.45, lv));
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid rgba(0,240,255,0.3);border-radius:8px;background:rgba(10,15,28,0.85);">
+              <div>
+                <div style="font-weight:bold;color:#fff;font-size:13px;">${item.name} <span style="color:#00f0ff;">[Lv.${lv}]</span></div>
+                <div style="font-size:11px;color:#94a3b8;">${item.desc}</div>
+              </div>
+              <button onclick="buyExtraShopItem(${i})" style="background:#00f0ff;color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:bold;font-size:11px;cursor:pointer;">
+                ${cost.toLocaleString()} CP
+              </button>
+            </div>`;
+        }).join("");
+    }
+
+    // 2. Cari area Arsenal / Boss Weapons
+    const arsenalContainer = document.querySelector('#arsenal-list, #weapons-list, [id*="arsenal" i], [id*="weapon" i]');
+    if (arsenalContainer) {
+      let wBox = document.getElementById("saih-extra-arsenal-box");
+      if (!wBox) {
+        wBox = document.createElement("div");
+        wBox.id = "saih-extra-arsenal-box";
+        wBox.style.cssText = "margin-top:12px;display:flex;flex-direction:column;gap:8px;";
+        arsenalContainer.appendChild(wBox);
+      }
+      wBox.innerHTML = `<div style="color:#ff4d4d;font-size:12px;font-weight:bold;letter-spacing:1px;">☢️ HEAVY ARSENAL TIER II (+10 WEAPONS)</div>` +
+        EXTRA_ARSENAL_ITEMS.map((wpn, i) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid rgba(255,77,77,0.35);border-radius:8px;background:rgba(28,10,15,0.85);">
+            <div>
+              <div style="font-weight:bold;color:#fff;font-size:13px;">${wpn.name}</div>
+              <div style="font-size:11px;color:#fca5a5;">${wpn.desc}</div>
+            </div>
+            <button onclick="useExtraArsenalWeapon(${i})" style="background:#ff4d4d;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-weight:bold;font-size:11px;cursor:pointer;">
+              FIRE (${wpn.cost.toLocaleString()} CP)
+            </button>
+          </div>`
+        ).join("");
+    }
+  }
+
+  setInterval(renderExtraCards, 1500);
+})();
+</script>
 
 </body>
 </html>
