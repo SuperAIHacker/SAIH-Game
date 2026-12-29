@@ -3199,6 +3199,267 @@ const SAIH_V3_CRAFT = (function() {
   setTimeout(upgradeToV3UI, 800);
 })();
 </script>
+<!-- ===================================================================== -->
+<!-- SAIH CYBER TAP v3.1 - ALL-IN-ONE PATCH (STABILIZER, LIMITS & SHOP)    -->
+<!-- ===================================================================== -->
+<style id="saih-v31-all-in-one-css">
+  /* 1. KUNCI BINGKAI UTAMA AGAR TIDAK PERNAH IKUT GESER / BOUNCE */
+  html, body {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+    touch-action: manipulation !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 2. ISOLASI SCROLL KHUSUS DI DALAM AREA KONTEN TAB (RAID / UPGRADE / DLL) */
+  #app-container, .tab-content, .main-scroll-area, [id^="tab-"] {
+    height: calc(100dvh - 135px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior-y: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding-bottom: 28px !important;
+  }
+
+  /* 3. KUNCI POSISI HEADER ATAS & MENU NAVIGASI BAWAH AGAR STATIS */
+  header, .top-bar, nav, .bottom-nav {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 999 !important;
+    touch-action: none !important;
+  }
+  header, .top-bar { top: 0 !important; }
+  nav, .bottom-nav { bottom: 0 !important; }
+
+  /* 4. AREA TAP ORB BEBAS GESER & DOUBLE-TAP ZOOM */
+  #tap-orb, .cyber-orb, .mine-btn, .tap-area {
+    touch-action: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    user-select: none !important;
+    transform: translateZ(0);
+    will-change: transform;
+  }
+
+  /* 5. FIX ANGKA & BAR GETAR (TABULAR NUMBERS & NO CONTAINER SHAKE) */
+  .boss-hp-text, #pts-display, #energy-display, #raid-dmg-display, .stat-value {
+    font-variant-numeric: tabular-nums !important;
+    letter-spacing: 0.5px;
+  }
+  .ticker-wrap, .net-status-bar {
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    height: 36px !important;
+    display: flex !important;
+    align-items: center !important;
+    transform: translateZ(0);
+    will-change: transform;
+  }
+  .main-container, .raid-card, .boss-hp-bar-container {
+    transform: none !important;
+    animation: none !important;
+  }
+
+  /* 6. BORDER PREMIUM 7.5 JUTA (LEBIH TEBAL, MEWAH & ANIMASI GLOW) */
+  .border-tier-75m, .premium-border-7500000 {
+    border: 3.5px solid #ffd700 !important;
+    outline: 2px solid rgba(0, 243, 255, 0.65) !important;
+    outline-offset: 2px !important;
+    box-shadow: 
+      0 0 18px rgba(255, 215, 0, 0.75),
+      0 0 32px rgba(0, 243, 255, 0.45),
+      inset 0 0 14px rgba(255, 215, 0, 0.45) !important;
+    animation: sovereignBorderGlow 2.4s infinite alternate ease-in-out !important;
+  }
+
+  @keyframes sovereignBorderGlow {
+    0% {
+      border-color: #ffd700;
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.65), inset 0 0 10px rgba(255, 215, 0, 0.35);
+    }
+    100% {
+      border-color: #00f3ff;
+      box-shadow: 0 0 24px rgba(0, 243, 255, 0.85), 0 0 36px rgba(255, 215, 0, 0.5), inset 0 0 16px rgba(0, 243, 255, 0.45);
+    }
+  }
+</style>
+
+<script id="saih-v31-all-in-one-script">
+(function() {
+  const MAX_DAILY_BOSS = 3;
+  const MAX_DAILY_OVERDRIVE = 3;
+
+  // A. KUNCI TELEGRAM WEBAPP SWIPE & LAYAR TETAP MENYALA
+  if (window.Telegram && window.Telegram.WebApp) {
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    if (typeof tg.disableVerticalSwipes === 'function') {
+      tg.disableVerticalSwipes();
+    }
+  }
+
+  // B. CEGAH GESER SAAT TAP CEPAT DI AREA ORB
+  document.addEventListener('touchmove', function(e) {
+    if (e.target.closest('#tap-orb, .cyber-orb, .mine-btn, .tap-area')) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  // C. BATASI ELEMEN MELAYANG (+PTS) MAX 12 AGAR LAYAR TIDAK KEDIP / MATI
+  const floaterObserver = new MutationObserver(() => {
+    const floaters = document.querySelectorAll('.floating-pts, .tap-float, .dmg-float');
+    if (floaters.length > 12) {
+      for (let i = 0; i < floaters.length - 12; i++) {
+        floaters[i].remove();
+      }
+    }
+  });
+  if (document.body) {
+    floaterObserver.observe(document.body, { childList: true, subtree: true });
+  }
+
+  // D. AUTO-RESET SCROLL KE ATAS (0) SAAT PINDAH TAB MENU BAWAH
+  document.addEventListener('click', function(e) {
+    const navBtn = e.target.closest('nav button, .bottom-nav button, [data-tab], .nav-item');
+    if (navBtn) {
+      const scrollables = document.querySelectorAll('#app-container, .tab-content, .main-scroll-area, [id^="tab-"]');
+      scrollables.forEach(el => { el.scrollTop = 0; });
+      window.scrollTo(0, 0);
+    }
+
+    // Cek kunci damage boss jika sudah 3/3 hari ini
+    const tapOrb = e.target.closest('#tap-orb, .cyber-orb, .mine-btn');
+    if (tapOrb) {
+      const activeBossId = window.currentBossId || 'quantum_leviathan';
+      window.bossDamageLockedToday = !window.canAttackCurrentBoss(activeBossId);
+    }
+  }, true);
+
+  // E. SISTEM LIMIT HARIAN (BOSS 3X/HARI & OVER DRIVE 3X/HARI)
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getUTCFullYear()}-${d.getUTCMonth()+1}-${d.getUTCDate()}`;
+  }
+
+  function loadDailyLimits() {
+    const today = getTodayKey();
+    let data = JSON.parse(localStorage.getItem('saih_daily_limits') || '{}');
+    if (data.date !== today) {
+      data = { date: today, bossKills: {}, overdriveUsed: 0 };
+      localStorage.setItem('saih_daily_limits', JSON.stringify(data));
+    }
+    return data;
+  }
+
+  function saveDailyLimits(data) {
+    localStorage.setItem('saih_daily_limits', JSON.stringify(data));
+  }
+
+  window.canAttackCurrentBoss = function(bossId) {
+    const limits = loadDailyLimits();
+    return (limits.bossKills[bossId] || 0) < MAX_DAILY_BOSS;
+  };
+
+  window.recordBossKill = function(bossId) {
+    const limits = loadDailyLimits();
+    limits.bossKills[bossId] = Math.min(MAX_DAILY_BOSS, (limits.bossKills[bossId] || 0) + 1);
+    saveDailyLimits(limits);
+    updateDailyBadgesUI();
+  };
+
+  window.activateOverDriveSafe = function(originalFn) {
+    const limits = loadDailyLimits();
+    if (limits.overdriveUsed >= MAX_DAILY_OVERDRIVE) {
+      if (typeof showToast === 'function') {
+        showToast('⚠️ Daily Limit Reached: Over Drive max 3x/day!', 'error');
+      } else {
+        alert('Daily Limit Reached: Over Drive max 3x/day!');
+      }
+      return false;
+    }
+    limits.overdriveUsed += 1;
+    saveDailyLimits(limits);
+    updateDailyBadgesUI();
+    if (typeof originalFn === 'function') originalFn();
+    return true;
+  };
+
+  // F. EKSPANSI ITEM ACCESSORIES SHOP
+  window.EXTRA_ACCESSORIES = [
+    { id: 'acc_quantum_visor', name: 'Quantum Neon Visor', price: 250000, bonus: '+8% Tap PTS', icon: '🥽' },
+    { id: 'acc_neural_halo', name: 'Neural Overclock Halo', price: 750000, bonus: '+12% Energy Regen', icon: '😇' },
+    { id: 'acc_cyber_katana', name: 'Plasma Katana Aura', price: 1500000, bonus: '+15% Boss Raid DMG', icon: '⚔️' },
+    { id: 'acc_holo_wings', name: 'Cybernetic Seraph Wings', price: 3200000, bonus: '+20% All PTS', icon: '🪽' },
+    { id: 'acc_void_crown', name: 'Sovereign Quantum Crown', price: 6000000, bonus: '+25% Crit Multiplier', icon: '👑' },
+    { id: 'acc_matrix_cloak', name: 'Zero-Day Ghost Cloak', price: 9500000, bonus: '+30% Boss Raid DMG', icon: '🧥' },
+    { id: 'acc_singularity_core', name: 'Singularity Core Pet', price: 15000000, bonus: '+40% Passive & Tap PTS', icon: '🔮' }
+  ];
+
+  function injectExtraAccessories() {
+    const targetArrays = [window.SHOP_ACCESSORIES, window.ACCESSORIES_LIST, window.shopItems];
+    targetArrays.forEach(arr => {
+      if (Array.isArray(arr)) {
+        window.EXTRA_ACCESSORIES.forEach(newItem => {
+          if (!arr.some(existing => existing.id === newItem.id || existing.name === newItem.name)) {
+            arr.push(newItem);
+          }
+        });
+      }
+    });
+  }
+
+  // G. SINKRONISASI TAMPILAN UI (KUOTA HARIAN & BORDER 7.5M)
+  function updateDailyBadgesUI() {
+    const limits = loadDailyLimits();
+    const activeBossId = window.currentBossId || 'quantum_leviathan';
+    const currentKills = limits.bossKills[activeBossId] || 0;
+
+    document.querySelectorAll('*').forEach(el => {
+      if (el.children.length === 0 && el.textContent.includes('DAILY KILLS:')) {
+        el.textContent = `DAILY KILLS: ${currentKills}/${MAX_DAILY_BOSS}`;
+        if (currentKills >= MAX_DAILY_BOSS) el.style.color = '#ff4d4d';
+      }
+      if (el.textContent && (el.textContent.includes('7,500,000') || el.textContent.includes('7.5M'))) {
+        const card = el.closest('.shop-card, .border-preview, .item-card');
+        if (card) card.classList.add('border-tier-75m');
+      }
+    });
+
+    const odBtn = document.querySelector('#overdrive-btn, [data-action="overdrive"], button[onclick*="OverDrive"]');
+    if (odBtn) {
+      const rem = Math.max(0, MAX_DAILY_OVERDRIVE - limits.overdriveUsed);
+      odBtn.setAttribute('data-daily-rem', rem);
+      if (!odBtn.dataset.baseLabel) odBtn.dataset.baseLabel = odBtn.textContent.trim();
+      odBtn.textContent = `${odBtn.dataset.baseLabel} (${rem}/${MAX_DAILY_OVERDRIVE})`;
+      if (rem === 0) {
+        odBtn.disabled = true;
+        odBtn.style.opacity = '0.5';
+      }
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    injectExtraAccessories();
+    updateDailyBadgesUI();
+    setInterval(updateDailyBadgesUI, 1500);
+  });
+})();
+</script>
+<!-- ===================================================================== -->
 
 </body>
 </html>
