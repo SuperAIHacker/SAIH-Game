@@ -2641,5 +2641,180 @@
   setInterval(updateFreeBtnLabel, 15000);
   updateFreeBtnLabel();
 <!-- === END FUSION v5.2 ALL-IN-ONE === -->
-</body>
+<!-- === SAIH CYBER TAP v3.1 // PATCH v5.2 (RAID BALANCE + FUSION FAB SAFE + ADD-ON) === -->
+<style>
+  /* Geser FAB FUSION lebih aman di layar HP & sembunyikan saat tab RAID aktif agar tidak menimpa tombol FIRE */
+  #saih-fusion-fab {
+    right: 12px;
+    bottom: calc(176px + env(safe-area-inset-bottom, 0px));
+    z-index: 990;
+  }
+  body:has(#tab-raid.active) #saih-fusion-fab {
+    display: none;
+  }
+</style>
+
+<script id="saih-v52-raid-balance-and-fusion-addon">
+(() => {
+  // 1. Kalibrasi ulang senjata $SAIH (lebih unggul & seimbang vs kurs 100K PTS = 1 $SAIH)
+  const SAIH_WEAPON_OVERRIDE = {
+    emp:     { dmg: 1200000,  cashback: 120000,  cdMs: 1100 },
+    rail:    { dmg: 4000000,  cashback: 400000,  cdMs: 1600 },
+    orbital: { dmg: 12000000, cashback: 1200000, cdMs: 2200 }
+  };
+
+  // Patch teks kartu RAID_WEAPONS di dalam #v23-module-host saat di-render
+  const host = document.getElementById("v23-module-host");
+  if (host && !host.__v52RaidPatched) {
+    host.__v52RaidPatched = true;
+    const syncArsenalLabels = () => {
+      host.querySelectorAll(".v23-fire").forEach(btn => {
+        const wid = btn.dataset.wid;
+        const cfg = SAIH_WEAPON_OVERRIDE[wid];
+        if (!cfg) return;
+        const card = btn.closest(".v23-item");
+        const span = card?.querySelector("div > span");
+        if (span) {
+          const dmgM = (cfg.dmg / 1e6).toFixed(1);
+          const cbK = Math.round(cfg.cashback / 1e3);
+          span.textContent = `-${dmgM}M HP · +${cbK}K PTS (VIP BOOST)`;
+        }
+      });
+    };
+    const origUpdateUI = window.saihUpdateUI;
+    if (typeof origUpdateUI === "function" && !origUpdateUI.__v52ArsenalHook) {
+      const wrappedUI = function() {
+        origUpdateUI.apply(this, arguments);
+        syncArsenalLabels();
+      };
+      wrappedUI.__v52ArsenalHook = true;
+      window.saihUpdateUI = wrappedUI;
+      window.updateUI = wrappedUI;
+    }
+    syncArsenalLabels();
+  }
+
+  // Samakan cooldown & skala DMG senjata PTS (fireExtraArsenalWeapon) agar tidak mendominasi $SAIH
+  if (typeof window.fireExtraArsenalWeapon === "function" && !window.fireExtraArsenalWeapon.__v52Balanced) {
+    const origExtra = window.fireExtraArsenalWeapon;
+    let extraCdUntil = 0;
+    const balancedExtra = function(idx) {
+      const now = Date.now();
+      if (now < extraCdUntil) {
+        const el = document.getElementById("toast");
+        if (el) {
+          el.textContent = "⏳ Heavy Arsenal recharging...";
+          el.style.display = "block";
+          clearTimeout(el._t);
+          el._t = setTimeout(() => { el.style.display = "none"; }, 1800);
+        }
+        return;
+      }
+      extraCdUntil = now + 1800;
+      const st = window.saihState;
+      const beforeDmg = st ? Number(st.bossDmg || 0) : 0;
+      const beforeHp = st ? Number(st.bossHp || 0) : 0;
+      origExtra.call(this, idx);
+      if (st) {
+        const deltaDmg = Math.max(0, Number(st.bossDmg || 0) - beforeDmg);
+        if (deltaDmg > 0) {
+          // Koreksi selisih DMG agar setara ~0.30x dari tabel Heavy Arsenal Tier II
+          const adjustedDelta = Math.max(1, Math.round(deltaDmg * 0.30));
+          const diff = deltaDmg - adjustedDelta;
+          st.bossDmg = Math.max(0, st.bossDmg - diff);
+          st.bossHp = Math.min(Number(st.bossHp || 0) + diff, beforeHp);
+          window.saihUpdateUI?.();
+          window.saihSaveState?.();
+        }
+      }
+    };
+    balancedExtra.__v52Balanced = true;
+    window.fireExtraArsenalWeapon = balancedExtra;
+  }
+
+  // 2. Add-on Fusion v5.2 (DOM-safe: Lock set, 2x Salvage confirm, FREE T1 cooldown)
+  const K_FREE_CD = "saih_hf_free_cd_v52";
+  const FREE_CD_MS = 60 * 60 * 1000; // 1 jam (ganti ke 24*60*60*1000 untuk harian)
+  const salvageBtn = document.getElementById("fuse-salvage") || document.getElementById("fuse-salv");
+  const freeDropBtn = document.getElementById("fuse-free-drop") || document.getElementById("fuse-free");
+  const logEl = document.getElementById("fusion-log");
+
+  window.__saihFusionLocked = window.__saihFusionLocked || new Set();
+  window.saihToggleFusionLock = (itemId) => {
+    if (!itemId) return;
+    if (window.__saihFusionLocked.has(itemId)) window.__saihFusionLocked.delete(itemId);
+    else window.__saihFusionLocked.add(itemId);
+    if (logEl) {
+      logEl.style.color = "#fde047";
+      logEl.textContent = window.__saihFusionLocked.has(itemId)
+        ? `LOCKED item ${itemId.slice(-4)} against salvage.`
+        : `UNLOCKED item ${itemId.slice(-4)}.`;
+    }
+  };
+
+  if (salvageBtn && !salvageBtn.__v52ConfirmBound) {
+    salvageBtn.__v52ConfirmBound = true;
+    const origSalvage = salvageBtn.onclick;
+    let warnKey = null;
+    salvageBtn.addEventListener("click", (ev) => {
+      const selectedCard = document.querySelector("#box-a .saih-visual-card.selected, #box-c .saih-visual-card.selected");
+      const cardText = selectedCard?.textContent || "";
+      const isHighTier = /EPI|MYT|GOL|OVE/i.test(cardText);
+      const key = cardText.trim() || "selected";
+      if (isHighTier && warnKey !== key) {
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+        warnKey = key;
+        if (logEl) {
+          logEl.style.color = "#f87171";
+          logEl.textContent = "Tap SALVAGE again to confirm scrapping high-tier item!";
+        }
+        setTimeout(() => { if (warnKey === key) warnKey = null; }, 3500);
+        return;
+      }
+      warnKey = null;
+      if (typeof origSalvage === "function" && ev.defaultPrevented) origSalvage();
+    }, true);
+  }
+
+  if (freeDropBtn && !freeDropBtn.__v52CdBound) {
+    freeDropBtn.__v52CdBound = true;
+    const updateFreeBtnLabel = () => {
+      const last = Number(localStorage.getItem(K_FREE_CD) || "0");
+      const rem = Math.max(0, last + FREE_CD_MS - Date.now());
+      if (rem > 0) {
+        const m = Math.ceil(rem / 60000);
+        freeDropBtn.disabled = true;
+        freeDropBtn.textContent = `FREE ${m}m`;
+      } else {
+        freeDropBtn.disabled = false;
+        freeDropBtn.textContent = "FREE T1";
+      }
+    };
+
+    freeDropBtn.addEventListener("click", (ev) => {
+      const last = Number(localStorage.getItem(K_FREE_CD) || "0");
+      const rem = Math.max(0, last + FREE_CD_MS - Date.now());
+      if (rem > 0) {
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+        updateFreeBtnLabel();
+        if (logEl) {
+          logEl.style.color = "#fbbf24";
+          logEl.textContent = `FREE T1 on cooldown (${Math.ceil(rem / 60000)}m left).`;
+        }
+        return;
+      }
+      localStorage.setItem(K_FREE_CD, String(Date.now()));
+      setTimeout(updateFreeBtnLabel, 50);
+    }, true);
+
+    setInterval(updateFreeBtnLabel, 15000);
+    updateFreeBtnLabel();
+  }
+})();
+</script>
+<!-- === END PATCH v5.2 === -->
+
+  </body>
 </html>
