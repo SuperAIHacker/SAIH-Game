@@ -2812,7 +2812,7 @@
       setInterval(updateFreeBtnLabel, 15000);
   updateFreeBtnLabel();
   </script>
-<!-- === END FUSION v5.2 ALL-IN-ONE === -->
+<!-- === END FUSION v5.2 ALL-IN-ONE === 
 <!-- === SAIH CYBER TAP v3.2 // 10 OUTER SKINS + TIME-DECAY SHOP === -->
 <style>
   #saih-skins-fab {
@@ -2894,6 +2894,7 @@
   .saih-skin-btn.pts { background: #f59e0b; color: #090d16; }
   .saih-skin-btn.saih { background: #22d3ee; color: #090d16; }
   .saih-skin-btn.equip { background: #22c55e; color: #052e16; }
+  .saih-skin-btn.equipped { background: #ef4444; color: #ffffff; }
   .saih-skin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
   /* Tema tampilan luar non-Space (override background utama) */
@@ -2960,7 +2961,7 @@
 
   const calcPrices = (skin) => {
     const h = hoursElapsed();
-    const factor = Math.max(0.25, 1 - skin.decay * h); // maksimal diskon waktu 75%
+    const factor = Math.max(0.25, 1 - skin.decay * h);
     return {
       pts: Math.max(250000, Math.round(skin.pts * factor)),
       saih: Math.max(2.5, Number((skin.saih * factor).toFixed(2))),
@@ -3032,7 +3033,7 @@
           </div>
           <div class="saih-skin-row">
             ${isOwned
-              ? `<button class="saih-skin-btn equip" data-equip="${skin.id}">${isEq ? "EQUIPPED" : "EQUIP"}</button>`
+              ? `<button class="saih-skin-btn ${isEq ? "equipped" : "equip"}" data-equip="${skin.id}">${isEq ? "UNEQUIP (DEFAULT)" : "EQUIP"}</button>`
               : `
                 <button class="saih-skin-btn pts" data-buy="${skin.id}" data-cur="pts">BUY PTS</button>
                 <button class="saih-skin-btn saih" data-buy="${skin.id}" data-cur="saih">BUY $SAIH</button>
@@ -3048,7 +3049,12 @@
     });
     list.querySelectorAll("[data-equip]").forEach(btn => {
       btn.onclick = () => {
-        applySkin(btn.dataset.equip);
+        const targetId = btn.dataset.equip;
+        if (getEquipped() === targetId) {
+          applySkin("");
+        } else {
+          applySkin(targetId);
+        }
         renderSkins();
       };
     });
