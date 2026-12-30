@@ -2290,11 +2290,241 @@
     min-height: 20px;
   }
 </style>
+<!-- === SAIH CYBER TAP: TIER BOX FUSION v5.1 (SVG VISUAL ITEMS + CLEAN CARDS) === -->
+<style>
+  :root {
+    --box-common-bg: linear-gradient(180deg, #111827 0%, #090e1a 100%);
+    --box-common-bd: #475569;
+    --box-rare-bg: linear-gradient(180deg, #0b2545 0%, #061224 100%);
+    --box-rare-bd: #3b82f6;
+    --box-epic-bg: linear-gradient(180deg, #2b124c 0%, #110722 100%);
+    --box-epic-bd: #a855f7;
+    --box-mythic-bg: linear-gradient(180deg, #470d34 0%, #1c0515 100%);
+    --box-mythic-bd: #ec4899;
+    --box-galactic-bg: linear-gradient(180deg, #4a3506 0%, #1f1402 100%);
+    --box-galactic-bd: #facc15;
+    --box-overlord-bg: linear-gradient(180deg, #083344 0%, #3b2604 55%, #070b18 100%);
+    --box-overlord-bd: #fde047;
+  }
 
-<button id="saih-fusion-fab" type="button">
-  <span>✨</span>
-  <span>FUSION</span>
-</button>
+  #saih-fusion-fab {
+    position: fixed;
+    right: 16px;
+    bottom: 92px;
+    z-index: 9990;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 20px;
+    border-radius: 18px;
+    border: 2px solid #facc15;
+    background: linear-gradient(135deg, #2a1903 0%, #0d1b38 100%);
+    color: #fef08a;
+    font-weight: 900;
+    font-size: 17px;
+    box-shadow: 0 0 24px rgba(250, 204, 21, 0.55);
+    cursor: pointer;
+  }
+
+  #saih-fusion-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(2, 5, 16, 0.92);
+    backdrop-filter: blur(10px);
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+  #saih-fusion-overlay.active { display: flex; }
+
+  .saih-fusion-panel {
+    width: 100%;
+    max-width: 580px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 24px;
+    border: 2px solid #facc15;
+    background: radial-gradient(circle at top, #1b1042 0%, #070b18 68%);
+    padding: 14px;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .saih-fusion-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .saih-fusion-heading {
+    font-size: 21px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #38bdf8, #c084fc, #facc15);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .saih-fusion-close {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #fff;
+    font-size: 19px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .saih-stats-bar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #cbd5e1;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+  }
+  .saih-stats-bar strong { color: #fde047; }
+
+  .saih-fusion-eq {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    gap: 6px;
+    align-items: stretch;
+    margin-bottom: 10px;
+  }
+
+  .saih-box {
+    border-radius: 16px;
+    border: 2px solid var(--box-common-bd);
+    background: var(--box-common-bg);
+    padding: 8px;
+    min-height: 255px;
+    display: flex;
+    flex-direction: column;
+  }
+  .saih-box.box-common   { background: var(--box-common-bg);   border-color: var(--box-common-bd); }
+  .saih-box.box-rare     { background: var(--box-rare-bg);     border-color: var(--box-rare-bd);     box-shadow: 0 0 16px rgba(59,130,246,0.45); }
+  .saih-box.box-epic     { background: var(--box-epic-bg);     border-color: var(--box-epic-bd);     box-shadow: 0 0 20px rgba(168,85,247,0.55); }
+  .saih-box.box-mythic   { background: var(--box-mythic-bg);   border-color: var(--box-mythic-bd);   box-shadow: 0 0 24px rgba(236,72,153,0.65); }
+  .saih-box.box-galactic { background: var(--box-galactic-bg); border-color: var(--box-galactic-bd); box-shadow: 0 0 28px rgba(250,204,21,0.85); }
+  .saih-box.box-overlord { background: var(--box-overlord-bg); border-color: var(--box-overlord-bd); box-shadow: 0 0 34px rgba(250,204,21,0.95), 0 0 46px rgba(34,211,238,0.5); }
+
+  .saih-box-title {
+    font-size: 11px;
+    font-weight: 900;
+    text-align: center;
+    padding: 4px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.35);
+    color: #e2e8f0;
+    margin-bottom: 7px;
+  }
+  .saih-box-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 215px;
+    overflow-y: auto;
+  }
+
+  .saih-visual-card {
+    border-radius: 14px;
+    border: 1.5px solid #475569;
+    background: rgba(8, 13, 28, 0.9);
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.2s ease;
+  }
+  .saih-visual-card.selected {
+    outline: 2px solid #ffffff;
+    transform: scale(1.03);
+  }
+  .saih-art-wrap {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(15,23,42,0.85) 75%);
+  }
+  .saih-art-wrap svg { width: 48px; height: 48px; overflow: visible; }
+
+  .r-common   .saih-art-wrap { box-shadow: 0 0 10px rgba(148,163,184,0.35); border: 1px solid rgba(148,163,184,0.45); }
+  .r-rare     .saih-art-wrap { box-shadow: 0 0 14px rgba(59,130,246,0.75);  border: 1px solid #60a5fa; }
+  .r-epic     .saih-art-wrap { box-shadow: 0 0 18px rgba(168,85,247,0.85); border: 1px solid #c084fc; }
+  .r-mythic   .saih-art-wrap { box-shadow: 0 0 22px rgba(236,72,153,0.9);  border: 1px solid #f472b6; }
+  .r-galactic .saih-art-wrap { box-shadow: 0 0 26px rgba(250,204,21,0.95); border: 1px solid #facc15; }
+  .r-overlord .saih-art-wrap { box-shadow: 0 0 30px rgba(34,211,238,0.9), 0 0 18px rgba(250,204,21,0.8); border: 1px solid #67e8f9; }
+
+  .saih-tag-row {
+    font-size: 11px;
+    font-weight: 900;
+    color: #f8fafc;
+    white-space: nowrap;
+  }
+  .saih-pwr-row {
+    font-size: 10px;
+    font-weight: 800;
+    color: #fde047;
+  }
+
+  .saih-op {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 900;
+    color: #facc15;
+  }
+
+  .saih-combo-badge {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid #475569;
+    color: #fde047;
+    margin-bottom: 10px;
+  }
+
+  .saih-actions {
+    display: grid;
+    grid-template-columns: 1.5fr 0.85fr 0.95fr 0.75fr;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .saih-btn {
+    padding: 12px 6px;
+    border-radius: 14px;
+    border: none;
+    font-weight: 900;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  #fuse-exec { background: linear-gradient(90deg, #38bdf8, #c084fc, #facc15); color: #090d16; }
+  #fuse-exec:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
+  #fuse-salvage { background: rgba(245,158,11,0.16); border: 1.5px solid #f59e0b; color: #fbbf24; }
+  #fuse-free-drop { background: rgba(34,197,94,0.18); border: 1.5px solid #22c55e; color: #4ade80; }
+  #fuse-starter { background: rgba(56,189,248,0.16); border: 1.5px solid #38bdf8; color: #7dd3fc; }
+
+  .saih-log { text-align: center; font-size: 12px; font-weight: 800; color: #38bdf8; min-height: 18px; }
+</style>
+
+<button id="saih-fusion-fab" type="button"><span>FUSION</span></button>
 
 <div id="saih-fusion-overlay">
   <div class="saih-fusion-panel">
@@ -2327,9 +2557,7 @@
       </div>
     </div>
 
-    <div class="saih-combo-badge" id="combo-preview">
-      COMBO: Pick 2 items to upgrade box tier up to GOLD BOX.
-    </div>
+    <div class="saih-combo-badge" id="combo-preview">COMBO: Pick 2 items to upgrade box tier up to GOLD BOX.</div>
 
     <div class="saih-actions">
       <button class="saih-btn" id="fuse-exec" type="button" disabled>FUSE NOW</button>
@@ -2338,40 +2566,64 @@
       <button class="saih-btn" id="fuse-starter" type="button">+4 PACK</button>
     </div>
 
-    <div class="saih-log" id="fusion-log">Starter pack granted! Try fusing matching T1 items.</div>
+    <div class="saih-log" id="fusion-log">Visual SVG items active!</div>
   </div>
 </div>
 
 <script>
 (function() {
-  const K_POOL = 'saih_hf_pool_v5';
-  const K_FUSED = 'saih_hf_fused_v5';
-  const K_SHARDS = 'saih_hf_shards_v5';
-  const K_STATS = 'saih_hf_stats_v5';
+  const K_POOL = 'saih_hf_pool_v51';
+  const K_FUSED = 'saih_hf_fused_v51';
+  const K_SHARDS = 'saih_hf_shards_v51';
+  const K_STATS = 'saih_hf_stats_v51';
 
   const RANK_ORDER = ['common', 'rare', 'epic', 'mythic', 'galactic', 'overlord'];
   const ARCHETYPES = [
-    { key: 'core',    name: 'Core',    ico: '🔹', base: 15 },
-    { key: 'orb',     name: 'Orb',     ico: '💠', base: 20 },
-    { key: 'blade',   name: 'Blade',   ico: '⚡', base: 25 },
-    { key: 'reactor', name: 'Reactor', ico: '🔮', base: 35 }
+    { key: 'core',    name: 'Core',    base: 15 },
+    { key: 'orb',     name: 'Orb',     base: 20 },
+    { key: 'blade',   name: 'Blade',   base: 25 },
+    { key: 'reactor', name: 'Reactor', base: 35 }
   ];
 
   const SPECIAL_COMBOS = {
-    'core+blade':    { name: 'Photon Edge',      ico: '⚔️', rarity: 'rare' },
-    'orb+reactor':   { name: 'Singularity Cell', ico: '🌀', rarity: 'epic' },
-    'blade+reactor': { name: 'Void Saber',       ico: '🗡️', rarity: 'mythic' },
-    'core+orb':      { name: 'Solar Matrix',     ico: '☀️', rarity: 'rare' }
+    'core+blade':    { name: 'Photon Edge',      art: 'blade',   rarity: 'rare' },
+    'orb+reactor':   { name: 'Singularity Cell', art: 'reactor', rarity: 'epic' },
+    'blade+reactor': { name: 'Void Saber',       art: 'relic',   rarity: 'mythic' },
+    'core+orb':      { name: 'Solar Matrix',     art: 'relic',   rarity: 'rare' }
   };
+
+  function itemArtSVG(art, rarity) {
+    const c = {
+      common: '#94a3b8',
+      rare: '#60a5fa',
+      epic: '#c084fc',
+      mythic: '#f472b6',
+      galactic: '#facc15',
+      overlord: '#22d3ee'
+    }[rarity] || '#38bdf8';
+
+    if (art === 'orb') {
+      return `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="18" fill="none" stroke="${c}" stroke-width="3"/><circle cx="32" cy="32" r="9" fill="${c}" opacity="0.85"/><ellipse cx="32" cy="32" rx="25" ry="7" fill="none" stroke="#fde047" stroke-width="2" transform="rotate(-24 32 32)"/></svg>`;
+    }
+    if (art === 'blade') {
+      return `<svg viewBox="0 0 64 64"><polygon points="32,6 42,38 32,56 22,38" fill="${c}" stroke="#fff" stroke-width="1.5"/><line x1="32" y1="12" x2="32" y2="50" stroke="#0f172a" stroke-width="2.5"/></svg>`;
+    }
+    if (art === 'reactor') {
+      return `<svg viewBox="0 0 64 64"><polygon points="32,8 52,20 52,44 32,56 12,44 12,20" fill="none" stroke="${c}" stroke-width="3.5"/><circle cx="32" cy="32" r="10" fill="${c}"/><circle cx="32" cy="32" r="4" fill="#fef08a"/></svg>`;
+    }
+    if (art === 'relic') {
+      return `<svg viewBox="0 0 64 64"><polygon points="10,46 16,20 27,32 32,12 37,32 48,20 54,46" fill="#facc15" stroke="#fff" stroke-width="1.5"/><rect x="12" y="47" width="40" height="7" rx="3" fill="${c}"/></svg>`;
+    }
+    return `<svg viewBox="0 0 64 64"><polygon points="32,10 50,32 32,54 14,32" fill="${c}" stroke="#e2e8f0" stroke-width="2"/><circle cx="32" cy="32" r="6" fill="#090d16"/></svg>`;
+  }
 
   function uid(p) { return p + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6); }
 
-  // Modal awal pemula: 8 item T1 (2 set lengkap tiap archetype)
   function createStarterPack(count = 8) {
     const out = [];
     for (let i = 0; i < count; i++) {
       const arch = ARCHETYPES[i % ARCHETYPES.length];
-      out.push({ id: uid('s'), arch: arch.key, tier: 1, rarity: 'common', label: `${arch.name} T1` });
+      out.push({ id: uid('s'), arch: arch.key, art: arch.key, tier: 1, rarity: 'common', label: `${arch.name} T1` });
     }
     return out;
   }
@@ -2389,35 +2641,21 @@
 
   let pool = JSON.parse(localStorage.getItem(K_POOL) || 'null');
   if (!Array.isArray(pool)) pool = createStarterPack(8);
-
   let fused = JSON.parse(localStorage.getItem(K_FUSED) || 'null') || [];
   let shards = Number(localStorage.getItem(K_SHARDS) || '50');
   let stats = JSON.parse(localStorage.getItem(K_STATS) || 'null') || { fusions: 0, maxTier: 1 };
-
-  let sel1 = null;
-  let sel2 = null;
+  let sel1 = null, sel2 = null;
 
   const overlay = document.getElementById('saih-fusion-overlay');
   const fab = document.getElementById('saih-fusion-fab');
   const closeX = document.getElementById('fusion-x');
-  const boxA = document.getElementById('box-a');
-  const boxB = document.getElementById('box-b');
-  const boxC = document.getElementById('box-c');
-  const wrapA = document.getElementById('box-a-wrap');
-  const wrapB = document.getElementById('box-b-wrap');
-  const wrapC = document.getElementById('box-c-wrap');
-  const titleA = document.getElementById('title-a');
-  const titleB = document.getElementById('title-b');
-  const titleC = document.getElementById('title-c');
+  const boxA = document.getElementById('box-a'), boxB = document.getElementById('box-b'), boxC = document.getElementById('box-c');
+  const wrapA = document.getElementById('box-a-wrap'), wrapB = document.getElementById('box-b-wrap'), wrapC = document.getElementById('box-c-wrap');
+  const titleA = document.getElementById('title-a'), titleB = document.getElementById('title-b'), titleC = document.getElementById('title-c');
   const comboPreview = document.getElementById('combo-preview');
-  const execBtn = document.getElementById('fuse-exec');
-  const salvageBtn = document.getElementById('fuse-salvage');
-  const freeDropBtn = document.getElementById('fuse-free-drop');
-  const starterBtn = document.getElementById('fuse-starter');
+  const execBtn = document.getElementById('fuse-exec'), salvageBtn = document.getElementById('fuse-salvage');
+  const freeDropBtn = document.getElementById('fuse-free-drop'), starterBtn = document.getElementById('fuse-starter');
   const logEl = document.getElementById('fusion-log');
-  const statFusions = document.getElementById('stat-fusions');
-  const statMaxTier = document.getElementById('stat-max-tier');
-  const statShards = document.getElementById('stat-shards');
 
   function save() {
     localStorage.setItem(K_POOL, JSON.stringify(pool));
@@ -2425,7 +2663,6 @@
     localStorage.setItem(K_SHARDS, String(shards));
     localStorage.setItem(K_STATS, JSON.stringify(stats));
   }
-
   function allItems() { return [...pool, ...fused]; }
   function getItem(id) { return allItems().find(x => x.id === id) || null; }
 
@@ -2439,58 +2676,43 @@
     const picked = items.find(x => x.id === selectedId);
     if (picked) return picked.rarity;
     if (!items.length) return 'common';
-    return items.reduce((best, cur) =>
-      RANK_ORDER.indexOf(cur.rarity) > RANK_ORDER.indexOf(best) ? cur.rarity : best
-    , 'common');
+    return items.reduce((best, cur) => RANK_ORDER.indexOf(cur.rarity) > RANK_ORDER.indexOf(best) ? cur.rarity : best, 'common');
   }
 
   function applyBoxTheme(wrapEl, titleEl, baseLabel, rarity) {
     wrapEl.className = `saih-box box-${rarity}`;
-    const tag = rarity === 'galactic' ? 'GOLD BOX'
-      : rarity === 'overlord' ? 'OVERLORD BOX'
-      : rarity.toUpperCase();
-    titleEl.textContent = `${baseLabel} • ${tag}`;
+    const tag = rarity === 'galactic' ? 'GOLD' : rarity === 'overlord' ? 'OVERLORD' : rarity.toUpperCase();
+    titleEl.textContent = `${baseLabel} · ${tag}`;
   }
 
   function evaluatePair(a, b) {
     if (!a || !b || a.id === b.id) return null;
     const keyPair = [a.arch, b.arch].sort().join('+');
     const special = SPECIAL_COMBOS[keyPair];
-
     if (a.tier === b.tier) {
       const nextTier = a.tier + 1;
       const rarity = rarityFromTier(nextTier, special ? special.rarity : null);
       return {
-        tier: nextTier,
-        arch: b.arch,
-        ico: special ? special.ico : '👑',
-        label: special ? `${special.name} T${nextTier}` : `Solar ${b.label.split(' ').pop()} T${nextTier}`,
-        rarity,
-        chance: 100,
-        mode: 'SAME-TIER'
+        tier: nextTier, arch: b.arch, art: special ? special.art : (nextTier >= 5 ? 'relic' : b.arch),
+        label: special ? `${special.name} T${nextTier}` : `Solar T${nextTier}`, rarity, chance: 100, mode: 'SAME-TIER'
       };
     }
     const higherTier = Math.max(a.tier, b.tier);
     const chance = Math.max(50, 88 - Math.abs(a.tier - b.tier) * 10);
     const rarity = rarityFromTier(higherTier, special ? special.rarity : 'rare');
     return {
-      tier: higherTier,
-      arch: b.arch,
-      ico: special ? special.ico : '✨',
-      label: special ? `${special.name} T${higherTier}` : `Hybrid ${b.label.split(' ').pop()} T${higherTier}`,
-      rarity,
-      chance,
-      mode: 'CROSS-COMBO'
+      tier: higherTier, arch: b.arch, art: special ? special.art : 'relic',
+      label: special ? `${special.name} T${higherTier}` : `Hybrid T${higherTier}`, rarity, chance, mode: 'CROSS-COMBO'
     };
   }
 
   function makeCard(item, isPicked, onClick) {
     const el = document.createElement('div');
-    el.className = `saih-glow-item r-${item.rarity}` + (isPicked ? ' selected' : '');
+    el.className = `saih-visual-card r-${item.rarity}` + (isPicked ? ' selected' : '');
     el.innerHTML = `
-      <div class="saih-ico">${item.ico || '🔹'}</div>
-      <div class="saih-name">${item.label}</div>
-      <div class="saih-sub">${item.rarity.toUpperCase()} • ${calcPower(item)}</div>
+      <div class="saih-art-wrap">${itemArtSVG(item.art || item.arch, item.rarity)}</div>
+      <div class="saih-tag-row">T${item.tier} · ${item.rarity.toUpperCase().slice(0,3)}</div>
+      <div class="saih-pwr-row">PWR ${calcPower(item)}</div>
     `;
     el.onclick = onClick;
     return el;
@@ -2502,114 +2724,73 @@
     const box2Source = [...sortedPool, ...sortedFused];
 
     boxA.innerHTML = '';
-    sortedPool.forEach(it => boxA.appendChild(makeCard(it, it.id === sel1, () => {
-      sel1 = (sel1 === it.id) ? null : it.id;
-      if (sel2 === sel1) sel2 = null;
-      render();
-    })));
-
+    sortedPool.forEach(it => boxA.appendChild(makeCard(it, it.id === sel1, () => { sel1 = sel1 === it.id ? null : it.id; if (sel2 === sel1) sel2 = null; render(); })));
     boxB.innerHTML = '';
-    box2Source.forEach(it => boxB.appendChild(makeCard(it, it.id === sel2, () => {
-      if (it.id === sel1) return;
-      sel2 = (sel2 === it.id) ? null : it.id;
-      render();
-    })));
-
+    box2Source.forEach(it => boxB.appendChild(makeCard(it, it.id === sel2, () => { if (it.id === sel1) return; sel2 = sel2 === it.id ? null : it.id; render(); })));
     boxC.innerHTML = '';
     if (!sortedFused.length) {
-      boxC.innerHTML = `<div class="saih-sub" style="text-align:center;padding:14px;">Fused items appear here</div>`;
+      boxC.innerHTML = `<div class="saih-pwr-row" style="text-align:center;padding:18px 4px;">NO FUSED ITEM</div>`;
     } else {
-      sortedFused.forEach(it => boxC.appendChild(makeCard(it, it.id === sel1, () => {
-        sel1 = (sel1 === it.id) ? null : it.id;
-        if (sel2 === sel1) sel2 = null;
-        render();
-      })));
+      sortedFused.forEach(it => boxC.appendChild(makeCard(it, it.id === sel1, () => { sel1 = sel1 === it.id ? null : it.id; if (sel2 === sel1) sel2 = null; render(); })));
     }
 
-    const a = getItem(sel1);
-    const b = getItem(sel2);
-    const combo = evaluatePair(a, b);
-
+    const a = getItem(sel1), b = getItem(sel2), combo = evaluatePair(a, b);
     applyBoxTheme(wrapA, titleA, 'BOX 1', highestRarity(sortedPool, sel1));
     applyBoxTheme(wrapB, titleB, 'BOX 2', highestRarity(box2Source, sel2));
-    applyBoxTheme(wrapC, titleC, 'FUSED BOX', combo ? combo.rarity : highestRarity(sortedFused, sel1));
+    applyBoxTheme(wrapC, titleC, 'FUSED', combo ? combo.rarity : highestRarity(sortedFused, sel1));
 
     execBtn.disabled = !combo;
     comboPreview.textContent = combo
-      ? `${combo.mode}: ${combo.ico} ${combo.label} [${combo.rarity.toUpperCase()}] • ${combo.chance}%`
-      : 'COMBO: Pick 2 items to upgrade box tier up to GOLD BOX.';
+      ? `${combo.mode}: ${combo.label} [${combo.rarity.toUpperCase()}] · ${combo.chance}%`
+      : 'COMBO: Pick 2 visual items to upgrade up to GOLD BOX.';
 
-    statFusions.textContent = stats.fusions;
-    statMaxTier.textContent = 'T' + stats.maxTier;
-    statShards.textContent = shards;
-    logEl.innerHTML = `POOL: ${pool.length} • FUSED: ${fused.length} • FREE SANDBOX ENABLED`;
+    document.getElementById('stat-fusions').textContent = stats.fusions;
+    document.getElementById('stat-max-tier').textContent = 'T' + stats.maxTier;
+    document.getElementById('stat-shards').textContent = shards;
+    logEl.textContent = `POOL: ${pool.length} · FUSED: ${fused.length}`;
   }
 
   execBtn.onclick = () => {
-    const a = getItem(sel1);
-    const b = getItem(sel2);
-    const combo = evaluatePair(a, b);
+    const a = getItem(sel1), b = getItem(sel2), combo = evaluatePair(a, b);
     if (!a || !b || !combo) return;
-
     pool = pool.filter(x => x.id !== a.id && x.id !== b.id);
     fused = fused.filter(x => x.id !== a.id && x.id !== b.id);
-
     if (Math.random() * 100 <= combo.chance) {
-      fused.push({ id: uid('f'), arch: combo.arch, tier: combo.tier, rarity: combo.rarity, label: combo.label });
+      fused.push({ id: uid('f'), arch: combo.arch, art: combo.art, tier: combo.tier, rarity: combo.rarity, label: combo.label });
       stats.fusions += 1;
       if (combo.tier > stats.maxTier) stats.maxTier = combo.tier;
-      logEl.style.color = '#4ade80';
-      logEl.textContent = `SUCCESS! Forged ${combo.ico} ${combo.label}!`;
+      logEl.textContent = `FORGED ${combo.label}!`;
     } else {
       const bonus = combo.tier * 20;
       shards += bonus;
-      logEl.style.color = '#fbbf24';
-      logEl.textContent = `OVERLOAD! Recovered +${bonus} SHARDS.`;
+      logEl.textContent = `OVERLOAD: +${bonus} SHARDS`;
     }
-    sel1 = null;
-    sel2 = null;
-    save();
-    render();
+    sel1 = null; sel2 = null; save(); render();
   };
 
   salvageBtn.onclick = () => {
     const target = getItem(sel1) || getItem(sel2);
     if (!target) return;
-    const gain = Math.max(15, Math.round(calcPower(target) * 0.45));
-    shards += gain;
+    shards += Math.max(15, Math.round(calcPower(target) * 0.45));
     pool = pool.filter(x => x.id !== target.id);
     fused = fused.filter(x => x.id !== target.id);
     if (sel1 === target.id) sel1 = null;
     if (sel2 === target.id) sel2 = null;
-    save();
-    render();
-    logEl.style.color = '#fbbf24';
-    logEl.textContent = `Salvaged ${target.label} for +${gain} SHARDS!`;
+    save(); render();
   };
 
   freeDropBtn.onclick = () => {
     const arch = ARCHETYPES[Math.floor(Math.random() * ARCHETYPES.length)];
-    pool.push({ id: uid('d'), arch: arch.key, tier: 1, rarity: 'common', label: `${arch.name} T1` });
-    save();
-    render();
-    logEl.style.color = '#4ade80';
-    logEl.textContent = `Claimed FREE ${arch.name} T1!`;
+    pool.push({ id: uid('d'), arch: arch.key, art: arch.key, tier: 1, rarity: 'common', label: `${arch.name} T1` });
+    save(); render();
   };
 
-  starterBtn.onclick = () => {
-    pool.push(...createStarterPack(4));
-    save();
-    render();
-    logEl.style.color = '#7dd3fc';
-    logEl.textContent = `Added +4 FREE Starter T1 items!`;
-  };
-
+  starterBtn.onclick = () => { pool.push(...createStarterPack(4)); save(); render(); };
   fab.onclick = () => { render(); overlay.classList.add('active'); };
   closeX.onclick = () => overlay.classList.remove('active');
   overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove('active'); };
 })();
 </script>
-<!-- === END TIER BOX FUSION v5 === -->
-
+<!-- === END TIER BOX FUSION v5.1 === -->
 </body>
 </html>
