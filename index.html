@@ -2579,6 +2579,65 @@
   });
 })();
 </script>
+  // --- ADD-ON: LOCK ITEM, SALVAGE CONFIRM & FREE T1 COOLDOWN ---
+  const K_FREE_CD = 'saih_hf_free_cd_v52';
+  const FREE_CD_MS = 60 * 60 * 1000; // 1 jam (ganti ke 24*60*60*1000 untuk harian)
+
+  // Simpan status lock per item id
+  function toggleLock(itemId) {
+    const it = getItem(itemId);
+    if (!it) return;
+    it.locked = !it.locked;
+    save();
+    render();
+  }
+
+  // Konfirmasi 2x sebelum SALVAGE item Epic ke atas
+  const origSalvage = salvageBtn.onclick;
+  let salvageWarnId = null;
+  salvageBtn.onclick = () => {
+    const target = getItem(sel1) || getItem(sel2);
+    if (!target) return;
+    if (target.locked) {
+      logEl.style.color = '#fbbf24';
+      logEl.textContent = 'LOCKED! Unlock this item before salvaging.';
+      return;
+    }
+    const isHighTier = ['epic', 'mythic', 'galactic', 'overlord'].includes(target.rarity);
+    if (isHighTier && salvageWarnId !== target.id) {
+      salvageWarnId = target.id;
+      logEl.style.color = '#f87171';
+      logEl.textContent = `Tap SALVAGE again to confirm scrapping ${target.label}!`;
+      setTimeout(() => { if (salvageWarnId === target.id) salvageWarnId = null; }, 3500);
+      return;
+    }
+    salvageWarnId = null;
+    if (typeof origSalvage === 'function') origSalvage();
+  };
+
+  // Cooldown tombol FREE T1
+  const origFreeDrop = freeDropBtn.onclick;
+  function updateFreeBtnLabel() {
+    const last = Number(localStorage.getItem(K_FREE_CD) || '0');
+    const rem = Math.max(0, last + FREE_CD_MS - Date.now());
+    if (rem > 0) {
+      const m = Math.ceil(rem / 60000);
+      freeDropBtn.disabled = true;
+      freeDropBtn.textContent = `FREE ${m}m`;
+    } else {
+      freeDropBtn.disabled = false;
+      freeDropBtn.textContent = 'FREE T1';
+    }
+  }
+  freeDropBtn.onclick = () => {
+    const last = Number(localStorage.getItem(K_FREE_CD) || '0');
+    if (Date.now() - last < FREE_CD_MS) return updateFreeBtnLabel();
+    localStorage.setItem(K_FREE_CD, String(Date.now()));
+    if (typeof origFreeDrop === 'function') origFreeDrop();
+    updateFreeBtnLabel();
+  };
+  setInterval(updateFreeBtnLabel, 15000);
+  updateFreeBtnLabel();
 <!-- === END FUSION v5.2 ALL-IN-ONE === -->
 </body>
 </html>
