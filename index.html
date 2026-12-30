@@ -2815,6 +2815,275 @@
 })();
 </script>
 <!-- === END PATCH v5.2 === -->
+<!-- === SAIH CYBER TAP v3.2 // 10 OUTER SKINS + TIME-DECAY SHOP === -->
+<style>
+  #saih-skins-fab {
+    position: fixed;
+    right: 12px;
+    bottom: calc(230px + env(safe-area-inset-bottom, 0px));
+    z-index: 989;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1.5px solid #38bdf8;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #e0f2fe;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.4px;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+    cursor: pointer;
+  }
+  #saih-skins-fab.saih-fab-hidden-raid {
+    display: none !important;
+  }
+  #saih-skins-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(2, 6, 23, 0.86);
+    backdrop-filter: blur(6px);
+  }
+  #saih-skins-modal.open {
+    display: flex;
+  }
+  .saih-skin-panel {
+    width: 100%;
+    max-width: 460px;
+    max-height: 86vh;
+    overflow-y: auto;
+    border-radius: 18px;
+    border: 1.5px solid #f59e0b;
+    background: #0b1120;
+    color: #f8fafc;
+    padding: 16px;
+  }
+  .saih-skin-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .saih-skin-list {
+    display: grid;
+    gap: 10px;
+  }
+  .saih-skin-card {
+    border-radius: 14px;
+    padding: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: var(--skin-bg, #111827);
+  }
+  .saih-skin-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .saih-skin-btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .saih-skin-btn.pts { background: #f59e0b; color: #090d16; }
+  .saih-skin-btn.saih { background: #22d3ee; color: #090d16; }
+  .saih-skin-btn.equip { background: #22c55e; color: #052e16; }
+  .saih-skin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Tema tampilan luar non-Space (override background utama) */
+  body.saih-skin-harvest { background: radial-gradient(circle at top, #78350f, #1c1917 70%) !important; }
+  body.saih-skin-canopy  { background: radial-gradient(circle at top, #065f46, #052e16 70%) !important; }
+  body.saih-skin-dojo    { background: radial-gradient(circle at top, #7f1d1d, #18181b 70%) !important; }
+  body.saih-skin-abyss   { background: radial-gradient(circle at top, #0c4a6e, #020617 70%) !important; }
+  body.saih-skin-foundry { background: radial-gradient(circle at top, #9a3412, #111827 70%) !important; }
+  body.saih-skin-glacier { background: radial-gradient(circle at top, #155e75, #0f172a 70%) !important; }
+  body.saih-skin-mirage  { background: radial-gradient(circle at top, #a16207, #292524 70%) !important; }
+  body.saih-skin-sakura  { background: radial-gradient(circle at top, #9d174d, #1f1226 70%) !important; }
+  body.saih-skin-volt    { background: radial-gradient(circle at top, #4d7c0f, #111827 70%) !important; }
+  body.saih-skin-vault   { background: radial-gradient(circle at top, #581c87, #090d16 70%) !important; }
+</style>
+
+<button id="saih-skins-fab" type="button" aria-label="Open v3.2 Skins">SKINS</button>
+
+<div id="saih-skins-modal" role="dialog" aria-modal="true" aria-label="v3.2 Outer Skins">
+  <div class="saih-skin-panel">
+    <div class="saih-skin-head">
+      <div>
+        <div style="font-weight:800;font-size:16px;">v3.2 OUTER SKINS</div>
+        <div id="saih-skin-decay-info" style="font-size:12px;color:#94a3b8;">Time-decay active</div>
+      </div>
+      <button id="saih-skins-close" type="button" style="padding:6px 12px;border-radius:8px;border:none;background:#334155;color:#fff;font-weight:700;">✕</button>
+    </div>
+    <div id="saih-skins-list" class="saih-skin-list"></div>
+  </div>
+</div>
+
+<script id="saih-v32-skins-script">
+(() => {
+  const K_OWNED = "saih_v32_skins_owned_v1";
+  const K_EQUIP = "saih_v32_skin_equipped_v1";
+  const K_START = "saih_v32_skins_epoch_v1";
+
+  const SKINS = [
+    { id: "harvest", name: "Amber Harvest",    cls: "saih-skin-harvest", pts: 8500000,    saih: 85,    decay: 0.012, bg: "linear-gradient(135deg,#451a03,#1c1917)" },
+    { id: "canopy",  name: "Emerald Canopy",   cls: "saih-skin-canopy",  pts: 15000000,   saih: 150,   decay: 0.013, bg: "linear-gradient(135deg,#064e3b,#052e16)" },
+    { id: "dojo",    name: "Crimson Dojo",     cls: "saih-skin-dojo",    pts: 28000000,   saih: 280,   decay: 0.014, bg: "linear-gradient(135deg,#450a0a,#18181b)" },
+    { id: "abyss",   name: "Abyssal Trench",   cls: "saih-skin-abyss",   pts: 45000000,   saih: 450,   decay: 0.015, bg: "linear-gradient(135deg,#082f49,#020617)" },
+    { id: "foundry", name: "Obsidian Foundry", cls: "saih-skin-foundry", pts: 75000000,   saih: 750,   decay: 0.016, bg: "linear-gradient(135deg,#431407,#111827)" },
+    { id: "glacier", name: "Glacier Prism",    cls: "saih-skin-glacier", pts: 120000000,  saih: 1200,  decay: 0.017, bg: "linear-gradient(135deg,#164e63,#0f172a)" },
+    { id: "mirage",  name: "Solar Mirage",     cls: "saih-skin-mirage",  pts: 200000000,  saih: 2000,  decay: 0.018, bg: "linear-gradient(135deg,#713f12,#292524)" },
+    { id: "sakura",  name: "Sakura Cyber",     cls: "saih-skin-sakura",  pts: 350000000,  saih: 3500,  decay: 0.019, bg: "linear-gradient(135deg,#500724,#1f1226)" },
+    { id: "volt",    name: "Volt Stadium",     cls: "saih-skin-volt",    pts: 600000000,  saih: 6000,  decay: 0.020, bg: "linear-gradient(135deg,#365314,#111827)" },
+    { id: "vault",   name: "Sovereign Vault",  cls: "saih-skin-vault",   pts: 1000000000, saih: 10000, decay: 0.022, bg: "linear-gradient(135deg,#3b0764,#090d16)" }
+  ];
+
+  if (!localStorage.getItem(K_START)) {
+    localStorage.setItem(K_START, String(Date.now()));
+  }
+
+  const getOwned = () => {
+    try { return JSON.parse(localStorage.getItem(K_OWNED) || "[]"); } catch { return []; }
+  };
+  const setOwned = (arr) => localStorage.setItem(K_OWNED, JSON.stringify(arr));
+  const getEquipped = () => localStorage.getItem(K_EQUIP) || "";
+
+  const hoursElapsed = () => {
+    const start = Number(localStorage.getItem(K_START) || Date.now());
+    return Math.max(0, (Date.now() - start) / 3600000);
+  };
+
+  const calcPrices = (skin) => {
+    const h = hoursElapsed();
+    const factor = Math.max(0.25, 1 - skin.decay * h); // maksimal diskon waktu 75%
+    return {
+      pts: Math.max(250000, Math.round(skin.pts * factor)),
+      saih: Math.max(2.5, Number((skin.saih * factor).toFixed(2))),
+      discountPct: Math.round((1 - factor) * 100)
+    };
+  };
+
+  const applySkin = (skinId) => {
+    SKINS.forEach(s => document.body.classList.remove(s.cls));
+    const found = SKINS.find(s => s.id === skinId);
+    if (found) {
+      document.body.classList.add(found.cls);
+      localStorage.setItem(K_EQUIP, found.id);
+    } else {
+      localStorage.removeItem(K_EQUIP);
+    }
+  };
+
+  const getState = () => window.saihState || window.state || null;
+
+  const buySkin = (skinId, currency) => {
+    const skin = SKINS.find(s => s.id === skinId);
+    const st = getState();
+    if (!skin || !st) return;
+    const owned = getOwned();
+    if (owned.includes(skin.id)) return applySkin(skin.id);
+
+    const price = calcPrices(skin);
+    if (currency === "pts") {
+      const pts = Number(st.points || 0);
+      if (pts < price.pts) return alert(`Need ${price.pts.toLocaleString()} PTS`);
+      st.points = pts - price.pts;
+    } else {
+      const bal = Number(st.saihBalance ?? st.saih ?? 0);
+      if (bal < price.saih) return alert(`Need ${price.saih} $SAIH`);
+      if ("saihBalance" in st) st.saihBalance = Number((bal - price.saih).toFixed(4));
+      else st.saih = Number((bal - price.saih).toFixed(4));
+    }
+
+    owned.push(skin.id);
+    setOwned(owned);
+    applySkin(skin.id);
+    window.saihUpdateUI?.();
+    window.saihSaveState?.();
+    renderSkins();
+  };
+
+  const renderSkins = () => {
+    const list = document.getElementById("saih-skins-list");
+    const info = document.getElementById("saih-skin-decay-info");
+    if (!list) return;
+    const owned = getOwned();
+    const equipped = getEquipped();
+    const h = hoursElapsed();
+    if (info) info.textContent = `Elapsed: ${h.toFixed(1)}h · Price cap: -75% (100K PTS ≈ 1 $SAIH)`;
+
+    list.innerHTML = SKINS.map(skin => {
+      const p = calcPrices(skin);
+      const isOwned = owned.includes(skin.id);
+      const isEq = equipped === skin.id;
+      return `
+        <div class="saih-skin-card" style="--skin-bg:${skin.bg}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${skin.name}</strong>
+            <span style="font-size:11px;color:#fde047;">-${p.discountPct}% TIME</span>
+          </div>
+          <div style="font-size:12px;color:#cbd5e1;margin-top:4px;">
+            ${p.pts.toLocaleString()} PTS · ${p.saih} $SAIH
+          </div>
+          <div class="saih-skin-row">
+            ${isOwned
+              ? `<button class="saih-skin-btn equip" data-equip="${skin.id}">${isEq ? "EQUIPPED" : "EQUIP"}</button>`
+              : `
+                <button class="saih-skin-btn pts" data-buy="${skin.id}" data-cur="pts">BUY PTS</button>
+                <button class="saih-skin-btn saih" data-buy="${skin.id}" data-cur="saih">BUY $SAIH</button>
+              `
+            }
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    list.querySelectorAll("[data-buy]").forEach(btn => {
+      btn.onclick = () => buySkin(btn.dataset.buy, btn.dataset.cur);
+    });
+    list.querySelectorAll("[data-equip]").forEach(btn => {
+      btn.onclick = () => {
+        applySkin(btn.dataset.equip);
+        renderSkins();
+      };
+    });
+  };
+
+  const fab = document.getElementById("saih-skins-fab");
+  const modal = document.getElementById("saih-skins-modal");
+  const closeBtn = document.getElementById("saih-skins-close");
+
+  fab?.addEventListener("click", () => {
+    renderSkins();
+    modal?.classList.add("open");
+  });
+  closeBtn?.addEventListener("click", () => modal?.classList.remove("open"));
+  modal?.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.remove("open");
+  });
+
+  const syncFab = () => {
+    if (!fab) return;
+    const raidActive = Array.from(document.querySelectorAll("button, [role='tab'], .nav-btn, .tab-btn"))
+      .some(el => /raid/i.test(el.textContent || "") && (el.classList.contains("active") || el.getAttribute("aria-selected") === "true"));
+    fab.classList.toggle("saih-fab-hidden-raid", raidActive);
+  };
+  document.addEventListener("click", () => setTimeout(syncFab, 30), true);
+  setInterval(syncFab, 500);
+
+  const savedEq = getEquipped();
+  if (savedEq) applySkin(savedEq);
+  syncFab();
+})();
+</script>
+<!-- === END v3.2 SKINS === -->
 
   </body>
 </html>
