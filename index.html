@@ -2521,6 +2521,64 @@
   syncAllGameSystems();
 })();
 </script>
+<script id="saih-v31-fusion-real-bridge">
+(() => {
+  const getBonus = () => window.SAIH_FUSION_BONUS || { pwr: 0, tapBonus: 0, autoHrBonus: 0, raidMult: 1 };
+
+  // 1. Patch Auto/hr display & passive tick agar ikut membaca fusionAutoHrBonus
+  const origUpdateUI = window.saihUpdateUI;
+  if (typeof origUpdateUI === "function" && !origUpdateUI.__fusionPatched) {
+    const patchedUI = function() {
+      origUpdateUI.apply(this, arguments);
+      const b = getBonus();
+      const autoEl = document.getElementById("statAuto");
+      if (autoEl && b.autoHrBonus) {
+        const cur = Number(String(autoEl.textContent || "0").replace(/,/g, "")) || 0;
+        autoEl.textContent = (cur + b.autoHrBonus).toLocaleString("en-US");
+      }
+      const tapEl = document.getElementById("statTap");
+      if (tapEl && b.tapBonus) {
+        const curTap = Number(String(tapEl.textContent || "0").replace(/[^0-9-]/g, "")) || 0;
+        tapEl.textContent = "+" + (curTap + b.tapBonus).toLocaleString("en-US");
+      }
+    };
+    patchedUI.__fusionPatched = true;
+    window.saihUpdateUI = patchedUI;
+    window.updateUI = patchedUI;
+  }
+
+  // 2. Bonus tap & passive tick tiap detik dari FUSED BOX
+  setInterval(() => {
+    const st = window.saihState;
+    const b = getBonus();
+    if (!st || !b.pwr) return;
+    if (b.autoHrBonus > 0) {
+      st.points += b.autoHrBonus / 3600;
+    }
+  }, 1000);
+
+  // 3. Bonus tap langsung saat orbPtsBtn di-tap
+  const orbPts = document.getElementById("orbPtsBtn");
+  if (orbPts && !orbPts.__fusionTapBound) {
+    orbPts.__fusionTapBound = true;
+    orbPts.addEventListener("pointerdown", () => {
+      const st = window.saihState;
+      const b = getBonus();
+      if (!st || !b.tapBonus) return;
+      if (Date.now() < (st._fusionTapCd || 0)) return;
+      st._fusionTapCd = Date.now() + 80;
+      st.points += b.tapBonus;
+      window.saihUpdateUI?.();
+    });
+  }
+
+  // 4. Sync ulang saat event saih:fusion-updated muncul
+  window.addEventListener("saih:fusion-updated", () => {
+    window.saihUpdateUI?.();
+    window.saihSaveState?.();
+  });
+})();
+</script>
 <!-- === END FUSION v5.2 ALL-IN-ONE === -->
 </body>
 </html>
