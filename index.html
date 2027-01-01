@@ -862,6 +862,8 @@
       let firingRaidLock = false, weaponCooldownUntil = 0, extraCdUntil = 0;
       let activeV23Tab = "shop", activeShopCurr = "pts";
       let reflexActive = false, reflexHits = 0, reflexTimer = null;
+      let lastCloudSyncAt = 0;
+      let cachedLbRows = null;
 
       const CHAT_STORAGE_KEY = "SAIH_CYBER_TAP_V32_CHATS";
       const defaultChats = {
@@ -897,6 +899,7 @@
         state.bossHp = Math.max(0, Math.min(maxHp, Number(state.bossHp) || 0));
         state.bossDmg = Math.max(0, Number(state.bossDmg) || 0);
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        syncToCloud(false);
       }
       function toast(msg) {
         const el = document.getElementById("toast");
@@ -1018,7 +1021,7 @@
           applyBossDamage(totalDmg, true, true);
           sfx("blazz");
           toast(`${w.name} hit! -${(totalDmg / 1e6).toFixed(1)}M HP +${w.cashback.toLocaleString()} PTS`);
-          updateUI(); saveState();
+          updateUI(); saveState(); syncToCloud(true);
         } finally { setTimeout(() => { firingRaidLock = false; }, 250); }
       }
 
@@ -1035,7 +1038,7 @@
         applyBossDamage(totalDmg, true, true);
         sfx("blazz");
         toast(`🚀 ${wpn.name} dealt -${totalDmg.toLocaleString()} DMG!`);
-        updateUI(); saveState();
+        updateUI(); saveState(); syncToCloud(true);
       };
 
       window.buyExtraShopItem = function(idx) {
@@ -1049,17 +1052,41 @@
         toast(`⚡ Upgraded ${item.name} to Lv.${lv + 1}!`); updateUI(); saveState();
       };
 
-      function syncToCloud() {
+      function syncToCloud(force = false) {
         if (!db) return;
-        db.ref("leaderboard/" + playerId).set({ name: playerName, points: Math.floor(state.points), squad: state.squad, vip: state.isVip, updated: Date.now() }).catch(() => {});
+        const now = Date.now();
+        if (!force && now - lastCloudSyncAt < 2500) return;
+        lastCloudSyncAt = now;
+        const payload = {
+          uid: playerId,
+          name: playerName,
+          points: Math.max(0, Math.floor(Number(state.points) || 0)),
+          squad: state.squad || "NONE",
+          vip: Boolean(state.isVip),
+          updated: now
+        };
+        db.ref("leaderboard/" + playerId)
+          .set(payload)
+          .then(() => {
+            const badge = document.getElementById("dbModeBadge");
+            if (badge) { badge.textContent = "LIVE FIREBASE"; badge.style.color = "#6ee7b7"; }
+            if (lbExpanded) renderLeaderboard(null);
+          })
+          .catch((err) => {
+            console.warn("[SAIH LB sync error]", err && err.message ? err.message : err);
+            const badge = document.getElementById("dbModeBadge");
+            if (badge) { badge.textContent = "WRITE BLOCKED"; badge.style.color = "#fda4af"; }
+          });
       }
 
       if (FIREBASE_CONFIG.databaseURL && window.firebase) {
         try {
           if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
           db = firebase.database();
-          document.getElementById("dbModeBadge").textContent = "LIVE FIREBASE";
-          document.getElementById("dbModeBadge").style.color = "#6ee7b7";
+          const badge = document.getElementById("dbModeBadge");
+          badge.textContent = "LIVE FIREBASE";
+          badge.style.color = "#6ee7b7";
+          syncToCloud(true);
           db.ref("worldBoss/hp").on("value", (s) => {
             if (!s.exists() || firingRaidLock) return;
             const cloudHp = Number(s.val());
@@ -1067,8 +1094,13 @@
             if (Number.isFinite(cloudHp) && cloudHp > 0 && cloudHp <= curMax) { state.bossHp = cloudHp; updateUI(); }
           });
           db.ref("leaderboard").orderByChild("points").limitToLast(25).on("value", (s) => {
-            const arr = []; s.forEach((c) => arr.push(c.val()));
-            arr.sort((a, b) => b.points - a.points); renderLeaderboard(arr.slice(0, 25));
+            const arr = [];
+            s.forEach((c) => {
+              const val = c.val() || {};
+              arr.push({ ...val, uid: val.uid || c.key });
+            });
+            arr.sort((a, b) => Number(b.points || 0) - Number(a.points || 0));
+            renderLeaderboard(arr.slice(0, 25));
           });
           db.ref("globalMarket").limitToLast(12).on("value", (s) => {
             const orders = []; s.forEach((c) => orders.push({ id: c.key, ...c.val() }));
@@ -1132,7 +1164,7 @@
       document.getElementById("toggleCipherBtn").addEventListener("click", () => { const body = document.getElementById("cipherBody"); body.style.display = body.style.display === "none" ? "block" : "none"; });
       document.getElementById("claimCipherBtn").addEventListener("click", () => {
         if (state.cipherClaimed) return toast("✅ Already hacked!");
-        if (document.getElementById("cipherInput").value.trim().toUpperCase() === "SAIH2032") { state.cipherClaimed = true; state.points += 25000; toast("🔓 +25,000 PTS!"); updateUI(); saveState(); }
+        if (document.getElementById("cipherInput").value.trim().toUpperCase() === "SAIH2032") { state.cipherClaimed = true; state.points += 25000; toast("🔓 +25,000 PTS!"); updateUI(); saveState(); syncToCloud(true); }
         else toast("❌ Invalid code!");
       });
 
@@ -1228,36 +1260,67 @@
 
       const sqGrid = document.getElementById("squadGrid");
       sqGrid.innerHTML = SQUADS.map((s) => `<button class="squad-btn" data-s="${s}" type="button">${s}</button>`).join("");
-      sqGrid.querySelectorAll(".squad-btn").forEach((b) => b.onclick = () => { state.squad = b.dataset.s; toast(`🛡️ Joined ${state.squad}`); updateUI(); saveState(); syncToCloud(); });
+      sqGrid.querySelectorAll(".squad-btn").forEach((b) => b.onclick = () => { state.squad = b.dataset.s; toast(`🛡️ Joined ${state.squad}`); updateUI(); saveState(); syncToCloud(true); });
       document.getElementById("toggleSquadBtn").addEventListener("click", function () {
         squadExpanded = !squadExpanded;
         sqGrid.style.display = squadExpanded ? "grid" : "none";
         this.textContent = squadExpanded ? "HIDE ▲" : "SHOW ▼";
       });
 
-      let cachedLbRows = null;
       function renderLeaderboard(rows) {
-        if (rows) cachedLbRows = rows;
+        if (Array.isArray(rows)) cachedLbRows = rows;
         const el = document.getElementById("leaderboardList");
+        if (!el) return;
         if (!lbExpanded) { el.style.display = "none"; return; }
-        const fallbackRows = Array.from({ length: 25 }, (_, i) => ({
-          name: i === 0 ? "@SuperAIHacker" : `Node_${String(1000 + i * 37)}`,
-          points: Math.max(50000, Math.round(3500000 * Math.pow(0.86, i))),
-          squad: SQUADS[i % SQUADS.length],
-          vip: i < 5
-        }));
-        const src = cachedLbRows;
-        const base = (src && src.length ? src.slice() : fallbackRows);
-        if (!src || !src.length) {
-          base.push({ name: playerName + " (YOU)", points: Math.floor(state.points), squad: state.squad, vip: state.isVip });
+
+        const merged = new Map();
+        (cachedLbRows || []).forEach((r) => {
+          if (!r || typeof r !== "object") return;
+          const rawName = String(r.name || "").trim();
+          const key = String(r.uid || rawName || "").trim();
+          if (!key) return;
+          const pts = Math.max(0, Math.floor(Number(r.points) || 0));
+          const prev = merged.get(key);
+          if (!prev || pts > prev.points) {
+            merged.set(key, {
+              uid: key,
+              name: rawName || key,
+              points: pts,
+              squad: r.squad || "NONE",
+              vip: Boolean(r.vip),
+              isSelf: key === playerId
+            });
+          }
+        });
+
+        const localPts = Math.max(0, Math.floor(Number(state.points) || 0));
+        for (const [k, v] of merged.entries()) {
+          if (k !== playerId && v.name === playerName) {
+            merged.delete(k);
+          }
         }
-        base.sort((a, b) => Number(b.points || 0) - Number(a.points || 0));
-        const list = base.slice(0, 25);
-        while (list.length < 25) {
-          const idx = list.length;
-          list.push({ name: `Node_${String(2000 + idx * 19)}`, points: Math.max(1000, 25000 - idx * 800), vip: false });
-        }
-        el.innerHTML = list.map((r, i) => `<div class="lb-row"><span><b>#${i + 1}</b> ${escapeHtml(r.name)} ${r.vip ? "💎" : ""}</span><span style="color:#7dd3fc;font-weight:900;">${Number(r.points || 0).toLocaleString()}</span></div>`).join("");
+        const existingSelf = merged.get(playerId);
+        merged.set(playerId, {
+          uid: playerId,
+          name: `${playerName} (YOU)`,
+          points: Math.max(localPts, existingSelf ? existingSelf.points : 0),
+          squad: state.squad || "NONE",
+          vip: Boolean(state.isVip),
+          isSelf: true
+        });
+
+        const list = Array.from(merged.values())
+          .sort((a, b) => b.points - a.points)
+          .slice(0, 25);
+
+        el.innerHTML = list
+          .map((r, i) => {
+            const selfStyle = r.isSelf
+              ? ' style="background:rgba(56,189,248,0.14);border-radius:8px;padding:9px 8px;border-left:3px solid #38bdf8;"'
+              : "";
+            return `<div class="lb-row"${selfStyle}><span><b>#${i + 1}</b> ${escapeHtml(r.name)} ${r.vip ? "💎" : ""}</span><span style="color:#7dd3fc;font-weight:900;">${r.points.toLocaleString()}</span></div>`;
+          })
+          .join("");
         el.style.display = "block";
       }
       document.getElementById("toggleLbBtn").addEventListener("click", function () {
@@ -1265,6 +1328,7 @@
         this.textContent = lbExpanded ? "HIDE ▲" : "EXPAND ▼";
         const el = document.getElementById("leaderboardList");
         if (!lbExpanded) { el.style.display = "none"; return; }
+        syncToCloud(true);
         renderLeaderboard(null);
       });
 
@@ -1300,7 +1364,7 @@
       document.getElementById("prestigeBtn").addEventListener("click", () => {
         if (state.points < 1e6) return;
         state.shards++; state.points = 0; state.tapLvl = 1; state.energyLvl = 1; state.regenLvl = 1; state.autoLvl = 0; state.energy = 500;
-        toast(`🌌 +1 Shard (${state.shards})`); updateUI(); saveState(); syncToCloud();
+        toast(`🌌 +1 Shard (${state.shards})`); updateUI(); saveState(); syncToCloud(true);
       });
       document.getElementById("exportSaveBtn").addEventListener("click", () => {
         const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
@@ -1309,7 +1373,7 @@
       document.getElementById("importSaveBtn").addEventListener("click", () => {
         try {
           const parsed = JSON.parse(decodeURIComponent(escape(atob(document.getElementById("backupBox").value.trim()))));
-          if (typeof parsed.points === "number") { Object.assign(state, parsed); state.cosmetics = { owned: [], frame: "", dash: "", aura: "", ...(parsed.cosmetics || {}) }; updateUI(); saveState(); toast("✅ Restored!"); }
+          if (typeof parsed.points === "number") { Object.assign(state, parsed); state.cosmetics = { owned: [], frame: "", dash: "", aura: "", ...(parsed.cosmetics || {}) }; updateUI(); saveState(); syncToCloud(true); toast("✅ Restored!"); }
         } catch { toast("❌ Invalid code."); }
       });
 
@@ -1318,7 +1382,7 @@
       mBox.querySelectorAll(".quest-btn").forEach((b) => b.onclick = () => {
         const m = MISSIONS.find((x) => x.id === b.dataset.id);
         if (tg?.openLink) tg.openLink(m.url); else window.open(m.url, "_blank");
-        if (!state.quests[m.id]) { state.quests[m.id] = true; state.points += m.reward; toast(`🎯 +${m.reward.toLocaleString()} PTS!`); updateUI(); saveState(); syncToCloud(); }
+        if (!state.quests[m.id]) { state.quests[m.id] = true; state.points += m.reward; toast(`🎯 +${m.reward.toLocaleString()} PTS!`); updateUI(); saveState(); syncToCloud(true); }
       });
       document.getElementById("toggleOfficialBtn").addEventListener("click", function () {
         officialExpanded = !officialExpanded;
@@ -1430,7 +1494,7 @@
         fabDock.classList.remove("open");
         fabMain.textContent = "🧰 TOOLS";
         window.scrollTo({ top: 0, behavior: "instant" });
-        if (t === "raid" && !db && lbExpanded) renderLeaderboard(null);
+        if (t === "raid") { syncToCloud(true); if (lbExpanded) renderLeaderboard(null); }
       }));
 
       function renderV23UI() {
@@ -1589,7 +1653,7 @@
         }
         updateUI(); saveState();
       }, 1000);
-      setInterval(syncToCloud, 15000);
+      setInterval(() => syncToCloud(false), 15000);
       renderChat(); renderP2P([]); updateUI();
     })();
   </script>
