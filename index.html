@@ -93,7 +93,7 @@
 
     .live-bar { background: rgba(9, 17, 36, 0.92); border-bottom: 1px solid rgba(125,211,252,0.2); padding: 8px 16px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px; position: relative; z-index: 10; }
     .live-text { color: #6ee7b7; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .live-toggle { background: rgba(56,189,248,0.12); border: 1.5px solid var(--cyan); color: #e0f2fe; font-size: 12px; font-weight: 900; padding: 5px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; white-space: nowrap; }
+    .live-toggle { background: rgba(56,189,248,0.12); border: 1.5px solid var(--cyan); color: #e0f2fe; font-size: 12px; font-weight: 900; padding: 5px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; white-space: nowrap; transition: none; }
 
     main { flex: 1; padding: 14px 16px calc(126px + env(safe-area-inset-bottom, 0px)); max-width: 520px; width: 100%; margin: 0 auto; position: relative; z-index: 2; }
     .tab-page { display: none; }
@@ -150,7 +150,7 @@
     .chat-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-bottom: 9px; }
     .chat-tab { background: #101c36; border: 1.5px solid #2b426b; color: #cbd5e1; padding: 10px 6px; border-radius: 10px; font-size: 13px; font-weight: 900; cursor: pointer; font-family: inherit; }
     .chat-tab.active { background: rgba(56,189,248,0.18); border-color: var(--cyan); color: #e0f2fe; }
-    .chat-feed { height: 165px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: #060b18; border: 1.5px solid #1e3357; border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 9px; margin-bottom: 9px; transition: height 0.22s ease; }
+    .chat-feed { height: 165px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: #060b18; border: 1.5px solid #1e3357; border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 9px; margin-bottom: 9px; }
     .chat-feed.expanded { height: 340px; }
     .chat-msg { background: #11203d; border-left: 3.5px solid var(--cyan); padding: 8px 11px; border-radius: 8px; font-size: 13.5px; }
 
@@ -215,7 +215,7 @@
     .siah-stk-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .siah-stk-btn-outline { background: rgba(6, 12, 24, 0.8); color: #bae6fd; border: 1.5px solid var(--cyan); border-radius: 11px; padding: 11px; font-weight: 800; font-size: 13px; cursor: pointer; }
 
-    /* Unified Floating Dock: tersembunyi secara default, tampil di tab MINE saja */
+    /* Single-button Floating Dock (3 sub-tools hidden inside drawer) */
     #saih-fab-dock {
       display: none;
       position: fixed;
@@ -223,19 +223,39 @@
       bottom: calc(88px + env(safe-area-inset-bottom, 0px));
       z-index: 990;
       flex-direction: column;
-      align-items: stretch;
+      align-items: flex-end;
       gap: 7px;
-      padding: 8px;
-      border-radius: 18px;
-      background: rgba(6, 12, 26, 0.88);
-      border: 1.5px solid rgba(125, 211, 252, 0.42);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
     }
     body.tab-mine-active #saih-fab-dock { display: flex; }
     body.raid-active #saih-fab-dock { display: none !important; }
+    #saih-fab-main {
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 900;
+      font-size: 12.5px;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      font-family: inherit;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #ffffff;
+      border: 1.5px solid #e0f2fe;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      transition: none;
+    }
+    #saih-fab-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 16px;
+      background: rgba(6, 12, 26, 0.94);
+      border: 1.5px solid rgba(125, 211, 252, 0.48);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+    #saih-fab-dock.open #saih-fab-drawer { display: flex; }
     .saih-dock-btn {
-      border-radius: 12px;
+      border-radius: 11px;
       padding: 8px 12px;
       font-weight: 900;
       font-size: 12px;
@@ -244,24 +264,11 @@
       font-family: inherit;
       white-space: nowrap;
       text-align: center;
-      transition: transform 0.12s ease;
+      transition: none;
     }
-    .saih-dock-btn:active { transform: scale(0.95); }
-    #saih-v3-craft-fab {
-      background: linear-gradient(135deg, #34d399, #38bdf8);
-      color: #050814;
-      border: 1.5px solid #ffffff;
-    }
-    #saih-fusion-fab {
-      border: 1.5px solid #facc15;
-      background: linear-gradient(135deg, rgba(42,25,3,0.96), rgba(13,27,56,0.96));
-      color: #fef08a;
-    }
-    #saih-skins-fab {
-      border: 1.5px solid #38bdf8;
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #e0f2fe;
-    }
+    #saih-v3-craft-fab { background: linear-gradient(135deg, #34d399, #38bdf8); color: #050814; border: 1.5px solid #ffffff; }
+    #saih-fusion-fab { border: 1.5px solid #facc15; background: linear-gradient(135deg, rgba(42,25,3,0.96), rgba(13,27,56,0.96)); color: #fef08a; }
+    #saih-skins-fab { border: 1.5px solid #38bdf8; background: linear-gradient(135deg, #0f172a, #1e293b); color: #e0f2fe; }
 
     #saih-v3-craft-modal { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(4, 7, 18, 0.95); backdrop-filter: blur(8px); color: #e0f7ff; overflow-y: auto; padding: 16px; }
     .craft-box { max-width: 460px; margin: 0 auto 76px auto; border: 1.5px solid var(--cyan); background: #0a1226; border-radius: 16px; padding: 16px; }
@@ -292,8 +299,6 @@
     .saih-box-scroll { display: flex; flex-direction: column; gap: 7px; max-height: 205px; overflow-y: auto; }
     .saih-visual-card { border-radius: 14px; border: 1.5px solid #475569; background: rgba(8, 13, 28, 0.9); padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
     .saih-visual-card.selected { outline: 2px solid #ffffff; transform: scale(1.03); }
-    .saih-art-wrap { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,0.85); }
-    .saih-art-wrap svg { width: 42px; height: 42px; }
     .saih-tag-row { font-size: 11px; font-weight: 900; }
     .saih-pwr-row { font-size: 10px; font-weight: 800; color: #fde047; }
     .saih-op { display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #facc15; }
@@ -473,7 +478,13 @@
         <div class="bar-bg" style="margin-bottom:9px;"><div id="bossHpFill" class="bar-fill" style="background:linear-gradient(90deg,var(--red),var(--amber));"></div></div>
         <div style="font-size:13px;color:var(--muted);">Your Raid Damage: <b id="myBossDmg" style="color:#7dd3fc;">0</b></div>
       </div>
-      <div class="card"><h3>🛡️ SPACE SYNDICATE <span id="currentSquadLabel" style="color:#6ee7b7;font-size:13px;">NONE</span></h3><div id="squadGrid" class="squad-grid"></div></div>
+
+      <!-- Space Syndicate: hidden by default -->
+      <div class="card">
+        <h3>🛡️ SPACE SYNDICATE <span style="display:flex;align-items:center;gap:6px;"><span id="currentSquadLabel" style="color:#6ee7b7;font-size:13px;">NONE</span><button id="toggleSquadBtn" class="live-toggle" type="button">SHOW ▼</button></span></h3>
+        <div id="squadGrid" class="squad-grid" style="display:none;"></div>
+      </div>
+
       <div class="card">
         <h3>🏆 GLOBAL LIVE LEADERBOARD <span style="display:flex;align-items:center;gap:6px;"><span id="dbModeBadge" style="font-size:12px;color:#fde68a;">LOCAL SYNC</span><button id="toggleLbBtn" class="live-toggle" type="button">EXPAND ▼</button></span></h3>
         <div id="leaderboardList" class="expanded-list" style="display:none;"></div>
@@ -528,15 +539,25 @@
       </div>
       <div class="card"><h3>🧠 DAILY CYBER QUIZ <span id="quizStatusBadge" style="color:#fde68a;font-size:13px;">+40K PTS</span></h3><p id="quizQuestion">Loading question...</p><div id="quizOptions"></div></div>
       <div class="card"><h3>🤝 INVITE CREW ALLIES <span style="color:#6ee7b7;">+10,000 PTS</span></h3><button id="inviteBtn" class="btn btn-green" type="button">SHARE TELEGRAM INVITE</button></div>
-      <div class="card"><h3>📡 OFFICIAL $SAIH MISSIONS</h3><div id="missionList" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+
+      <!-- Official Missions: hidden by default -->
       <div class="card">
-        <h3>🚀 DAILY VOTING MISSION <span id="voteProgressLabel" style="color:#fde68a;">0/7 VOTED</span></h3>
-        <div class="vote-toolbar">
-          <button id="openNextVoteBtn" class="btn btn-amber" type="button">▶ OPEN NEXT VOTE</button>
-          <button id="claimVoteSweepBtn" class="btn btn-green" type="button">🎁 CLAIM SWEEP (+1.5)</button>
-        </div>
-        <div id="voteGrid" class="vote-grid"></div>
+        <h3>📡 OFFICIAL $SAIH MISSIONS <button id="toggleOfficialBtn" class="live-toggle" type="button">SHOW ▼</button></h3>
+        <div id="missionList" style="display:none;flex-direction:column;gap:8px;"></div>
       </div>
+
+      <!-- Daily Voting Mission: hidden by default -->
+      <div class="card">
+        <h3>🚀 DAILY VOTING MISSION <span style="display:flex;align-items:center;gap:6px;"><span id="voteProgressLabel" style="color:#fde68a;">0/7 VOTED</span><button id="toggleDailyVoteBtn" class="live-toggle" type="button">SHOW ▼</button></span></h3>
+        <div id="dailyVoteBody" style="display:none;">
+          <div class="vote-toolbar">
+            <button id="openNextVoteBtn" class="btn btn-amber" type="button">▶ OPEN NEXT VOTE</button>
+            <button id="claimVoteSweepBtn" class="btn btn-green" type="button">🎁 CLAIM SWEEP (+1.5)</button>
+          </div>
+          <div id="voteGrid" class="vote-grid"></div>
+        </div>
+      </div>
+
       <div class="card"><h3>🪙 $SAIH TOKEN CONTRACT</h3><p style="word-break:break-all;color:#7dd3fc;font-size:13px;">89CGycpYxvLy5FS1kit8NrhJ5WH1TB3hCk1zFE9apump</p><button id="copyCaBtn" class="btn btn-purple" type="button">COPY SOLANA CA</button></div>
     </section>
 
@@ -551,11 +572,14 @@
     <button class="nav-item" data-tab="earn" type="button"><span class="ico-nav">📡</span>EARN</button>
   </nav>
 
-  <!-- Unified Floating Dock (Hidden unless on MINE tab) -->
+  <!-- Single Floating Toggle Dock (all 3 tools hidden inside drawer) -->
   <div id="saih-fab-dock" role="group" aria-label="Quick Tools">
-    <button id="saih-v3-craft-fab" class="saih-dock-btn" onclick="SAIH_V3_CRAFT.toggleModal(true)" type="button">🛠️ RIG LAB</button>
-    <button id="saih-fusion-fab" class="saih-dock-btn" type="button">⚗️ FUSION</button>
-    <button id="saih-skins-fab" class="saih-dock-btn" type="button">🎨 SKINS</button>
+    <div id="saih-fab-drawer">
+      <button id="saih-v3-craft-fab" class="saih-dock-btn" onclick="SAIH_V3_CRAFT.toggleModal(true)" type="button">🛠️ RIG LAB</button>
+      <button id="saih-fusion-fab" class="saih-dock-btn" type="button">⚗️ FUSION</button>
+      <button id="saih-skins-fab" class="saih-dock-btn" type="button">🎨 SKINS</button>
+    </div>
+    <button id="saih-fab-main" type="button">🧰 TOOLS</button>
   </div>
 
   <!-- Rig Lab Modal -->
@@ -819,7 +843,7 @@
         return dailyOk && st.fightsUsed < MAX_BOSS_FIGHTS;
       };
 
-      let db = null, comboHits = 0, comboTimer = null, swapDir = "PTS_SAIH", curRoom = "global", liveHidden = false, lbExpanded = false, audioCtx = null, noiseBuffer = null;
+      let db = null, comboHits = 0, comboTimer = null, swapDir = "PTS_SAIH", curRoom = "global", liveHidden = false, lbExpanded = false, squadExpanded = false, officialExpanded = false, dailyVoteExpanded = false, tier2Expanded = false, audioCtx = null, noiseBuffer = null;
       let coreHeat = 0, blazzOverdrive = 0, isBlazzActive = false, cooldownUntil = 0;
       let firingRaidLock = false, weaponCooldownUntil = 0, extraCdUntil = 0;
       let activeV23Tab = "shop", activeShopCurr = "pts";
@@ -1141,27 +1165,38 @@
       const sqGrid = document.getElementById("squadGrid");
       sqGrid.innerHTML = SQUADS.map((s) => `<button class="squad-btn" data-s="${s}" type="button">${s}</button>`).join("");
       sqGrid.querySelectorAll(".squad-btn").forEach((b) => b.onclick = () => { state.squad = b.dataset.s; toast(`🛡️ Joined ${state.squad}`); updateUI(); saveState(); syncToCloud(); });
+      document.getElementById("toggleSquadBtn").addEventListener("click", function () {
+        squadExpanded = !squadExpanded;
+        sqGrid.style.display = squadExpanded ? "grid" : "none";
+        this.textContent = squadExpanded ? "HIDE ▲" : "SHOW ▼";
+      });
 
+      let cachedLbRows = null;
       function renderLeaderboard(rows) {
+        if (rows) cachedLbRows = rows;
+        const el = document.getElementById("leaderboardList");
+        if (!lbExpanded) { el.style.display = "none"; return; }
         const fallbackRows = Array.from({ length: 25 }, (_, i) => ({
           name: i === 0 ? "@SuperAIHacker" : `Node_${String(1000 + i * 37)}`,
           points: Math.max(50000, Math.round(3500000 * Math.pow(0.86, i))),
           squad: SQUADS[i % SQUADS.length],
           vip: i < 5
         }));
-        const list = (rows && rows.length ? rows : fallbackRows).slice(0, 25);
-        if (!rows || !rows.length) {
+        const src = cachedLbRows;
+        const list = (src && src.length ? src : fallbackRows).slice(0, 25);
+        if (!src || !src.length) {
           list.push({ name: playerName + " (YOU)", points: Math.floor(state.points), squad: state.squad, vip: state.isVip });
           list.sort((a, b) => b.points - a.points);
           list.splice(25);
         }
-        const el = document.getElementById("leaderboardList");
         el.innerHTML = list.map((r, i) => `<div class="lb-row"><span>#${i + 1} <b>${r.name}</b> ${r.vip ? "💎" : ""}</span><span style="color:#7dd3fc;font-weight:900;">${Number(r.points || 0).toLocaleString()}</span></div>`).join("");
-        el.style.display = lbExpanded ? "block" : "none";
+        el.style.display = "block";
       }
       document.getElementById("toggleLbBtn").addEventListener("click", function () {
         lbExpanded = !lbExpanded;
         this.textContent = lbExpanded ? "HIDE ▲" : "EXPAND ▼";
+        const el = document.getElementById("leaderboardList");
+        if (!lbExpanded) { el.style.display = "none"; return; }
         renderLeaderboard(null);
       });
 
@@ -1217,6 +1252,17 @@
         if (tg?.openLink) tg.openLink(m.url); else window.open(m.url, "_blank");
         if (!state.quests[m.id]) { state.quests[m.id] = true; state.points += m.reward; toast(`🎯 +${m.reward.toLocaleString()} PTS!`); updateUI(); saveState(); syncToCloud(); }
       });
+      document.getElementById("toggleOfficialBtn").addEventListener("click", function () {
+        officialExpanded = !officialExpanded;
+        mBox.style.display = officialExpanded ? "flex" : "none";
+        this.textContent = officialExpanded ? "HIDE ▲" : "SHOW ▼";
+      });
+      document.getElementById("toggleDailyVoteBtn").addEventListener("click", function () {
+        dailyVoteExpanded = !dailyVoteExpanded;
+        document.getElementById("dailyVoteBody").style.display = dailyVoteExpanded ? "block" : "none";
+        this.textContent = dailyVoteExpanded ? "HIDE ▲" : "SHOW ▼";
+      });
+
       document.getElementById("inviteBtn").addEventListener("click", () => {
         const url = "https://t.me/share/url?url=" + encodeURIComponent("https://t.me/SAIHGame_bot");
         if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
@@ -1299,6 +1345,14 @@
       document.getElementById("copyCaBtn").addEventListener("click", () => { navigator.clipboard?.writeText(SAIH_MINT).catch(() => {}); toast("📋 CA copied!"); });
       document.getElementById("toggleLiveBtn").addEventListener("click", function () { liveHidden = !liveHidden; document.getElementById("liveFeedText").style.visibility = liveHidden ? "hidden" : "visible"; this.textContent = liveHidden ? "OPEN" : "HIDE"; });
 
+      // Single floating dock toggle
+      const fabDock = document.getElementById("saih-fab-dock");
+      const fabMain = document.getElementById("saih-fab-main");
+      fabMain.addEventListener("click", () => {
+        const open = fabDock.classList.toggle("open");
+        fabMain.textContent = open ? "✕ HIDE" : "🧰 TOOLS";
+      });
+
       document.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click", () => {
         const t = b.dataset.tab;
         document.querySelectorAll(".nav-item").forEach((x) => x.classList.remove("active"));
@@ -1306,8 +1360,10 @@
         b.classList.add("active"); document.getElementById("tab-" + t).classList.add("active");
         document.body.classList.toggle("tab-mine-active", t === "mine");
         document.body.classList.toggle("raid-active", t === "raid");
+        fabDock.classList.remove("open");
+        fabMain.textContent = "🧰 TOOLS";
         window.scrollTo({ top: 0, behavior: "instant" });
-        if (t === "raid" && !db) renderLeaderboard(null);
+        if (t === "raid" && !db && lbExpanded) renderLeaderboard(null);
       }));
 
       function renderV23UI() {
@@ -1344,9 +1400,14 @@
             ` : ""}
             ${activeV23Tab === "raid" ? `
               <div class="v23-grid">${RAID_WEAPONS.map(w => `<div class="v23-item"><div><b>${w.name}</b><br><span style="color:var(--muted);">-${(w.dmg/1e6).toFixed(1)}M HP · +${(w.cashback/1e3).toFixed(0)}K PTS</span></div><button class="btn btn-purple v23-fire" data-wid="${w.id}" type="button">FIRE (${w.costSaih} $SAIH)</button></div>`).join("")}</div>
-              <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
-                <div style="color:#fda4af;font-size:13px;font-weight:900;">☢️ HEAVY ARSENAL TIER II (+10 WEAPONS)</div>
-                ${EXTRA_ARSENAL_ITEMS.map((wpn, i) => `<div class="task-item" style="border-color:rgba(251,113,133,0.4);"><div><b>${wpn.name}</b><br><span style="color:#fda4af;">${wpn.desc}</span></div><button class="live-toggle" style="border-color:var(--red);color:#fda4af;" onclick="fireExtraArsenalWeapon(${i})">FIRE (${wpn.cost.toLocaleString()})</button></div>`).join("")}
+              <div style="margin-top:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span style="color:#fda4af;font-size:13px;font-weight:900;">☢️ HEAVY ARSENAL TIER II (+10 WEAPONS)</span>
+                  <button id="toggleTier2Btn" class="live-toggle" type="button">${tier2Expanded ? "HIDE ▲" : "SHOW ▼"}</button>
+                </div>
+                <div id="tier2ArsenalList" style="display:${tier2Expanded ? "flex" : "none"};flex-direction:column;gap:8px;">
+                  ${EXTRA_ARSENAL_ITEMS.map((wpn, i) => `<div class="task-item" style="border-color:rgba(251,113,133,0.4);"><div><b>${wpn.name}</b><br><span style="color:#fda4af;">${wpn.desc}</span></div><button class="live-toggle" style="border-color:var(--red);color:#fda4af;" onclick="fireExtraArsenalWeapon(${i})">FIRE (${wpn.cost.toLocaleString()})</button></div>`).join("")}
+                </div>
               </div>
             ` : ""}
             ${activeV23Tab === "gacha" ? `<p>Pulls: <b>${state.gachaPulls}</b> • Cost: <b>5 $SAIH</b></p><button id="v23GachaBtn" class="btn btn-amber" type="button">🎲 QUANTUM PULL (5 $SAIH)</button>` : ""}
@@ -1355,6 +1416,8 @@
         `;
         host.querySelectorAll(".v23-tab").forEach(btn => btn.onclick = () => { activeV23Tab = btn.dataset.v23; renderV23UI(); });
         host.querySelectorAll(".shop-subtab").forEach(btn => btn.onclick = () => { activeShopCurr = btn.dataset.curr; renderV23UI(); });
+        const t2Btn = document.getElementById("toggleTier2Btn");
+        if (t2Btn) t2Btn.onclick = () => { tier2Expanded = !tier2Expanded; renderV23UI(); };
         host.querySelectorAll(".v23-buy-cos").forEach(btn => btn.onclick = () => {
           const curr = btn.dataset.curr, item = (ACCESSORY_SHOP[curr] || []).find(x => x.id === btn.dataset.id); if (!item) return;
           if (curr === "pts") { if (state.points < item.price) return toast("Not enough PTS!"); state.points -= item.price; }
@@ -1452,7 +1515,7 @@
         updateUI(); saveState();
       }, 1000);
       setInterval(syncToCloud, 15000);
-      renderChat(); renderLeaderboard(null); renderP2P([]); updateUI();
+      renderChat(); renderP2P([]); updateUI();
     })();
   </script>
 
@@ -1555,7 +1618,12 @@
         save();
       });
       return {
-        toggleModal(show) { document.getElementById("saih-v3-craft-modal").style.display = show ? "block" : "none"; if (show) render(); },
+        toggleModal(show) {
+          document.getElementById("saih-v3-craft-modal").style.display = show ? "block" : "none";
+          document.getElementById("saih-fab-dock")?.classList.remove("open");
+          const m = document.getElementById("saih-fab-main"); if (m) m.textContent = "🧰 TOOLS";
+          if (show) render();
+        },
         craft(id) { const r = RECIPES.find(x => x.id === id); if (!r || data.loot.chip < r.cost.chip || data.loot.key < r.cost.key || data.loot.core < r.cost.core) return log("Missing components!", true); data.loot.chip -= r.cost.chip; data.loot.key -= r.cost.key; data.loot.core -= r.cost.core; data.rigs[r.id] = (data.rigs[r.id] || 0) + 1; save(); render(); log(`Assembled ${r.name}!`); },
         salvageDrop() { if ((window.saihState?.points || 0) < 1500) return log("Need 1,500 PTS!", true); addPts(-1500); const roll = Math.random(); if (roll < 0.6) data.loot.chip += 2; else if (roll < 0.9) data.loot.key += 1; else data.loot.core += 1; save(); render(); log("Recovered debris!"); }
       };
@@ -1686,7 +1754,11 @@
       };
       freeDropBtn.onclick = () => { if (Date.now() - Number(localStorage.getItem(K_FREE_CD) || "0") < FREE_CD_MS) return updateFreeBtn(); localStorage.setItem(K_FREE_CD, String(Date.now())); const a = ARCHETYPES[Math.floor(Math.random() * ARCHETYPES.length)]; pool.push({ id: uid("d"), arch: a.key, art: a.key, tier: 1, rarity: "common", label: `${a.name} T1`, locked: false }); save(); render(); };
       starterBtn.onclick = () => { pool.push(...createStarterPack(4)); save(); render(); };
-      fab.onclick = () => { render(); overlay.classList.add("active"); };
+      fab.onclick = () => {
+        document.getElementById("saih-fab-dock")?.classList.remove("open");
+        const m = document.getElementById("saih-fab-main"); if (m) m.textContent = "🧰 TOOLS";
+        render(); overlay.classList.add("active");
+      };
       closeX.onclick = () => overlay.classList.remove("active");
       overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove("active"); };
       setInterval(updateFreeBtn, 15000);
@@ -1735,7 +1807,11 @@
         list.querySelectorAll("[data-equip]").forEach(btn => btn.onclick = () => { applySkin(getEquipped() === btn.dataset.equip ? "" : btn.dataset.equip); renderSkins(); });
       }
       const fab = document.getElementById("saih-skins-fab"), modal = document.getElementById("saih-skins-modal");
-      fab?.addEventListener("click", () => { renderSkins(); modal?.classList.add("open"); });
+      fab?.addEventListener("click", () => {
+        document.getElementById("saih-fab-dock")?.classList.remove("open");
+        const m = document.getElementById("saih-fab-main"); if (m) m.textContent = "🧰 TOOLS";
+        renderSkins(); modal?.classList.add("open");
+      });
       document.getElementById("saih-skins-close")?.addEventListener("click", () => modal?.classList.remove("open"));
       modal?.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
       const saved = getEquipped(); if (saved) applySkin(saved);
