@@ -460,12 +460,34 @@
     </section>
 
     <section id="tab-upgrade" class="tab-page">
-      <div class="card"><h3>🚀 LASER DRILL <span id="lvlTap">Lv. 1</span></h3><p>Increases base points earned per tap (+1 per level).</p><button id="upgTapBtn" class="btn" type="button">UPGRADE (100 PTS)</button></div>
-      <div class="card"><h3>🔋 FUSION BATTERY <span id="lvlEnergy">Lv. 1</span></h3><p>Increases maximum Orbital Energy capacity (+250 per level).</p><button id="upgEnergyBtn" class="btn" type="button">UPGRADE (150 PTS)</button></div>
-      <div class="card"><h3>❄️ CRYO RADIATOR <span id="lvlRegen">Lv. 1</span></h3><p>Increases energy regeneration speed (+1/sec per level).</p><button id="upgRegenBtn" class="btn" type="button">UPGRADE (200 PTS)</button></div>
-      <div class="card"><h3>🛰️ AUTO-DRONE DAEMON <span id="lvlAuto">Lv. 0</span></h3><p>Mines points automatically every second, including offline.</p><button id="upgAutoBtn" class="btn btn-green" type="button">UPGRADE (500 PTS)</button></div>
-      <div class="card"><h3>⛏️ $SAIH PASSIVE RIGS</h3><div id="rigList"></div></div>
-      <div class="card"><h3>🔥 HYBRID BLACK MARKET</h3><div id="hybridMarketList"></div></div>
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <b style="color:#7dd3fc;font-size:15px;">🧠 SKILL TREE &amp; CORE UPGRADES</b>
+          <div style="font-size:12.5px;color:var(--muted);">Unified Skill Tree, Drill, Battery, Radiator &amp; Drone Daemon</div>
+        </div>
+        <button id="toggleCoreUpgradesBtn" class="live-toggle" type="button">SHOW UPGRADES ▼</button>
+      </div>
+
+      <div id="coreUpgradesGroup" style="display:none;">
+        <div id="coreUpgradeCardsHost"></div>
+        <div class="card"><h3>🚀 LASER DRILL <span id="lvlTap">Lv. 1</span></h3><p>Increases base points earned per tap (+1 per level).</p><button id="upgTapBtn" class="btn" type="button">UPGRADE (100 PTS)</button></div>
+        <div class="card"><h3>🔋 FUSION BATTERY <span id="lvlEnergy">Lv. 1</span></h3><p>Increases maximum Orbital Energy capacity (+250 per level).</p><button id="upgEnergyBtn" class="btn" type="button">UPGRADE (150 PTS)</button></div>
+        <div class="card"><h3>❄️ CRYO RADIATOR <span id="lvlRegen">Lv. 1</span></h3><p>Increases energy regeneration speed (+1/sec per level).</p><button id="upgRegenBtn" class="btn" type="button">UPGRADE (200 PTS)</button></div>
+        <div class="card"><h3>🛰️ AUTO-DRONE DAEMON <span id="lvlAuto">Lv. 0</span></h3><p>Mines points automatically every second, including offline.</p><button id="upgAutoBtn" class="btn btn-green" type="button">UPGRADE (500 PTS)</button></div>
+      </div>
+
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <b style="color:#fde68a;font-size:15px;">⛏️ RIGS &amp; HYBRID BLACK MARKET</b>
+          <div style="font-size:12.5px;color:var(--muted);">$SAIH Passive Rigs (DEPLOY) &amp; Hybrid Black Market (BUY)</div>
+        </div>
+        <button id="toggleRigMarketBtn" class="live-toggle" type="button">SHOW RIGS &amp; MARKET ▼</button>
+      </div>
+
+      <div id="rigMarketGroup" style="display:none;">
+        <div class="card"><h3>⛏️ $SAIH PASSIVE RIGS</h3><div id="rigList"></div></div>
+        <div class="card"><h3>🔥 HYBRID BLACK MARKET</h3><div id="hybridMarketList"></div></div>
+      </div>
     </section>
 
     <section id="tab-raid" class="tab-page">
@@ -835,7 +857,7 @@
         return dailyOk && st.fightsUsed < MAX_BOSS_FIGHTS;
       };
 
-      let db = null, comboHits = 0, comboTimer = null, swapDir = "PTS_SAIH", curRoom = "global", liveHidden = false, lbExpanded = false, squadExpanded = false, officialExpanded = false, dailyVoteExpanded = false, tier2Expanded = false, cyberRigTier2Expanded = false, audioCtx = null, noiseBuffer = null;
+      let db = null, comboHits = 0, comboTimer = null, swapDir = "PTS_SAIH", curRoom = "global", liveHidden = false, lbExpanded = false, squadExpanded = false, officialExpanded = false, dailyVoteExpanded = false, tier2Expanded = false, cyberRigTier2Expanded = false, coreUpgradesExpanded = false, rigMarketExpanded = false, audioCtx = null, noiseBuffer = null;
       let coreHeat = 0, blazzOverdrive = 0, isBlazzActive = false, cooldownUntil = 0;
       let firingRaidLock = false, weaponCooldownUntil = 0, extraCdUntil = 0;
       let activeV23Tab = "shop", activeShopCurr = "pts";
@@ -1142,6 +1164,17 @@
       document.getElementById("expandChatBtn").addEventListener("click", function() { const f = document.getElementById("chatFeed"); f.classList.toggle("expanded"); this.textContent = f.classList.contains("expanded") ? "↕ COLLAPSE VIEW" : "↕ EXPAND VIEW (20+ CHATS)"; renderChat(); });
       document.getElementById("chatForm").addEventListener("submit", (e) => { e.preventDefault(); sendChatMessage(); });
       document.getElementById("chatSendBtn").addEventListener("click", (e) => { e.preventDefault(); sendChatMessage(); });
+
+      document.getElementById("toggleCoreUpgradesBtn").addEventListener("click", function () {
+        coreUpgradesExpanded = !coreUpgradesExpanded;
+        document.getElementById("coreUpgradesGroup").style.display = coreUpgradesExpanded ? "block" : "none";
+        this.textContent = coreUpgradesExpanded ? "HIDE ▲" : "SHOW UPGRADES ▼";
+      });
+      document.getElementById("toggleRigMarketBtn").addEventListener("click", function () {
+        rigMarketExpanded = !rigMarketExpanded;
+        document.getElementById("rigMarketGroup").style.display = rigMarketExpanded ? "block" : "none";
+        this.textContent = rigMarketExpanded ? "HIDE ▲" : "SHOW RIGS & MARKET ▼";
+      });
 
       const bindUpg = (id, key, base, label) => document.getElementById(id).addEventListener("click", () => {
         const c = costOf(base, state[key] + (key === "autoLvl" ? 1 : 0));
@@ -1581,16 +1614,14 @@
         return { tapMult: 1 + Math.max(0, (s.tap || 1) - 1) * 0.18, botPerSec: (s.bot || 0) * 6, critChance: Math.min(0.45, 0.05 + Math.max(0, (s.crit || 1) - 1) * 0.03) };
       }
       function renderSkillTree() {
-        const tabUpg = document.getElementById("tab-upgrade"); if (!tabUpg) return;
-        let host = document.getElementById("saih-v3-skilltree-box");
-        if (!host) { host = document.createElement("div"); host.id = "saih-v3-skilltree-box"; host.style.cssText = "background:linear-gradient(160deg,#0c1a33,#162b4f);border:1.5px solid #38bdf8;border-radius:18px;padding:16px;margin-bottom:13px;"; tabUpg.prepend(host); }
+        const host = document.getElementById("coreUpgradeCardsHost"); if (!host) return;
         const b = getSkillBonuses();
         const defs = [
           { key: "tap", icon: "⚡", name: "Quantum Tap Overdrive", desc: `Tap bonus x${b.tapMult.toFixed(2)}`, base: 5000 },
           { key: "bot", icon: "🤖", name: "Autonomous Cyber Miner", desc: `+${b.botPerSec} PTS/sec`, base: 12000 },
           { key: "crit", icon: "💥", name: "Hyper-Critical Matrix", desc: `Crit ${(b.critChance * 100).toFixed(0)}%`, base: 20000 }
         ];
-        host.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:10px;"><strong style="color:#7dd3fc;">🧠 UNIFIED SKILL TREE</strong><span style="color:#6ee7b7;font-weight:900;">CRITS: ${v3.telemetry.totalCrits}</span></div><div class="upg-v25-grid">${defs.map(d => { const lv = v3.skills[d.key] || 0, cost = Math.round(d.base * Math.pow(1.62, lv)); return `<div class="upg-v25-card"><div class="upg-v25-info"><h4>${d.icon} ${d.name} [LV.${lv}]</h4><p>${d.desc}</p></div><button class="upg-v25-btn" data-sk="${d.key}" data-cost="${cost}" type="button">UPGRADE<br>${cost.toLocaleString()} PTS</button></div>`; }).join("")}</div>`;
+        host.innerHTML = `<div class="card" style="background:linear-gradient(160deg,#0c1a33,#162b4f);border-color:#38bdf8;"><div style="display:flex;justify-content:space-between;margin-bottom:10px;"><strong style="color:#7dd3fc;">🧠 UNIFIED SKILL TREE</strong><span style="color:#6ee7b7;font-weight:900;">CRITS: ${v3.telemetry.totalCrits}</span></div><div class="upg-v25-grid">${defs.map(d => { const lv = v3.skills[d.key] || 0, cost = Math.round(d.base * Math.pow(1.62, lv)); return `<div class="upg-v25-card"><div class="upg-v25-info"><h4>${d.icon} ${d.name} [LV.${lv}]</h4><p>${d.desc}</p></div><button class="upg-v25-btn" data-sk="${d.key}" data-cost="${cost}" type="button">UPGRADE<br>${cost.toLocaleString()} PTS</button></div>`; }).join("")}</div></div>`;
         host.querySelectorAll(".upg-v25-btn").forEach(btn => btn.onclick = () => {
           const key = btn.dataset.sk, cost = +btn.dataset.cost, st = window.saihState;
           if (!st || st.points < cost) return alert("Not enough PTS.");
