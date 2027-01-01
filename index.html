@@ -6,33 +6,143 @@
   <title>SAIH Cyber Tap</title>
   <style>
     :root {
-      --bg-0: #050b14;
-      --bg-1: #0b192c;
+      --bg-0: #040913;
+      --bg-1: #0a182d;
+      --panel: rgba(12, 26, 48, 0.9);
+      --border: rgba(56, 248, 255, 0.25);
       --cyan: #22d3ee;
       --amber: #fbbf24;
+      --emerald: #34d399;
       --text: #e8fbff;
+      --muted: #94b8c9;
     }
+
+    * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
-      padding: 0;
-      background: radial-gradient(circle at top, var(--bg-1), var(--bg-0) 70%);
+      padding: 0 0 92px;
+      min-height: 100%;
+      background: radial-gradient(circle at top, var(--bg-1), var(--bg-0) 72%);
       color: var(--text);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       overscroll-behavior-y: none;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Prevent screen shake; animate only the tapped orb */
-    #orbPtsBtn,
-    #orbSaihBtn,
-    .saih-orb-btn {
+    .hidden { display: none !important; }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .brand { font-size: 18px; font-weight: 800; letter-spacing: 0.6px; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .badge {
+      border: 1px solid var(--border);
+      background: rgba(15, 34, 62, 0.85);
+      color: var(--cyan);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .stat-box {
+      background: rgba(5, 13, 27, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 8px 6px;
+    }
+
+    .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
+
+    .row-pills {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: rgba(10, 24, 44, 0.9);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(251, 191, 36, 0.14);
+    }
+
+    .orbs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 10px 0;
+    }
+
+    #orbPtsBtn, #orbSaihBtn, .saih-orb-btn {
       touch-action: manipulation;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
       will-change: transform;
+      border: 2px solid rgba(34, 211, 238, 0.55);
+      border-radius: 999px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      color: #fff;
+      font-weight: 800;
+      background: radial-gradient(circle at 30% 25%, #38bdf8, #0369a1 72%);
     }
+
+    #orbSaihBtn {
+      border-color: rgba(251, 191, 36, 0.7);
+      background: radial-gradient(circle at 30% 25%, #fde047, #b45309 75%);
+    }
+
+    .skin-neon #orbPtsBtn { box-shadow: 0 0 24px rgba(34, 211, 238, 0.65); }
+    .skin-solar #orbSaihBtn { box-shadow: 0 0 24px rgba(251, 191, 36, 0.75); }
 
     @keyframes saihOrbPulse {
       0% { transform: scale(1); }
@@ -40,11 +150,24 @@
       100% { transform: scale(1); }
     }
 
-    .saih-orb-hit {
-      animation: saihOrbPulse 95ms ease-out;
+    .saih-orb-hit { animation: saihOrbPulse 95ms ease-out; }
+
+    .oe-bar-wrap { margin-top: 6px; }
+    .oe-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+    .oe-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .oe-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #06b6d4, #34d399);
+      transition: width 0.15s ease;
     }
 
-    /* Orbital Energy Sink & Regen Bar */
     .oe-controls {
       display: flex;
       align-items: center;
@@ -54,21 +177,15 @@
       flex-wrap: wrap;
     }
 
-    .oe-status {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      color: #7dd3fc;
-    }
-
+    .oe-status { font-size: 11px; font-weight: 700; color: #7dd3fc; }
     .oe-actions { display: flex; gap: 6px; }
 
-    .oe-btn {
-      border: 1px solid rgba(56, 248, 255, 0.5);
+    .oe-btn, .action-btn {
+      border: 1px solid var(--border);
       background: rgba(14, 165, 233, 0.2);
-      color: #e0f9ff;
+      color: var(--text);
       border-radius: 999px;
-      padding: 5px 11px;
+      padding: 6px 12px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -80,12 +197,50 @@
       color: #fef3c7;
     }
 
-    /* Hide legacy scattered floating buttons */
-    #rigLabFab, #saih-skins-fab, #fusionFab, .saih-floating-btn {
-      display: none !important;
+    .swap-box { display: flex; gap: 8px; margin-top: 8px; }
+    .swap-input {
+      flex: 1;
+      background: rgba(4, 11, 22, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-weight: 700;
     }
 
-    /* Unified Collapsible Floating Tools Dock */
+    .status-toast {
+      font-size: 12px;
+      color: var(--emerald);
+      min-height: 18px;
+      margin-top: 6px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 900;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: rgba(5, 12, 24, 0.96);
+      border-top: 1px solid var(--border);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active { color: var(--cyan); }
+
+    #rigLabFab, #saih-skins-fab, #fusionFab, .saih-floating-btn { display: none !important; }
+
     .saih-dock {
       position: fixed;
       right: 12px;
@@ -99,38 +254,20 @@
     }
 
     .saih-dock.is-scrolling { opacity: 0.35; }
+    .saih-dock-items { display: flex; flex-direction: column; gap: 8px; }
 
-    .saih-dock-items {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transform-origin: bottom right;
-      transition: opacity 0.18s ease, transform 0.18s ease;
-    }
+    .saih-dock.is-collapsed .saih-dock-items { display: none; }
 
-    .saih-dock.is-collapsed .saih-dock-items {
-      opacity: 0;
-      transform: translateY(10px) scale(0.92);
-      pointer-events: none;
-      display: none;
-    }
-
-    .saih-dock-btn,
-    .saih-dock-toggle {
+    .saih-dock-btn, .saih-dock-toggle {
       border: 1px solid rgba(56, 248, 255, 0.45);
-      background: rgba(10, 22, 38, 0.92);
+      background: rgba(10, 22, 38, 0.94);
       color: #e8fbff;
-      backdrop-filter: blur(8px);
       border-radius: 999px;
       padding: 9px 14px;
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.4px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
       cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
     }
 
     .saih-dock-toggle {
@@ -138,174 +275,543 @@
       color: #04131d;
       border-color: transparent;
     }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(2, 6, 14, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #0c1b33;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
-  <div id="app">
-    <!-- Paste your existing game layout here (MINE, UPGRADE, RAID, VAULT, EARN, modals) -->
-
-    <!-- Orbital Energy Controls (English UI) -->
-    <div id="orbitalEnergyBar" class="oe-controls">
-      <span id="oeDrainStatus" class="oe-status">DRAIN: 12 OE/TAP</span>
-      <div class="oe-actions">
-        <button type="button" id="oePulseBtn" class="oe-btn">PULSE (-1200 OE)</button>
-        <button type="button" id="oeOverchargeBtn" class="oe-btn oe-btn-ghost">OVERCHARGE (+400 OE)</button>
+  <div id="app" class="app">
+    <div class="topbar">
+      <div class="brand">SAIH CYBER TAP</div>
+      <div class="badges">
+        <span class="badge">v5.2</span>
+        <span class="badge" id="vipBadge">VIP +25%</span>
       </div>
     </div>
+
+    <div class="card">
+      <div id="rankLabel" class="badge">RANK: SUPER AI OVERLORD</div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Cyber PTS</div>
+          <div class="stat-val" id="ptsVal">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Auto / hr</div>
+          <div class="stat-val" id="autoVal">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">$SAIH Core</div>
+          <div class="stat-val" id="saihVal">0.0000</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-pills" id="ocRow">
+        <button type="button" class="pill-btn active" data-oc="1">1x OC</button>
+        <button type="button" class="pill-btn" data-oc="2">2x OC</button>
+        <button type="button" class="pill-btn" data-oc="5">5x OC</button>
+        <button type="button" class="pill-btn" data-oc="10">10x OC</button>
+        <button type="button" class="pill-btn" id="blazzBtn">BLAZZ</button>
+      </div>
+      <div class="oe-bar-wrap">
+        <div class="oe-head">
+          <span>ORBITAL ENERGY</span>
+          <span id="oeText">3750 / 3750</span>
+        </div>
+        <div class="oe-track"><div class="oe-fill" id="oeFill"></div></div>
+        <div id="orbitalEnergyBar" class="oe-controls">
+          <span id="oeDrainStatus" class="oe-status">DRAIN: 12 OE/TAP</span>
+          <div class="oe-actions">
+            <button type="button" id="oePulseBtn" class="oe-btn">PULSE (-1200 OE)</button>
+            <button type="button" id="oeOverchargeBtn" class="oe-btn oe-btn-ghost">OVERCHARGE (+400 OE)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: MINE -->
+    <section id="tab-mine" class="tab-panel">
+      <div class="card">
+        <div id="comboLabel" class="oe-status">COMBO: 1.00x (0 HITS)</div>
+        <div class="orbs">
+          <button type="button" id="orbPtsBtn" class="saih-orb-btn">
+            <span>CYBER PTS</span>
+            <small>DRILL ASTEROID</small>
+          </button>
+          <button type="button" id="orbSaihBtn" class="saih-orb-btn">
+            <span>$SAIH CORE</span>
+            <small>EXTRACT ORE</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="oe-head">
+          <span>QUANTUM DEX SWAP</span>
+          <span id="swapFeeLabel">FEE: 350 OE</span>
+        </div>
+        <div class="swap-box">
+          <input type="number" id="swapAmountInput" class="swap-input" value="100000" min="1000" step="1000" />
+          <button type="button" id="executeSwapBtn" class="action-btn">EXECUTE SWAP</button>
+        </div>
+        <div id="statusToast" class="status-toast"></div>
+      </div>
+    </section>
+
+    <!-- TAB: UPGRADE -->
+    <section id="tab-upgrade" class="tab-panel hidden">
+      <div class="card">
+        <div class="list-row">
+          <div><strong>Tap Thruster</strong><br /><span id="tapLvlLabel">Lv. 1 (+Tap power)</span></div>
+          <button type="button" id="buyTapBtn" class="action-btn">UPGRADE</button>
+        </div>
+        <div class="list-row">
+          <div><strong>Auto Harvester</strong><br /><span id="autoLvlLabel">Lv. 1 (+Auto/hr)</span></div>
+          <button type="button" id="buyAutoBtn" class="action-btn">UPGRADE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: RAID -->
+    <section id="tab-raid" class="tab-panel hidden">
+      <div class="card">
+        <div class="oe-head">
+          <span>WORLD BOSS</span>
+          <span id="bossHpLabel">HP: 100000 / 100000</span>
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" id="attackBossBtn" class="action-btn">ATTACK BOSS (-250 OE)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: VAULT -->
+    <section id="tab-vault" class="tab-panel hidden">
+      <div class="card">
+        <div class="oe-head">
+          <span>STAKED $SAIH</span>
+          <span id="stakedLabel">0.0000</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button type="button" id="stakeBtn" class="action-btn">STAKE 100</button>
+          <button type="button" id="claimStakeBtn" class="action-btn">CLAIM REWARD</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: EARN -->
+    <section id="tab-earn" class="tab-panel hidden">
+      <div class="card">
+        <div class="list-row">
+          <div><strong>Daily Quantum Cipher</strong><br /><span>Claim bonus PTS</span></div>
+          <button type="button" id="claimCipherBtn" class="action-btn">CLAIM +25K</button>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <!-- Unified Collapsible Floating Dock (Ordered: RIG LAB -> FUSION -> SKINS) -->
+  <!-- Unified Collapsible Floating Dock -->
   <div id="saihDock" class="saih-dock is-collapsed" aria-label="Quick Tools">
     <div class="saih-dock-items">
       <button type="button" class="saih-dock-btn" data-open-tool="rig">RIG LAB</button>
       <button type="button" class="saih-dock-btn" data-open-tool="fusion">FUSION</button>
       <button type="button" class="saih-dock-btn" data-open-tool="skins">SKINS</button>
     </div>
-    <button type="button" id="saihDockToggle" class="saih-dock-toggle" aria-expanded="false">
-      TOOLS
-    </button>
+    <button type="button" id="saihDockToggle" class="saih-dock-toggle" aria-expanded="false">TOOLS</button>
   </div>
+
+  <!-- Modals -->
+  <div id="rigLabModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head"><strong>RIG LAB</strong><button type="button" class="action-btn" data-close-modal="rigLabModal">CLOSE</button></div>
+      <div class="list-row"><span>Energy Regen Core</span><button type="button" id="upgradeRegenBtn" class="action-btn">+5 OE/s</button></div>
+    </div>
+  </div>
+
+  <div id="fusionModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head"><strong>FUSION v5.2</strong><button type="button" class="action-btn" data-close-modal="fusionModal">CLOSE</button></div>
+      <div class="list-row"><span>T1 Core Drop</span><button type="button" id="freeDropBtn" class="action-btn">FREE T1</button></div>
+      <div class="list-row"><span id="fusionCountLabel">Cores: 0 | Locked: No</span><button type="button" id="toggleLockBtn" class="action-btn">LOCK</button></div>
+      <div class="list-row"><span>Fuse 3x Cores</span><button type="button" id="fuseBtn" class="action-btn">FUSE x3</button></div>
+      <div class="list-row"><span>Salvage 1 Core</span><button type="button" id="salvageBtn" class="action-btn">SALVAGE</button></div>
+    </div>
+  </div>
+
+  <div id="skinsModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head"><strong>SKINS v3.2</strong><button type="button" class="action-btn" data-close-modal="skinsModal">CLOSE</button></div>
+      <div class="list-row"><span>Default Orbit</span><button type="button" class="action-btn" data-skin="">EQUIP</button></div>
+      <div class="list-row"><span>Neon Cyan</span><button type="button" class="action-btn" data-skin="skin-neon">EQUIP</button></div>
+      <div class="list-row"><span>Solar Flare</span><button type="button" class="action-btn" data-skin="skin-solar">EQUIP</button></div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Main Navigation">
+    <button type="button" class="nav-btn active" data-tab="mine">MINE</button>
+    <button type="button" class="nav-btn" data-tab="upgrade">UPGRADE</button>
+    <button type="button" class="nav-btn" data-tab="raid">RAID</button>
+    <button type="button" class="nav-btn" data-tab="vault">VAULT</button>
+    <button type="button" class="nav-btn" data-tab="earn">EARN</button>
+  </nav>
+
   <script>
     (() => {
-      const OE_KEYS = ["orbitalEnergy", "energy", "oe", "currentEnergy"];
-      const MAX_KEYS = ["maxOrbitalEnergy", "maxEnergy", "maxOe"];
-      const REGEN_PER_SEC_RATE = 0.015; // 1.5% max OE / sec
+      const SAVE_KEY = "saih_cyber_tap_v52_state";
+      const FREE_CD_KEY = "saih_free_t1_cd";
+      const OE_REGEN_RATE = 0.015;
       const SWAP_OE_COST = 350;
       const PULSE_OE_COST = 1200;
+      const RAID_OE_COST = 250;
 
-      const getState = () => window.gameState || window.state || null;
+      const defaultState = () => ({
+        points: 0,
+        saih: 0,
+        staked: 0,
+        tapLevel: 1,
+        autoLevel: 1,
+        oc: 1,
+        blazzActive: false,
+        orbitalEnergy: 3750,
+        maxOrbitalEnergy: 3750,
+        oeRegenBonus: 0,
+        reactorHeat: 0,
+        comboHits: 0,
+        bossHp: 100000,
+        bossMaxHp: 100000,
+        cores: 1,
+        coreLocked: false,
+        skin: "",
+        cipherClaimedDay: ""
+      });
 
-      function findKey(state, keys, fallback) {
-        for (const k of keys) {
-          if (typeof state[k] === "number") return k;
+      const loadState = () => {
+        try {
+          const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+          return Object.assign(defaultState(), raw || {});
+        } catch (_) {
+          return defaultState();
         }
-        return fallback;
-      }
+      };
 
-      function readOE(state) {
-        const key = findKey(state, OE_KEYS, "orbitalEnergy");
-        if (typeof state[key] !== "number") state[key] = 3750;
-        return { key, val: state[key] };
-      }
+      const state = loadState();
+      window.gameState = state;
 
-      function readMaxOE(state) {
-        const key = findKey(state, MAX_KEYS, "maxOrbitalEnergy");
-        if (typeof state[key] !== "number") state[key] = 3750;
-        return state[key];
-      }
+      const toast = (msg) => {
+        const el = document.getElementById("statusToast");
+        if (el) el.textContent = msg;
+      };
 
-      function getTapCost(state) {
-        const oc = Number(state?.ocMultiplier || state?.oc || state?.overclock || 1);
-        const blazz = state?.blazzActive || state?.blazzOverdrive ? 1.5 : 1;
-        return Math.max(5, Math.round(12 * oc * blazz));
-      }
+      const saveState = () => {
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {}
+      };
 
-      function spendOE(state, amount) {
-        if (!state) return false;
-        const cur = readOE(state);
-        if (cur.val < amount) return false;
-        state[cur.key] = Math.max(0, cur.val - amount);
+      const getTapCost = () => Math.max(5, Math.round(12 * state.oc * (state.blazzActive ? 1.5 : 1)));
+      const getAutoPerHour = () => state.autoLevel * 25000 + state.cores * 5000;
+      const getTapPower = () => state.tapLevel * 120 + state.cores * 40;
+
+      const spendOE = (cost) => {
+        if (state.orbitalEnergy < cost) return false;
+        state.orbitalEnergy = Math.max(0, state.orbitalEnergy - cost);
         return true;
-      }
+      };
 
-      function applyRegen(state, dtSec) {
-        if (!state || dtSec <= 0) return;
-        if (state.blazzActive || state.blazzOverdrive) return;
-        const cur = readOE(state);
-        const max = readMaxOE(state);
-        if (cur.val >= max) return;
-        const rigBonus = Number(state.oeRegenBonus || 0);
-        state[cur.key] = Math.min(max, cur.val + (max * REGEN_PER_SEC_RATE + rigBonus) * dtSec);
-      }
+      const updateUI = () => {
+        document.body.className = state.skin || "";
+        document.getElementById("ptsVal").textContent = Math.floor(state.points).toLocaleString("en-US");
+        document.getElementById("autoVal").textContent = Math.floor(getAutoPerHour()).toLocaleString("en-US");
+        document.getElementById("saihVal").textContent = Number(state.saih).toFixed(4);
+        document.getElementById("oeText").textContent = `${Math.floor(state.orbitalEnergy)} / ${state.maxOrbitalEnergy}`;
+        document.getElementById("oeFill").style.width = `${Math.max(0, Math.min(100, (state.orbitalEnergy / state.maxOrbitalEnergy) * 100))}%`;
+        document.getElementById("oeDrainStatus").textContent = `DRAIN: ${getTapCost()} OE/TAP`;
+        document.getElementById("comboLabel").textContent = `COMBO: ${(1 + Math.min(2, state.comboHits * 0.02)).toFixed(2)}x (${state.comboHits} HITS)`;
+        document.getElementById("tapLvlLabel").textContent = `Lv. ${state.tapLevel} (+${getTapPower()} tap)`;
+        document.getElementById("autoLvlLabel").textContent = `Lv. ${state.autoLevel} (+${getAutoPerHour().toLocaleString("en-US")}/hr)`;
+        document.getElementById("bossHpLabel").textContent = `HP: ${Math.max(0, Math.floor(state.bossHp)).toLocaleString("en-US")} / ${state.bossMaxHp.toLocaleString("en-US")}`;
+        document.getElementById("stakedLabel").textContent = Number(state.staked).toFixed(4);
+        document.getElementById("fusionCountLabel").textContent = `Cores: ${state.cores} | Locked: ${state.coreLocked ? "Yes" : "No"}`;
+        document.getElementById("blazzBtn").classList.toggle("active", Boolean(state.blazzActive));
+        document.querySelectorAll("#ocRow .pill-btn[data-oc]").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.oc) === state.oc);
+        });
+      };
 
-      window.SAIH_OE = {
-        getTapCost,
-        spend: spendOE,
-        onOrbTap(state) {
-          const cost = getTapCost(state);
-          const ok = spendOE(state, cost);
-          return { ok, cost, powerFactor: ok ? 1 : 0.25 };
-        },
-        pulse(state) {
-          if (!spendOE(state, PULSE_OE_COST)) return false;
-          state.comboBoost = (state.comboBoost || 1) + 0.25;
-          state.reactorHeat = Math.min(100, (state.reactorHeat || 0) + 15);
-          return true;
-        },
-        overcharge(state) {
-          const cur = readOE(state);
-          const max = readMaxOE(state);
-          if ((state.reactorHeat || 0) < 25) return false;
-          state.reactorHeat = Math.max(0, (state.reactorHeat || 0) - 25);
-          state.blazzTimer = (state.blazzTimer || 0) + 10;
-          state[cur.key] = Math.min(max, cur.val + 400);
-          return true;
-        },
-        bindSwapButton(btn) {
-          if (!btn || btn.dataset.oeBound) return;
-          btn.dataset.oeBound = "1";
-          btn.addEventListener("click", (e) => {
-            const st = getState();
-            if (!st) return;
-            if (!spendOE(st, SWAP_OE_COST)) {
-              e.preventDefault();
-              e.stopImmediatePropagation();
-            }
-          }, true);
+      window.saihUpdateUI = updateUI;
+
+      const pulseOrb = (el) => {
+        el.classList.remove("saih-orb-hit");
+        void el.offsetWidth;
+        el.classList.add("saih-orb-hit");
+      };
+
+      let lastOrbHit = 0;
+      const handleTap = (kind, el) => {
+        const now = performance.now();
+        if (now - lastOrbHit >= 80) {
+          lastOrbHit = now;
+          pulseOrb(el);
         }
+        const ok = spendOE(getTapCost());
+        const factor = ok ? 1 : 0.25;
+        state.comboHits += 1;
+        const mult = (1 + Math.min(2, state.comboHits * 0.02)) * state.oc * factor;
+        if (kind === "pts") {
+          state.points += getTapPower() * mult;
+        } else {
+          state.saih += 0.015 * mult;
+        }
+        toast(ok ? "Orb harvested." : "Low Orbital Energy: 25% output.");
+        saveState();
+        updateUI();
       };
 
-      // Sync OE labels & actions
-      const statusEl = document.getElementById("oeDrainStatus");
-      const pulseBtn = document.getElementById("oePulseBtn");
-      const overBtn = document.getElementById("oeOverchargeBtn");
+      document.getElementById("orbPtsBtn").addEventListener("pointerdown", (e) => handleTap("pts", e.currentTarget), { passive: true });
+      document.getElementById("orbSaihBtn").addEventListener("pointerdown", (e) => handleTap("saih", e.currentTarget), { passive: true });
 
-      const syncOEStatus = () => {
-        const st = getState();
-        if (st && statusEl) statusEl.textContent = `DRAIN: ${getTapCost(st)} OE/TAP`;
+      document.querySelectorAll("#ocRow .pill-btn[data-oc]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.oc = Number(btn.dataset.oc);
+          saveState();
+          updateUI();
+        });
+      });
+
+      document.getElementById("blazzBtn").addEventListener("click", () => {
+        state.blazzActive = !state.blazzActive;
+        toast(state.blazzActive ? "Blazz Overdrive ON (+50% OE drain)." : "Blazz Overdrive OFF.");
+        saveState();
+        updateUI();
+      });
+
+      document.getElementById("oePulseBtn").addEventListener("click", () => {
+        if (!spendOE(PULSE_OE_COST)) return toast("Not enough Orbital Energy for PULSE.");
+        state.comboHits += 10;
+        state.points += getTapPower() * 25;
+        toast("Orbital Pulse triggered (-1200 OE).");
+        saveState();
+        updateUI();
+      });
+
+      document.getElementById("oeOverchargeBtn").addEventListener("click", () => {
+        state.orbitalEnergy = Math.min(state.maxOrbitalEnergy, state.orbitalEnergy + 400);
+        state.blazzActive = true;
+        toast("Overcharged +400 OE.");
+        saveState();
+        updateUI();
+      });
+
+      document.getElementById("executeSwapBtn").addEventListener("click", () => {
+        const amt = Math.max(0, Number(document.getElementById("swapAmountInput").value || 0));
+        if (!spendOE(SWAP_OE_COST)) return toast("Not enough Orbital Energy for swap.");
+        if (state.points < amt || amt <= 0) {
+          state.orbitalEnergy = Math.min(state.maxOrbitalEnergy, state.orbitalEnergy + SWAP_OE_COST);
+          return toast("Insufficient Cyber PTS.");
+        }
+        state.points -= amt;
+        state.saih += amt / 100000;
+        toast("Swap completed (-350 OE).");
+        saveState();
+        updateUI();
+      });
+
+      document.getElementById("buyTapBtn").addEventListener("click", () => {
+        const cost = state.tapLevel * 5000;
+        if (state.points < cost) return toast(`Need ${cost.toLocaleString("en-US")} PTS.`);
+        state.points -= cost;
+        state.tapLevel += 1;
+        saveState();
+        updateUI();
+      });
+
+      document.getElementById("buyAutoBtn").addEventListener("click", () => {
+        const cost = state.autoLevel * 8000;
+        if (state.points < cost) return toast(`Need ${cost.toLocaleString("en-US")} PTS.`);
+        state.points -= cost;
+        state.autoLevel += 1;
+        saveState();
+        updateUI();
+      });
+
+      document.getElementById("attackBossBtn").addEventListener("click", () => {
+        if (!spendOE(RAID_OE_COST)) return toast("Not enough Orbital Energy to attack.");
+        state.bossHp -= getTapPower() * 20;
+        if (state.bossHp <= 0) {
+          state.bossMaxHp = Math.round(state.bossMaxHp * 1.35);
+          state.bossHp = state.bossMaxHp;
+          state.saih += 5;
+          toast("Boss defeated! +5 $SAIH.");
+        }
+        saveState();
+        updateUI();
+      });
+
+      document.getElementById("stakeBtn").addEventListener("click", () => {
+        if (state.saih < 100) return toast("Need 100 $SAIH to stake.");
+        state.saih -= 100;
+        state.staked += 100;
+        saveState();
+        updateUI();
+      });
+
+      document.getElementById("claimStakeBtn").addEventListener("click", () => {
+        const reward = state.staked * 0.05;
+        state.saih += reward;
+        toast(`Claimed ${reward.toFixed(4)} $SAIH.`);
+        saveState();
+        updateUI();
+      });
+
+      document.getElementById("claimCipherBtn").addEventListener("click", () => {
+        const today = new Date().toISOString().slice(0, 10);
+        if (state.cipherClaimedDay === today) return toast("Daily Cipher already claimed.");
+        state.cipherClaimedDay = today;
+        state.points += 25000;
+        toast("Claimed +25,000 PTS.");
+        saveState();
+        updateUI();
+      });
+
+      document.getElementById("upgradeRegenBtn").addEventListener("click", () => {
+        state.oeRegenBonus += 5;
+        toast("Regen upgraded (+5 OE/s).");
+        saveState();
+      });
+
+      document.getElementById("freeDropBtn").addEventListener("click", () => {
+        const nextAt = Number(localStorage.getItem(FREE_CD_KEY) || 0);
+        if (Date.now() < nextAt) return toast("FREE T1 is on cooldown.");
+        localStorage.setItem(FREE_CD_KEY, String(Date.now() + 3600000));
+        state.cores += 1;
+        toast("Claimed 1x T1 Core.");
+        saveState();
+        updateUI();
+      });
+
+      document.getElementById("toggleLockBtn").addEventListener("click", () => {
+        state.coreLocked = !state.coreLocked;
+        saveState();
+        updateUI();
+      });
+
+      document.getElementById("fuseBtn").addEventListener("click", () => {
+        if (state.cores < 3) return toast("Need 3 cores to fuse.");
+        state.cores -= 2;
+        toast("Fused 3x cores into higher tier.");
+        saveState();
+        updateUI();
+      });
+
+      document.getElementById("salvageBtn").addEventListener("click", () => {
+        if (state.coreLocked) return toast("Core is locked.");
+        if (state.cores <= 0) return toast("No cores to salvage.");
+        state.cores -= 1;
+        state.points += 15000;
+        toast("Salvaged 1 core (+15,000 PTS).");
+        saveState();
+        updateUI();
+      });
+
+      document.querySelectorAll("#skinsModal [data-skin]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.skin = btn.dataset.skin;
+          saveState();
+          updateUI();
+        });
+      });
+
+      // Tabs & Modals
+      document.querySelectorAll(".bottom-nav .nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll(".bottom-nav .nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("hidden", p.id !== `tab-${tab}`));
+        });
+      });
+
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById(btn.dataset.closeModal)?.classList.add("hidden");
+        });
+      });
+
+      // Dock controller
+      const dock = document.getElementById("saihDock");
+      const dockToggle = document.getElementById("saihDockToggle");
+      const DOCK_KEY = "saih_dock_collapsed_v1";
+      let scrollTimer = null;
+
+      const setCollapsed = (collapsed) => {
+        dock.classList.toggle("is-collapsed", collapsed);
+        dockToggle.setAttribute("aria-expanded", String(!collapsed));
+        dockToggle.textContent = collapsed ? "TOOLS" : "HIDE";
+        try { localStorage.setItem(DOCK_KEY, collapsed ? "1" : "0"); } catch (_) {}
       };
 
-      pulseBtn?.addEventListener("click", () => {
-        const st = getState();
-        if (st && window.SAIH_OE.pulse(st)) window.saihUpdateUI?.();
+      setCollapsed(localStorage.getItem(DOCK_KEY) !== "0");
+      dockToggle.addEventListener("click", () => setCollapsed(!dock.classList.contains("is-collapsed")));
+
+      dock.querySelectorAll("[data-open-tool]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const map = { rig: "rigLabModal", fusion: "fusionModal", skins: "skinsModal" };
+          const id = map[btn.dataset.openTool];
+          if (id) document.getElementById(id)?.classList.remove("hidden");
+          setCollapsed(true);
+        });
       });
 
-      overBtn?.addEventListener("click", () => {
-        const st = getState();
-        if (st && window.SAIH_OE.overcharge(st)) window.saihUpdateUI?.();
-      });
+      window.addEventListener("scroll", () => {
+        dock.classList.add("is-scrolling");
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => dock.classList.remove("is-scrolling"), 450);
+      }, { passive: true });
 
-      // Background Orbital Energy regeneration loop
+      // Background auto-harvest & Orbital Energy regen
       let lastTs = Date.now();
-      const regenTick = () => {
-        const st = getState();
+      setInterval(() => {
         const now = Date.now();
-        const dtSec = Math.min(60, Math.max(0, (now - lastTs) / 1000));
+        const dt = Math.min(60, Math.max(0, (now - lastTs) / 1000));
         lastTs = now;
-        if (st) {
-          applyRegen(st, dtSec);
-          syncOEStatus();
-          window.saihUpdateUI?.();
+        state.points += (getAutoPerHour() / 3600) * dt;
+        if (!state.blazzActive && state.orbitalEnergy < state.maxOrbitalEnergy) {
+          state.orbitalEnergy = Math.min(state.maxOrbitalEnergy, state.orbitalEnergy + (state.maxOrbitalEnergy * OE_REGEN_RATE + state.oeRegenBonus) * dt);
         }
-      };
-      setInterval(regenTick, 1000);
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) regenTick();
-      });
+        saveState();
+        updateUI();
+      }, 1000);
 
-      // Anti-shake rapid-tap orb feedback & double-tap guard
-      let lastShakeAt = 0;
-      document.querySelectorAll("#orbPtsBtn, #orbSaihBtn, .saih-orb-btn").forEach((orb) => {
-        orb.addEventListener("pointerdown", () => {
-          const now = performance.now();
-          if (now - lastShakeAt < 80) return;
-          lastShakeAt = now;
-          orb.classList.remove("saih-orb-hit");
-          void orb.offsetWidth;
-          orb.classList.add("saih-orb-hit");
-        }, { passive: true });
-      });
-
+      // Guard accidental double-tap zoom
       let lastTouchEnd = 0;
       document.addEventListener("touchend", (e) => {
         const now = Date.now();
@@ -313,49 +819,7 @@
         lastTouchEnd = now;
       }, { passive: false });
 
-      // Unified collapsible dock controller
-      const dock = document.getElementById("saihDock");
-      const toggle = document.getElementById("saihDockToggle");
-      if (dock && toggle) {
-        const KEY = "saih_dock_collapsed_v1";
-        let scrollTimer = null;
-
-        const setCollapsed = (collapsed) => {
-          dock.classList.toggle("is-collapsed", collapsed);
-          toggle.setAttribute("aria-expanded", String(!collapsed));
-          toggle.textContent = collapsed ? "TOOLS" : "HIDE";
-          try { localStorage.setItem(KEY, collapsed ? "1" : "0"); } catch (_) {}
-        };
-
-        setCollapsed(localStorage.getItem(KEY) !== "0");
-
-        toggle.addEventListener("click", () => {
-          setCollapsed(!dock.classList.contains("is-collapsed"));
-        });
-
-        dock.querySelectorAll("[data-open-tool]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const tool = btn.dataset.openTool;
-            if (tool === "rig") {
-              document.getElementById("rigLabModal")?.classList.remove("hidden");
-              window.openRigLab?.();
-            } else if (tool === "fusion") {
-              document.getElementById("fusionModal")?.classList.remove("hidden");
-              window.openFusionModal?.();
-            } else if (tool === "skins") {
-              document.getElementById("skinsModal")?.classList.remove("hidden");
-              window.openSkinsModal?.();
-            }
-            setCollapsed(true);
-          });
-        });
-
-        window.addEventListener("scroll", () => {
-          dock.classList.add("is-scrolling");
-          clearTimeout(scrollTimer);
-          scrollTimer = setTimeout(() => dock.classList.remove("is-scrolling"), 450);
-        }, { passive: true });
-      }
+      updateUI();
     })();
   </script>
 </body>
