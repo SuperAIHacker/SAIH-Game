@@ -1954,5 +1954,240 @@
       const saved = getEquipped(); if (saved) applySkin(saved);
     })();
   </script>
+<script>
+(() => {
+  const ARSENAL_CONFIG = {
+    emp: { id: "emp", name: "EMP Blast", costSaih: 1, damage: 1_200_000, bonusPts: 120_000 },
+    railgun: { id: "railgun", name: "Plasma Railgun", costSaih: 3, damage: 4_000_000, bonusPts: 400_000 },
+    orbital: { id: "orbital", name: "Orbital Strike", costSaih: 8, damage: 12_000_000, bonusPts: 1_200_000 }
+  };
+
+  function getGameStore() {
+    if (typeof window.state === "object" && window.state) return window.state;
+    if (typeof window.gameState === "object" && window.gameState) return window.gameState;
+    window.state = {};
+    return window.state;
+  }
+
+  function ensureBossState(s) {
+    if (!s.boss || typeof s.boss !== "object") {
+      s.boss = {
+        name: "QUANTUM LEVIATHAN",
+        level: Number(s.bossLevel || 2),
+        maxHp: Number(s.bossMaxHp || 15_000_000),
+        hp: Number(s.bossHp ?? s.bossMaxHp ?? 15_000_000)
+      };
+    }
+    if (typeof s.boss.maxHp !== "number" || s.boss.maxHp <= 0) s.boss.maxHp = 15_000_000;
+    if (typeof s.boss.hp !== "number") s.boss.hp = s.boss.maxHp;
+    if (typeof s.boss.level !== "number" || s.boss.level <= 0) s.boss.level = 2;
+    if (typeof s.raidDamage !== "number") s.raidDamage = Number(s.totalRaidDamage || 0);
+    if (typeof s.bossKills !== "number") s.bossKills = Number(s.kills || 1);
+    return s.boss;
+  }
+
+  function getSaihBalance(s) {
+    for (const k of ["saih", "saihBalance", "tokenSaih", "balanceSaih"]) {
+      if (typeof s[k] === "number") return s[k];
+    }
+    return 0;
+  }
+
+  function setSaihBalance(s, nextVal) {
+    const val = Math.max(0, Number(nextVal) || 0);
+    let updated = false;
+    for (const k of ["saih", "saihBalance", "tokenSaih", "balanceSaih"]) {
+      if (typeof s[k] === "number") {
+        s[k] = val;
+        updated = true;
+      }
+    }
+    if (!updated) s.saih = val;
+  }
+
+  function resolveWeapon(weaponKeyOrObj) {
+    if (weaponKeyOrObj && typeof weaponKeyOrObj === "object") {
+      const k = String(weaponKeyOrObj.id || weaponKeyOrObj.key || "").toLowerCase();
+      if (ARSENAL_CONFIG[k]) return ARSENAL_CONFIG[k];
+      return {
+        id: k || "custom",
+        name: weaponKeyOrObj.name || "Arsenal Weapon",
+        costSaih: Number(weaponKeyOrObj.costSaih ?? weaponKeyOrObj.cost ?? 1),
+        damage: Number(weaponKeyOrObj.damage ?? weaponKeyOrObj.dmg ?? 1_200_000),
+        bonusPts: Number(weaponKeyOrObj.bonusPts ?? weaponKeyOrObj.pts ?? 120_000)
+      };
+    }
+    const raw = String(weaponKeyOrObj || "").toLowerCase();
+    if (raw.includes("rail") || raw.includes("plasma")) return ARSENAL_CONFIG.railgun;
+    if (raw.includes("orbital") || raw.includes("strike")) return ARSENAL_CONFIG.orbital;
+    return ARSENAL_CONFIG.emp;
+  }
+
+  // Cegah listener Firebase menimpa HP boss dengan nilai lama saat tembakan baru masuk
+  window.__saihLastBossMutationAt = 0;
+
+  window.fireRaidWeapon = async function fireRaidWeapon(weaponKeyOrObj) {
+    const s = getGameStore();
+    const boss = ensureBossState(s);
+    const weapon = resolveWeapon(weaponKeyOrObj);
+
+    const balance = getSaihBalance(s);
+    if (balance < weapon.costSaih) {
+      if (typeof window.showToast === "function") {
+        window.showToast(`Saldo $SAIH kurang (butuh ${weapon.costSaih} $SAIH)`);
+      }
+      return false;
+    }
+
+    // Potong $SAIH, tambah PTS & Raid Damage
+    setSaihBalance(s, balance - weapon.costSaih);
+    s.pts = Number(s.pts || 0) + weapon.bonusPts;
+    s.raidDamage = Number(s.raidDamage || 0) + weapon.damage;
+    s.totalRaidDamage = s.raidDamage;
+
+    // Kurangi HP Boss (tidak diblokir oleh fightsLeft === 0 karena ini Arsenal berbayar)
+    let remainingHp = Number(boss.hp) - weapon.damage;
+    let defeated = false;
+
+    if (remainingHp <= 0) {
+      defeated = true;
+      s.bossKills = Number(s.bossKills || 0) + 1;
+      boss.level = Number(boss.level || 1) + 1;
+      boss.maxHp = Math.round(Number(boss.maxHp || 15_000_000) * 1.5);
+      boss.hp = boss.maxHp;
+    } else {
+      boss.hp = remainingHp;
+    }
+
+    // Sinkronkan alias field lama agar semua modul membaca angka yang sama
+    s.bossHp = boss.hp;
+    s.bossMaxHp = boss.maxHp;
+    s.bossLevel = boss.level;
+    window.__saihLastBossMutationAt = Date.now();
+
+    if (typeof window.saveGame === "function") {
+      try { window.saveGame(); } catch (_) {}
+    }
+
+    // Sync ke Firebase / Cloud bila fungsi tersedia
+    if (typeof window.syncRaidToCloud === "function") {
+      try { await window.syncRaidToCloud({ boss, raidDamage: s.raidDamage, kills: s.bossKills }); } catch (_) {}
+    } else if (typeof window.syncToCloud === "function") {
+      try { await window.syncToCloud(true); } catch (_) {}
+    }
+
+    window.renderRaid();
+
+    if (typeof window.showToast === "function") {
+      window.showToast(
+        defeated
+          ? `${weapon.name} KO! Boss naik ke Lv.${boss.level}`
+          : `${weapon.name}: -${weapon.damage.toLocaleString()} HP & +${weapon.damage.toLocaleString()} Raid DMG`
+      );
+    }
+    return true;
+  };
+
+  window.renderRaid = function renderRaid() {
+    const s = getGameStore();
+    const boss = ensureBossState(s);
+    const fmt = (n) => Number(n || 0).toLocaleString("en-US");
+
+    // Update teks Boss HP (cari elemen yang cocok di tab RAID)
+    const hpTextSelectors = [
+      "#boss-hp-text",
+      "[data-boss-hp]",
+      ".boss-hp-value"
+    ];
+    let updatedHpNode = false;
+    for (const sel of hpTextSelectors) {
+      const el = document.querySelector(sel);
+      if (el) {
+        el.textContent = `${fmt(boss.hp)} / ${fmt(boss.maxHp)}`;
+        updatedHpNode = true;
+      }
+    }
+    if (!updatedHpNode) {
+      // Fallback: cari node teks yang memuat " / " di dekat label "BOSS HP"
+      document.querySelectorAll("div, span, p").forEach((el) => {
+        if (el.children.length === 0 && /^\s*[\d,]+\s*\/\s*[\d,]+\s*$/.test(el.textContent || "")) {
+          el.textContent = `${fmt(boss.hp)} / ${fmt(boss.maxHp)}`;
+        }
+      });
+    }
+
+    // Update progress bar HP Boss
+    const pct = Math.max(0, Math.min(100, (boss.hp / boss.maxHp) * 100));
+    document.querySelectorAll("#boss-hp-bar, .boss-hp-fill, [data-boss-bar]").forEach((bar) => {
+      bar.style.width = `${pct}%`;
+    });
+
+    // Update Level Boss
+    document.querySelectorAll("#boss-level, [data-boss-level]").forEach((el) => {
+      el.textContent = `Lv. ${boss.level} (+50% HP)`;
+    });
+
+    // Update Your Raid Damage
+    const raidDmgSelectors = ["#raid-damage", "#your-raid-damage", "[data-raid-damage]"];
+    let updatedDmgNode = false;
+    for (const sel of raidDmgSelectors) {
+      const el = document.querySelector(sel);
+      if (el) {
+        el.textContent = fmt(s.raidDamage);
+        updatedDmgNode = true;
+      }
+    }
+    if (!updatedDmgNode) {
+      document.querySelectorAll("div, span, p").forEach((el) => {
+        if (el.children.length === 0 && /Your Raid Damage:/i.test(el.textContent || "")) {
+          el.textContent = `Your Raid Damage: ${fmt(s.raidDamage)}`;
+        }
+      });
+    }
+
+    // Update KILLS counter di QUANTUM v3.2 MODULE
+    document.querySelectorAll("#arsenal-kills, [data-arsenal-kills]").forEach((el) => {
+      el.textContent = `KILLS: ${Number(s.bossKills || 0)}`;
+    });
+    document.querySelectorAll("div, span, p").forEach((el) => {
+      if (el.children.length === 0 && /^KILLS:\s*\d+$/i.test((el.textContent || "").trim())) {
+        el.textContent = `KILLS: ${Number(s.bossKills || 0)}`;
+      }
+    });
+
+    // Update saldo $SAIH & PTS bila ada elemennya
+    const saih = getSaihBalance(s);
+    document.querySelectorAll("#saih-balance, [data-saih-balance]").forEach((el) => {
+      el.textContent = fmt(saih);
+    });
+    document.querySelectorAll("#pts-balance, [data-pts-balance]").forEach((el) => {
+      el.textContent = fmt(s.pts || 0);
+    });
+  };
+
+  // Delegasi klik aman untuk tombol FIRE di ARSENAL jika onclick lama belum terhubung
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const label = (btn.textContent || "").toUpperCase();
+    if (!label.includes("FIRE")) return;
+    if (btn.dataset.saihBound === "1") return;
+
+    const card = btn.closest("div");
+    const cardText = (card ? card.textContent : "").toLowerCase();
+    let key = "emp";
+    if (cardText.includes("railgun") || label.includes("3 $SAIH")) key = "railgun";
+    else if (cardText.includes("orbital") || label.includes("8 $SAIH")) key = "orbital";
+
+    // Jika tombol sudah punya handler inline, biarkan handler inline memanggil fireRaidWeapon;
+    // kalau tidak punya onclick, jalankan langsung.
+    if (!btn.getAttribute("onclick")) {
+      e.preventDefault();
+      window.fireRaidWeapon(key);
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
