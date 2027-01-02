@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAIH Cyber Rig Lab (Standalone Demo)</title>
+  <style>
+    :root {
+      --bg: #070914;
+      --panel: #10162c;
+      --panel-2: #172042;
+      --neon: #00f5ff;
+      --neon-pink: #ff2e93;
+      --gold: #ffd43b;
+      --text: #f4f7ff;
+      --muted: #9fb0d9;
+      --border: rgba(0, 245, 255, 0.28);
+    }
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #171f47 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: var(--neon);
+    }
+    .badge {
+      font-size: 14px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 46, 147, 0.16);
+      border: 1px solid var(--neon-pink);
+      color: #ff8dc2;
+      white-space: nowrap;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .stat-label { font-size: 14px; color: var(--muted); }
+    .stat-val { font-size: 26px; font-weight: 900; color: var(--gold); margin-top: 2px; }
+    .core-box {
+      background: linear-gradient(180deg, var(--panel-2), var(--panel));
+      border: 2px solid var(--neon);
+      border-radius: 20px;
+      padding: 20px 14px;
+      text-align: center;
+      box-shadow: 0 0 28px rgba(0, 245, 255, 0.16);
+    }
+    .core-btn {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      border: 4px solid var(--gold);
+      background: radial-gradient(circle at 35% 30%, #fff3a1, #ff9f1c 55%, #5c164e 100%);
+      color: #090b16;
+      font-size: 48px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 0 32px rgba(255, 212, 59, 0.45);
+      transition: transform 0.08s ease;
+    }
+    .core-btn:active { transform: scale(0.92); }
+    .core-sub { margin-top: 12px; font-size: 16px; color: var(--muted); }
+    .grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .crew-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .crew-left { display: flex; align-items: center; gap: 12px; }
+    .crew-icon {
+      font-size: 40px;
+      width: 60px;
+      height: 60px;
+      display: grid;
+      place-items: center;
+      background: var(--panel-2);
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .crew-name { font-size: 20px; font-weight: 800; }
+    .crew-meta { font-size: 14px; color: var(--muted); }
+    .buy-btn {
+      font-size: 16px;
+      font-weight: 800;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--neon);
+      color: #050814;
+      cursor: pointer;
+      min-width: 128px;
+    }
+    .buy-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ghost-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .note {
+      font-size: 13px;
+      color: var(--muted);
+      background: rgba(255,255,255,0.03);
+      border-radius: 12px;
+      padding: 12px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title">SAIH RIG LAB</div>
+      <div class="badge">DEMO MANDIRI</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">DEMO PTS</div>
+        <div class="stat-val" id="ptsDisplay">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">HASHRATE</div>
+        <div class="stat-val" id="hashDisplay">0 H/s</div>
+      </div>
+    </div>
+
+    <div class="core-box">
+      <button class="core-btn" id="tapCore" aria-label="Tap Quantum Core">⚡</button>
+      <div class="core-sub">
+        Tap/klik inti untuk uji <b>PTS</b> &amp; efek kru • <span id="crewCount">0</span> unit aktif
+      </div>
+    </div>
+
+    <div class="grid" id="crewList"></div>
+
+    <div class="actions">
+      <button class="ghost-btn" id="resetBtn">Reset Demo</button>
+    </div>
+
+    <div class="note">
+      Mode uji coba mandiri: memakai kunci <code>saih_rig_standalone_v1</code> agar tidak menimpa data utama SAIH Cyber Tap. Tidak ada fitur withdraw langsung dari klien.
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'saih_rig_standalone_v1';
+    const CREWS = [
+      { id: 'scout', name: 'Scout Bot', icon: '🛸', baseCost: 150, rate: 5, ttlSec: 8 * 3600 },
+      { id: 'drill', name: 'Plasma Rig', icon: '🤖', baseCost: 1200, rate: 35, ttlSec: 24 * 3600 },
+      { id: 'core', name: 'Quantum Titan', icon: '🛰️', baseCost: 8500, rate: 220, ttlSec: null }
+    ];
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        return {
+          pts: Number(raw.pts) || 0,
+          units: Array.isArray(raw.units) ? raw.units : []
+        };
+      } catch {
+        return { pts: 0, units: [] };
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function purgeExpired(nowSec) {
+      state.units = state.units.filter(u => u.expiresAt === null || u.expiresAt > nowSec);
+    }
+
+    function getHashrate() {
+      return state.units.reduce((sum, u) => sum + u.rate, 0);
+    }
+
+    function formatRate(h) {
+      if (h >= 1e6) return (h / 1e6).toFixed(2) + ' MH/s';
+      if (h >= 1e3) return (h / 1e3).toFixed(2) + ' KH/s';
+      return h + ' H/s';
+    }
+
+    function render() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      purgeExpired(nowSec);
+
+      document.getElementById('ptsDisplay').textContent = Math.floor(state.pts).toLocaleString('id-ID');
+      document.getElementById('hashDisplay').textContent = formatRate(getHashrate());
+      document.getElementById('crewCount').textContent = state.units.length;
+
+      const list = document.getElementById('crewList');
+      list.innerHTML = '';
+
+      for (const crew of CREWS) {
+        const owned = state.units.filter(u => u.id === crew.id).length;
+        const cost = Math.round(crew.baseCost * Math.pow(1.35, owned));
+        const durLabel = crew.ttlSec ? `Durasi ${Math.round(crew.ttlSec / 3600)} jam` : 'Permanen';
+
+        const card = document.createElement('div');
+        card.className = 'crew-card';
+        card.innerHTML = `
+          <div class="crew-left">
+            <div class="crew-icon">${crew.icon}</div>
+            <div>
+              <div class="crew-name">${crew.name} <span style="color:var(--neon)">x${owned}</span></div>
+              <div class="crew-meta">+${crew.rate} H/s • ${durLabel}</div>
+            </div>
+          </div>
+          <button class="buy-btn" ${state.pts < cost ? 'disabled' : ''}>
+            Deploy (${cost.toLocaleString('id-ID')})
+          </button>
+        `;
+        card.querySelector('button').addEventListener('click', () => {
+          if (state.pts < cost) return;
+          state.pts -= cost;
+          state.units.push({
+            id: crew.id,
+            rate: crew.rate,
+            expiresAt: crew.ttlSec ? nowSec + crew.ttlSec : null
+          });
+          saveState();
+          render();
+        });
+        list.appendChild(card);
+      }
+    }
+
+    document.getElementById('tapCore').addEventListener('click', () => {
+      const tapPower = 15 + Math.floor(getHashrate() * 0.05);
+      state.pts += tapPower;
+      saveState();
+      render();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state = { pts: 0, units: [] };
+      saveState();
+      render();
+    });
+
+    setInterval(() => {
+      const rate = getHashrate();
+      if (rate > 0) {
+        state.pts += rate * 0.25;
+        saveState();
+      }
+      render();
+    }, 1000);
+
+    render();
+  </script>
+</body>
+</html>
