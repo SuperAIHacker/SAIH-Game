@@ -689,6 +689,7 @@
       const BOSS_HP_MULT = 1.5;
       const BOSS_CYCLE_MS = 6 * 60 * 60 * 1000;
       const MAX_BOSS_FIGHTS = 3;
+      const MAX_RAID_MULT = 1.5;
       const todayKey = new Date().toISOString().slice(0, 10);
 
       const DIFFICULTIES = {
@@ -827,7 +828,6 @@
           merged.bossHp = Math.max(0, Math.min(curMax, Number(merged.bossHp) || curMax));
           merged.bossDmg = Math.max(0, Number(merged.bossDmg) || 0);
 
-          // Opsional one-time recovery floor jika user menyetel localStorage.setItem("SAIH_PTS_FLOOR_V32", "45000000")
           const floor = Number(localStorage.getItem("SAIH_PTS_FLOOR_V32") || "0");
           if (Number.isFinite(floor) && floor > 0 && Number(merged.points || 0) < floor) {
             merged.points = floor;
@@ -970,6 +970,7 @@
       const globalMult = () => (1 + state.shards * 0.25) * (state.isVip ? 1.25 : 1) * relicMult() * diffCfg().mult * (isBlazzActive ? 2.0 : 1.0);
       const comboMult = () => Math.min(3, 1 + Math.floor(comboHits / 8) * 0.25);
       const getFusionBonus = () => window.SAIH_FUSION_BONUS || { pwr: 0, tapBonus: 0, autoHrBonus: 0, raidMult: 1 };
+      const getEffectiveRaidMult = () => Math.min(MAX_RAID_MULT, Math.max(1, Number(getFusionBonus().raidMult) || 1));
       const tapGain = () => Math.max(1, Math.floor((state.tapLvl + (state.extraTapBonus || 0)) * state.overclock * globalMult() * comboMult())) + (getFusionBonus().tapBonus || 0);
       const rigRate = () => RIGS.reduce((s, r, i) => s + (state.rigs[i] || 0) * r.rate, 0) * relicMult();
       const extAutoRate = () => EXTRA_SHOP_ITEMS.reduce((s, it) => it.type === "auto" ? s + (state.extLevels[it.id] || 0) * it.value : s, 0);
@@ -991,15 +992,19 @@
 
       function applyBossDamage(rawDmg, pushCloud, countSlot = false) {
         const dmg = Math.max(0, Math.floor(Number(rawDmg) || 0));
-        if (!dmg) return;
+        if (!dmg) return 0;
         if (countSlot) {
-          if (!window.canAttackCurrentBoss("quantum_leviathan")) return toast("⚠️ Boss fight limit reached (3/3 per 6h cycle).");
+          if (!window.canAttackCurrentBoss("quantum_leviathan")) {
+            toast("⚠️ Boss fight limit reached (3/3 per 6h cycle).");
+            return 0;
+          }
           consumeBossFightSlot();
         }
-        state.bossDmg = Math.max(0, Number(state.bossDmg) || 0) + dmg;
         const curMax = getScaledBossMaxHp(state.bossKills);
         const curHp = Math.max(0, Math.min(curMax, Number(state.bossHp) || curMax));
-        const nextHp = curHp - dmg;
+        const actualDmg = Math.min(curHp, dmg);
+        state.bossDmg = Math.max(0, Number(state.bossDmg) || 0) + actualDmg;
+        const nextHp = curHp - actualDmg;
         lastBossPushAt = Date.now();
         if (nextHp <= 0) {
           state.points += 750000; state.shards += 1; state.bossKills = (state.bossKills || 0) + 1;
@@ -1010,8 +1015,14 @@
           if (pushCloud && db) db.ref("worldBoss/hp").set(nextMaxHp).catch(() => {});
         } else {
           state.bossHp = nextHp;
-          if (pushCloud && db) db.ref("worldBoss/hp").transaction((curr) => Math.max(0, (Number(curr) || curMax) - dmg)).catch(() => {});
+          if (pushCloud && db) {
+            db.ref("worldBoss/hp").transaction((curr) => {
+              const base = Number.isFinite(Number(curr)) ? Number(curr) : curHp;
+              return Math.max(0, base - actualDmg);
+            }).catch(() => {});
+          }
         }
+        return actualDmg;
       }
 
       function fireRaidWeapon(weaponId) {
@@ -1023,13 +1034,13 @@
         if (state.saihBalance < w.costSaih) return toast(`💎 Need ${w.costSaih} $SAIH!`);
         firingRaidLock = true; weaponCooldownUntil = now + w.cdMs;
         try {
-          const raidMult = getFusionBonus().raidMult || 1;
+          const raidMult = getEffectiveRaidMult();
           const totalDmg = Math.round(w.dmg * raidMult);
           state.saihBalance = Math.max(0, +(state.saihBalance - w.costSaih).toFixed(6));
           state.points += w.cashback;
-          applyBossDamage(totalDmg, true, true);
+          const appliedDmg = applyBossDamage(totalDmg, true, true);
           sfx("blazz");
-          toast(`${w.name} hit! -${(totalDmg / 1e6).toFixed(1)}M HP +${w.cashback.toLocaleString()} PTS`);
+          toast(`${w.name} hit! -${(appliedDmg / 1e6).toFixed(2)}M HP (${raidMult.toFixed(2)}x) +${w.cashback.toLocaleString()} PTS`);
           updateUI(); saveState(); syncToCloud(true);
         } finally { setTimeout(() => { firingRaidLock = false; }, 250); }
       }
@@ -1046,10 +1057,10 @@
         if (state.points < wpn.cost) return toast(`❌ Need ${wpn.cost.toLocaleString()} PTS!`);
         extraCdUntil = now + 1800;
         state.points -= wpn.cost;
-        const totalDmg = Math.round(wpn.dmg * (getFusionBonus().raidMult || 1));
-        applyBossDamage(totalDmg, true, true);
+        const totalDmg = Math.round(wpn.dmg * getEffectiveRaidMult());
+        const appliedDmg = applyBossDamage(totalDmg, true, true);
         sfx("blazz");
-        toast(`🚀 ${wpn.name} dealt -${totalDmg.toLocaleString()} DMG!`);
+        toast(`🚀 ${wpn.name} dealt -${appliedDmg.toLocaleString()} DMG!`);
         updateUI(); saveState(); syncToCloud(true);
       };
 
@@ -1851,7 +1862,7 @@
 
       function syncBonus() {
         const pwr = fused.reduce((s, it) => s + calcPower(it), 0);
-        const bonus = { pwr, tapBonus: Math.floor(pwr * 0.15), autoHrBonus: Math.floor(pwr * 12), raidMult: Number((1 + Math.min(2.5, pwr / 2500)).toFixed(2)) };
+        const bonus = { pwr, tapBonus: Math.floor(pwr * 0.15), autoHrBonus: Math.floor(pwr * 12), raidMult: Number((1 + Math.min(0.5, pwr / 5000)).toFixed(2)) };
         window.SAIH_FUSION_BONUS = bonus;
         window.saihUpdateUI?.();
         return bonus;
