@@ -134,11 +134,7 @@
       min-width: 128px;
     }
     .buy-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .ghost-btn {
       flex: 1;
       padding: 12px;
@@ -198,36 +194,62 @@
 
   <script>
     const STORAGE_KEY = 'saih_rig_standalone_v1';
+    const MAX_OFFLINE_SEC = 24 * 3600;
     const CREWS = [
       { id: 'scout', name: 'Scout Bot', icon: '🛸', baseCost: 150, rate: 5, ttlSec: 8 * 3600 },
       { id: 'drill', name: 'Plasma Rig', icon: '🤖', baseCost: 1200, rate: 35, ttlSec: 24 * 3600 },
       { id: 'core', name: 'Quantum Titan', icon: '🛰️', baseCost: 8500, rate: 220, ttlSec: null }
     ];
 
+    function nowSec() {
+      return Math.floor(Date.now() / 1000);
+    }
+
     function loadState() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        return {
+        const ts = nowSec();
+        const state = {
           pts: Number(raw.pts) || 0,
-          units: Array.isArray(raw.units) ? raw.units : []
+          units: Array.isArray(raw.units) ? raw.units : [],
+          lastTick: Number(raw.lastTick) || ts
         };
+        const elapsed = Math.min(Math.max(0, ts - state.lastTick), MAX_OFFLINE_SEC);
+        const rate = state.units.reduce((sum, u) => sum + (Number(u.rate) || 0), 0);
+        if (elapsed > 0 && rate > 0) {
+          state.pts += rate * 0.25 * elapsed;
+        }
+        state.units = state.units.filter(u => u.expiresAt === null || u.expiresAt > ts);
+        state.lastTick = ts;
+        return state;
       } catch {
-        return { pts: 0, units: [] };
+        return { pts: 0, units: [], lastTick: nowSec() };
       }
     }
 
     let state = loadState();
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function syncParentBonus(hashrate) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(
+          { type: 'SAIH_CREW_BONUS', hashrateBonus: hashrate },
+          window.location.origin
+        );
+      }
     }
 
-    function purgeExpired(nowSec) {
-      state.units = state.units.filter(u => u.expiresAt === null || u.expiresAt > nowSec);
+    function saveState() {
+      state.lastTick = nowSec();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncParentBonus(getHashrate());
+    }
+
+    function purgeExpired(ts = nowSec()) {
+      state.units = state.units.filter(u => u.expiresAt === null || u.expiresAt > ts);
     }
 
     function getHashrate() {
-      return state.units.reduce((sum, u) => sum + u.rate, 0);
+      return state.units.reduce((sum, u) => sum + (Number(u.rate) || 0), 0);
     }
 
     function formatRate(h) {
@@ -236,21 +258,38 @@
       return h + ' H/s';
     }
 
-    function render() {
-      const nowSec = Math.floor(Date.now() / 1000);
-      purgeExpired(nowSec);
+    function formatRemaining(expiresAt, ts) {
+      if (expiresAt === null) return 'Permanen';
+      const left = Math.max(0, expiresAt - ts);
+      const h = Math.floor(left / 3600);
+      const m = Math.floor((left % 3600) / 60);
+      return `Sisa ${h}j ${m}m`;
+    }
 
+    function render() {
+      const ts = nowSec();
+      purgeExpired(ts);
+
+      const rate = getHashrate();
       document.getElementById('ptsDisplay').textContent = Math.floor(state.pts).toLocaleString('id-ID');
-      document.getElementById('hashDisplay').textContent = formatRate(getHashrate());
+      document.getElementById('hashDisplay').textContent = formatRate(rate);
       document.getElementById('crewCount').textContent = state.units.length;
 
       const list = document.getElementById('crewList');
       list.innerHTML = '';
 
       for (const crew of CREWS) {
-        const owned = state.units.filter(u => u.id === crew.id).length;
+        const ownedUnits = state.units.filter(u => u.id === crew.id);
+        const owned = ownedUnits.length;
         const cost = Math.round(crew.baseCost * Math.pow(1.35, owned));
-        const durLabel = crew.ttlSec ? `Durasi ${Math.round(crew.ttlSec / 3600)} jam` : 'Permanen';
+        const nearestExp = ownedUnits
+          .map(u => u.expiresAt)
+          .filter(v => v !== null)
+          .sort((a, b) => a - b)[0] ?? null;
+
+        const durLabel = owned > 0 && crew.ttlSec
+          ? formatRemaining(nearestExp, ts)
+          : (crew.ttlSec ? `Durasi ${Math.round(crew.ttlSec / 3600)} jam` : 'Permanen');
 
         const card = document.createElement('div');
         card.className = 'crew-card';
@@ -267,12 +306,16 @@
           </button>
         `;
         card.querySelector('button').addEventListener('click', () => {
-          if (state.pts < cost) return;
-          state.pts -= cost;
+          const clickTs = nowSec();
+          purgeExpired(clickTs);
+          const currentOwned = state.units.filter(u => u.id === crew.id).length;
+          const currentCost = Math.round(crew.baseCost * Math.pow(1.35, currentOwned));
+          if (state.pts < currentCost) return;
+          state.pts -= currentCost;
           state.units.push({
             id: crew.id,
             rate: crew.rate,
-            expiresAt: crew.ttlSec ? nowSec + crew.ttlSec : null
+            expiresAt: crew.ttlSec ? clickTs + crew.ttlSec : null
           });
           saveState();
           render();
@@ -289,7 +332,7 @@
     });
 
     document.getElementById('resetBtn').addEventListener('click', () => {
-      state = { pts: 0, units: [] };
+      state = { pts: 0, units: [], lastTick: nowSec() };
       saveState();
       render();
     });
@@ -303,6 +346,7 @@
       render();
     }, 1000);
 
+    saveState();
     render();
   </script>
 </body>
